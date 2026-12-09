@@ -1,4 +1,4 @@
-import { Bytes, doc, getDocFromServer, runTransaction, writeBatch, type DocumentData, type Firestore } from 'firebase/firestore';
+import { Bytes, doc, getDocFromServer, runTransaction, type DocumentData, type Firestore } from 'firebase/firestore';
 
 export const CLOUD_ARCHIVE_MIB = 32;
 export const CLOUD_ARCHIVE_MAX = CLOUD_ARCHIVE_MIB * 1024 * 1024;
@@ -59,9 +59,11 @@ export function firebaseArchiveStore(db: Firestore, uid: string): ArchiveStore {
       return value instanceof Bytes ? value.toUint8Array() : null;
     },
     deleteChunks: async (id, start, end) => {
-      const batch = writeBatch(db);
-      for (let i = start; i < end; i++) batch.delete(chunk(id, i));
-      await batch.commit();
+      await runTransaction(db, async tx => {
+        const state = decode((await tx.get(index)).data());
+        if (state.garbage?.id !== id) return;
+        for (let i = start; i < end; i++) tx.delete(chunk(id, i));
+      });
     }
   };
 }
@@ -127,16 +129,15 @@ export async function saveCloudPortableBackup(store: ArchiveStore, zip: Blob, on
     });
   } catch (err) {
     // If a network error hid an already committed pointer, this ID must not be reclaimed.
-    let updated: Index | undefined;
     try {
       await store.transact(value => {
         const idx = decode(value);
-        updated = idx.pending?.id === id ? { ...idx, pending: null, garbage: { id, chunks } } : idx;
-        return updated;
+        return idx.pending?.id === id ? { ...idx, pending: null, garbage: { id, chunks } } : idx;
       });
     } catch { /* Keep pending pointer so a later upload can reclaim it. */ }
-    if (updated?.garbage?.id === id) await cleanGarbage(store, updated.garbage).catch(() => undefined);
-    if (updated?.active?.id !== id) throw err;
+    const observed = await store.readIndex().then(decode).catch(() => undefined);
+    if (observed?.garbage?.id === id) await cleanGarbage(store, observed.garbage).catch(() => undefined);
+    if (observed?.active?.id !== id) throw err;
   }
 
   try {
