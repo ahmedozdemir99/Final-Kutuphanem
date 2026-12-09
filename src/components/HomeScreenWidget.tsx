@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { 
-  Quote, Flame, BookOpen, Plus, Sparkles, RefreshCw, Copy, Check, 
+  Quote, Flame, BookOpen, Plus, Sparkles, Copy, Check,
   Smartphone, ExternalLink, HelpCircle, Layers, Info, CheckCircle2 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getWisdomForDate, DAILY_WISDOMS, DailyWisdom } from '../data/dailyWisdomData';
+import { useDailyWisdom } from '../data/useDailyWisdom';
 
 export const HomeScreenWidget: React.FC = () => {
   const { 
@@ -17,16 +17,10 @@ export const HomeScreenWidget: React.FC = () => {
     setExploreSubTab
   } = useApp();
 
-  const [wisdomIndex, setWisdomIndex] = useState<number>(() => {
-    const todayW = getWisdomForDate();
-    const idx = DAILY_WISDOMS.findIndex(w => w.id === todayW.id);
-    return idx >= 0 ? idx : 0;
-  });
-
   const [isCopied, setIsCopied] = useState<boolean>(false);
   const [showWidgetGuide, setShowWidgetGuide] = useState<boolean>(false);
 
-  const activeWisdom: DailyWisdom = DAILY_WISDOMS[wisdomIndex] || getWisdomForDate();
+  const { wisdom: activeWisdom } = useDailyWisdom();
 
   // Calculation for today's reading
   const todayStr = new Date().toISOString().split('T')[0];
@@ -35,23 +29,11 @@ export const HomeScreenWidget: React.FC = () => {
   const targetPages = userProfile.dailyTargetPages || 40;
   const progressPercent = Math.min(100, Math.round((totalPagesToday / targetPages) * 100));
 
-  const handleNextWisdom = () => {
-    setWisdomIndex(prev => (prev + 1) % DAILY_WISDOMS.length);
-  };
-
   const handleCopyWisdom = () => {
-    const textToCopy = `"${activeWisdom.text}" — ${activeWisdom.source || 'Anonim'}`;
+    const textToCopy = `"${activeWisdom.text}" — ${activeWisdom.source}`;
     navigator.clipboard.writeText(textToCopy);
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2000);
-  };
-
-  const typeLabels: Record<DailyWisdom['type'], string> = {
-    'Hadis-i Şerif': 'Günün Hadis-i Şerifi',
-    'Özlü Söz': 'Günün Özlü Sözü',
-    'Kısa Şiir': 'Günün Hikmetli Mısrası',
-    'Veciz Söz': 'Günün Veciz Sözü',
-    'Kelâm-ı Kibâr': 'Günün Kelâm-ı Kibârı'
   };
 
   return (
@@ -70,7 +52,7 @@ export const HomeScreenWidget: React.FC = () => {
               Günün Vecizesi & Okuma Widget'ı
             </span>
             <h3 className="font-serif-title font-bold text-sm text-white">
-              {typeLabels[activeWisdom.type] || 'Günün Hikmeti'}
+              Günün Veciz Sözü
             </h3>
           </div>
         </div>
@@ -90,7 +72,7 @@ export const HomeScreenWidget: React.FC = () => {
         <div className="flex justify-between items-center text-[10px] font-bold text-[#B79A63]">
           <span className="flex items-center gap-1">
             <Quote className="w-3 h-3 fill-current text-[#B79A63]" />
-            <span>{activeWisdom.type}</span>
+            <span>Veciz Söz</span>
           </span>
 
           <div className="flex items-center gap-1">
@@ -101,13 +83,6 @@ export const HomeScreenWidget: React.FC = () => {
               {isCopied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
               <span>{isCopied ? 'Kopyalandı' : 'Kopyala'}</span>
             </button>
-            <button
-              onClick={handleNextWisdom}
-              className="p-1 rounded bg-white/10 hover:bg-white/20 text-white cursor-pointer"
-              title="Değiştir 🔄"
-            >
-              <RefreshCw className="w-3 h-3" />
-            </button>
           </div>
         </div>
 
@@ -117,7 +92,7 @@ export const HomeScreenWidget: React.FC = () => {
 
         <div className="text-right pt-1 border-t border-white/5">
           <span className="text-[11px] font-semibold text-[#B79A63] font-serif">
-            — {activeWisdom.source || 'Anonim'}
+            — {activeWisdom.source}
           </span>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, Smartphone, ExternalLink, Copy, Check, Download, Sparkles, BookOpen, Flame, ArrowRight, ShieldCheck } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getWisdomForDate } from '../data/dailyWisdomData';
+import { useDailyWisdom } from '../data/useDailyWisdom';
 
 interface WidgetInstallModalProps {
   isOpen: boolean;
@@ -11,7 +11,7 @@ interface WidgetInstallModalProps {
 export const WidgetInstallModal: React.FC<WidgetInstallModalProps> = ({ isOpen, onClose }) => {
   const { userProfile, readingSessions } = useApp();
   const [copied, setCopied] = useState(false);
-  const activeWisdom = getWisdomForDate();
+  const { wisdom: activeWisdom } = useDailyWisdom();
 
   if (!isOpen) return null;
 
@@ -72,7 +72,7 @@ export const WidgetInstallModal: React.FC<WidgetInstallModalProps> = ({ isOpen, 
             </p>
             
             <div className="flex items-center justify-between text-[11px] text-[#B79A63] font-serif pt-1">
-              <span>— {activeWisdom.source || 'Günün Hikmeti'}</span>
+              <span>— {activeWisdom.source}</span>
               <span className="flex items-center gap-1 text-white/80 font-sans text-[10px]">
                 <Flame className="w-3 h-3 text-amber-400" />
                 <span>Bugün: <b>{todayPages}</b>/{userProfile.dailyTargetPages || 40} sayfa</span>

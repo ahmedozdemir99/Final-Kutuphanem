@@ -8,7 +8,8 @@ import { useApp } from '../context/AppContext';
 import { UserBook } from '../types';
 import { BookCoverImage } from './BookCoverImage';
 import { SmartBookRecommendations } from './SmartBookRecommendations';
-import { DAILY_WISDOMS, DailyWisdom, getWisdomForDate } from '../data/dailyWisdomData';
+import { getWisdomDateLabel } from '../data/dailyWisdomData';
+import { useDailyWisdom } from '../data/useDailyWisdom';
 
 interface FeaturedAuthor {
   id: string;
@@ -365,33 +366,15 @@ export const TodayView: React.FC = () => {
     };
   });
 
-  // Daily wisdom rotation (Hadis, Özlü Söz, Şiir, Veciz Söz, Kelâm-ı Kibâr)
-  const initialWisdom = getWisdomForDate();
-  const [wisdomIndex, setWisdomIndex] = useState<number>(() => {
-    const idx = DAILY_WISDOMS.findIndex(w => w.id === initialWisdom.id);
-    return idx >= 0 ? idx : 0;
-  });
   const [isWisdomCopied, setIsWisdomCopied] = useState<boolean>(false);
 
-  const activeWisdom = DAILY_WISDOMS[wisdomIndex] || initialWisdom;
-
-  const handleNextWisdom = () => {
-    setWisdomIndex(prev => (prev + 1) % DAILY_WISDOMS.length);
-  };
+  const { date: wisdomDate, wisdom: activeWisdom } = useDailyWisdom();
 
   const handleCopyWisdom = () => {
-    const textToCopy = `"${activeWisdom.text}" — ${activeWisdom.source || 'Anonim'}`;
+    const textToCopy = `"${activeWisdom.text}" — ${activeWisdom.source}`;
     navigator.clipboard.writeText(textToCopy);
     setIsWisdomCopied(true);
     setTimeout(() => setIsWisdomCopied(false), 2000);
-  };
-
-  const wisdomTypeLabels: Record<DailyWisdom['type'], string> = {
-    'Hadis-i Şerif': 'Günün Hadis-i Şerifi',
-    'Özlü Söz': 'Günün Özlü Sözü',
-    'Kısa Şiir': 'Günün Hikmetli Mısrası',
-    'Veciz Söz': 'Günün Veciz Sözü',
-    'Kelâm-ı Kibâr': 'Günün Kelâm-ı Kibârı'
   };
 
   return (
@@ -415,7 +398,7 @@ export const TodayView: React.FC = () => {
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#B79A63] text-slate-950 uppercase tracking-wider flex items-center gap-1 shadow-xs">
                   <Quote className="w-3 h-3 fill-current" />
-                  <span>{wisdomTypeLabels[activeWisdom.type] || 'Günün Hikmetli Sözü'}</span>
+                  <span>Günün Veciz Sözü</span>
                 </span>
 
                 <div className="flex items-center gap-1.5">
@@ -436,13 +419,6 @@ export const TodayView: React.FC = () => {
                       </>
                     )}
                   </button>
-                  <button
-                    onClick={handleNextWisdom}
-                    className="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/90 transition-colors cursor-pointer"
-                    title="Farklı Hikmetli Söz Göster 🔄"
-                  >
-                    <RefreshCw className="w-3 h-3" />
-                  </button>
                 </div>
               </div>
 
@@ -452,10 +428,10 @@ export const TodayView: React.FC = () => {
 
               <div className="flex items-center justify-between text-[11px] pt-1 border-t border-white/10">
                 <span className="text-white/60 text-[10px] font-mono">
-                  {new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  {getWisdomDateLabel(wisdomDate)}
                 </span>
                 <span className="font-semibold text-[#B79A63] font-serif">
-                  — {activeWisdom.source || 'Anonim'}
+                  — {activeWisdom.source}
                 </span>
               </div>
             </div>

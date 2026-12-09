@@ -1,23 +1,13 @@
-import React, { useState } from 'react';
-import { Quote, Flame, BookOpen, GraduationCap, RefreshCw, ExternalLink, Sparkles } from 'lucide-react';
+import React from 'react';
+import { Quote, Flame, BookOpen, GraduationCap, ExternalLink, Sparkles } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { getWisdomForDate, DAILY_WISDOMS, DailyWisdom } from '../data/dailyWisdomData';
+import { getWisdomDateLabel } from '../data/dailyWisdomData';
+import { useDailyWisdom } from '../data/useDailyWisdom';
 
 export const StandaloneWidgetView: React.FC = () => {
   const { userProfile, userBooks, readingSessions, quranProgress } = useApp();
 
-  const [wisdomIndex, setWisdomIndex] = useState<number>(() => {
-    const todayW = getWisdomForDate();
-    const idx = DAILY_WISDOMS.findIndex(w => w.id === todayW.id);
-    return idx >= 0 ? idx : 0;
-  });
-
-  const activeWisdom: DailyWisdom = DAILY_WISDOMS[wisdomIndex] || getWisdomForDate();
-
-  const handleNextWisdom = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setWisdomIndex(prev => (prev + 1) % DAILY_WISDOMS.length);
-  };
+  const { date: wisdomDate, wisdom: activeWisdom } = useDailyWisdom();
 
   // Metric 1: Book Reading Today
   const todayStr = new Date().toISOString().split('T')[0];
@@ -37,14 +27,6 @@ export const StandaloneWidgetView: React.FC = () => {
   const totalCurriculumGoal = 1024;
   const curriculumPercentage = (completedBooks / totalCurriculumGoal) * 100;
   const formattedCurriculumPercent = curriculumPercentage < 1 ? curriculumPercentage.toFixed(1) : Math.round(curriculumPercentage);
-
-  const typeLabels: Record<DailyWisdom['type'], string> = {
-    'Hadis-i Şerif': 'Günün Hadis-i Şerifi',
-    'Özlü Söz': 'Günün Özlü Sözü',
-    'Kısa Şiir': 'Günün Hikmetli Mısrası',
-    'Veciz Söz': 'Günün Veciz Sözü',
-    'Kelâm-ı Kibâr': 'Günün Kelâm-ı Kibârı'
-  };
 
   return (
     <div 
@@ -70,13 +52,6 @@ export const StandaloneWidgetView: React.FC = () => {
             <Sparkles className="w-2.5 h-2.5" />
             <span>Canlı Günlük Takip</span>
           </span>
-          <button
-            onClick={handleNextWisdom}
-            className="p-1 rounded-md bg-white/10 hover:bg-white/20 text-[#B79A63] text-[10px] transition-colors"
-            title="Sözü Değiştir 🔄"
-          >
-            <RefreshCw className="w-3 h-3" />
-          </button>
         </div>
       </div>
 
@@ -85,9 +60,9 @@ export const StandaloneWidgetView: React.FC = () => {
         <div className="flex items-center justify-between text-[9px] font-bold text-[#B79A63] uppercase tracking-wider">
           <span className="flex items-center gap-1">
             <Quote className="w-3 h-3 fill-current" />
-            <span>{typeLabels[activeWisdom.type] || 'Günün Hikmeti'}</span>
+            <span>Günün Veciz Sözü</span>
           </span>
-          <span className="opacity-70">{new Date().toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })}</span>
+          <span className="opacity-70">{getWisdomDateLabel(wisdomDate)}</span>
         </div>
 
         <p className="text-xs md:text-sm font-serif italic text-white/95 leading-snug line-clamp-2">
@@ -96,7 +71,7 @@ export const StandaloneWidgetView: React.FC = () => {
 
         <div className="text-right">
           <span className="text-[10px] font-semibold text-[#B79A63] font-serif">
-            — {activeWisdom.source || 'Anonim'}
+            — {activeWisdom.source}
           </span>
         </div>
       </div>
