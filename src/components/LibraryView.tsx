@@ -220,7 +220,7 @@ export const LibraryView: React.FC = () => {
     const file = e.target.files?.[0];
     if (file) {
       try {
-        const fileType = file.name.endsWith('.epub') ? 'epub' : 'pdf';
+        const fileType = /\.epub$/i.test(file.name) ? 'epub' : 'pdf';
         const objectUrl = await attachBookFile(bookId, file);
         
         if (selectedBookForDetail && selectedBookForDetail.id === bookId) {
@@ -233,6 +233,7 @@ export const LibraryView: React.FC = () => {
         }
       } catch (err) {
         console.error('File attach error:', err);
+        window.alert('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.');
       }
     }
   };

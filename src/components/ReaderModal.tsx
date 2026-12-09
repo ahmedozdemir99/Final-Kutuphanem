@@ -8,7 +8,7 @@ import {
 import { UserBook } from '../types';
 import { PdfViewer } from './PdfViewer';
 import { EpubViewer } from './EpubViewer';
-import { getBookFileFromIDB } from '../lib/indexedDb';
+import { readLocalBookFile } from '../lib/bookMedia';
 import { useApp } from '../context/AppContext';
 import { VOICE_PRESETS, speakVoiceText, stopAllSpeech, VoicePreset } from '../lib/speechEngine';
 
@@ -32,7 +32,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   useEffect(() => {
     let isMounted = true;
     async function restoreBookFile() {
-      const idbFile = await getBookFileFromIDB(book.id);
+      const idbFile = await readLocalBookFile(book);
       if (idbFile && isMounted) {
         setActiveBook(prev => ({
           ...prev,
@@ -467,7 +467,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
     try {
       setIsUploadingPdf(true);
       const objectUrl = await attachBookFile(activeBook.id, file);
-      const fileType = file.name.endsWith('.epub') ? 'epub' : 'pdf';
+      const fileType = /\.epub$/i.test(file.name) ? 'epub' : 'pdf';
       setActiveBook(prev => ({
         ...prev,
         fileStorageUrl: objectUrl,
@@ -476,6 +476,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       }));
     } catch (err) {
       console.error('File attach error:', err);
+        window.alert('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.');
     } finally {
       setIsUploadingPdf(false);
     }

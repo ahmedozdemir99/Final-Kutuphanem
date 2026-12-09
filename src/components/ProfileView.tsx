@@ -671,7 +671,7 @@ export const ProfileView: React.FC = () => {
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
                 2. Yerel JSON Yedekleme ve Firestore Bulut Aktarımı
               </h2>
-              <p className="text-xs text-slate-500">Tam veri doğrulamalı JSON aktarımı, Firestore eşitlenmesi ve yedek yükleme.</p>
+              <p className="text-xs text-slate-500">Doğrulamalı JSON aktarımı, kitap bilgileri için Firestore eşitlemesi ve yedek yükleme. PDF ve EPUB dosyalarını ayrıca saklayın.</p>
             </div>
           </div>
           {openSection === 'sync' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
@@ -718,7 +718,7 @@ export const ProfileView: React.FC = () => {
               <p className="text-xs text-slate-500 leading-relaxed">
                 {isGoogleLinked
                   ? 'Google hesabınız bağlı. Tek tıkla tüm kütüphaneniz, sayfa ilerlemeleriniz ve alıntılarınız tek pakette buluta kaydedilir; tarayıcı temizlense bile otomatik geri yüklenir.'
-                  : 'Önemli: Google hesabınızı bağlamadan yüklenen yedekler yalnızca tarayıcı hafızasında tutulur ve Android/Chrome önbellek temizliği yaptığında birkaç gün sonra silinebilir. Kalıcı koruma için Google ile bağlanın.'}
+                  : 'PDF ve EPUB dosyaları ile yüklediğiniz kapak görselleri bu tarayıcıda saklanır; Google bulut yedeğine dahil edilmez. Tarayıcı site verilerini silmeden veya cihaz değiştirmeden önce özgün dosyaları ayrıca saklayın.'}
               </p>
 
               <div className="pt-1 space-y-2.5">
