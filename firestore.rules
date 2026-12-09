@@ -2,12 +2,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function isSignedIn() {
-      return true;
+    function isLibraryOwner() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'google.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.email is string
+        && hashing.sha256(request.auth.token.email.lower()).toHexString()
+          == 'd3dde3a2f4c311a52fc3efeb8871afc1eb5e1ec0c53742483caf2c4074b9843e';
     }
 
     function isOwner(userId) {
-      return request.auth == null || request.auth.uid == userId;
+      return isLibraryOwner() && request.auth.uid == userId;
     }
 
     // Default deny
@@ -18,6 +23,15 @@ service cloud.firestore {
     // Users Collection
     match /users/{userId} {
       allow read, write: if isOwner(userId);
+    }
+
+    // The cloud-media backup and its parts are limited to the owner's UID.
+    match /users/{userId}/portableMedia/current {
+      allow get, create, update: if isOwner(userId);
+    }
+
+    match /users/{userId}/portableMedia/{archiveId}/chunks/{chunkId} {
+      allow get, create, update, delete: if isOwner(userId);
     }
 
     // Personal User Books
@@ -57,17 +71,17 @@ service cloud.firestore {
 
     // Catalogs
     match /booksCatalog/{catalogId} {
-      allow read: if isSignedIn();
+      allow read: if isLibraryOwner();
       allow write: if false;
     }
 
     match /poetryCatalog/{poetryId} {
-      allow read: if isSignedIn();
+      allow read: if isLibraryOwner();
       allow write: if false;
     }
 
     match /authors/{authorId} {
-      allow read: if isSignedIn();
+      allow read: if isLibraryOwner();
       allow write: if false;
     }
 

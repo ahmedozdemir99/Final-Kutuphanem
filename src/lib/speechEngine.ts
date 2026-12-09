@@ -1,3 +1,4 @@
+import { ownerApiFetch } from './ownerApiFetch';
 export interface VoicePreset {
   id: string;
   name: string;
@@ -217,7 +218,7 @@ export async function speakVoiceText(
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 2000);
 
-    const res = await fetch('/api/tts', {
+    const res = await ownerApiFetch('/api/tts', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       signal: controller.signal,

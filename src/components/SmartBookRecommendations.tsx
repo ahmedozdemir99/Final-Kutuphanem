@@ -1,3 +1,4 @@
+import { ownerApiFetch } from '../lib/ownerApiFetch';
 import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, BookOpen, RefreshCw, Plus, Check, ChevronRight, Compass, Flame, Lightbulb, BookmarkCheck, Trash2
@@ -92,7 +93,7 @@ export const SmartBookRecommendations: React.FC = () => {
         }
       } catch {}
 
-      const res = await fetch('/api/ai-recommendations', {
+      const res = await ownerApiFetch('/api/ai-recommendations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

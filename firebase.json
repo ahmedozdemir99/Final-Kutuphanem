@@ -1,0 +1,8 @@
+{
+  "firestore": [
+    {
+      "database": "ai-studio-yenidijitalktpha-20e8a53d-0a03-4803-99ae-8c45a6fc088e",
+      "rules": "firestore.rules"
+    }
+  ]
+}

@@ -20,6 +20,7 @@ import { CoverManagerModal } from './components/CoverManagerModal';
 import { StandaloneWidgetView } from './components/StandaloneWidgetView';
 import { WidgetView } from './components/WidgetView';
 import { MainTab } from './types';
+import { OwnerGate } from './components/OwnerGate';
 
 
 function MainAppContent() {
@@ -373,7 +374,7 @@ function MainAppContent() {
   );
 }
 
-export default function App() {
+function LibraryApp() {
   const isWidget = typeof window !== 'undefined' && (
     window.location.pathname.startsWith('/widget') || 
     new URLSearchParams(window.location.search).get('view') === 'widget'
@@ -388,4 +389,8 @@ export default function App() {
       <MainAppContent />
     </AppProvider>
   );
+}
+
+export default function App() {
+  return <OwnerGate><LibraryApp /></OwnerGate>;
 }
