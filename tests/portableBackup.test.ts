@@ -63,3 +63,31 @@ test('large libraries export in numbered, independently restorable parts without
   }
   assert.deepEqual(all,[['a',false],['b',false],['c',true]]);
 });
+
+test('export normalizes legacy/incomplete records without failing and produces valid restorable ZIP', async () => {
+  const dirtyBooks = [
+    { id: 'dup', title: 'Kitap 1', author: undefined as any, category: undefined as any, totalPages: '120' as any, currentPage: -5 as any, status: 'bilinmiyor' as any, coverUrl: '', createdAt: { seconds: 1700000000 } as any, updatedAt: undefined as any },
+    { id: 'dup', title: 'Kitap 2', author: 'Yazar', category: 'Tarih', totalPages: 250, currentPage: 12, status: 'reading' as const, coverUrl: '', createdAt: when, updatedAt: when }
+  ];
+  const dirtyQuotes = [
+    { id: 'q-1', bookId: undefined as any, bookTitle: undefined as any, author: undefined as any, quoteText: 'Hikmetli bir söz', createdAt: undefined as any },
+    { id: 'q-1', bookId: 'dup', bookTitle: 'Kitap 2', author: 'Yazar', quoteText: 'İkinci söz', createdAt: when }
+  ];
+  const parts: Blob[] = [];
+  for await (const part of makePortableBackupParts({
+    books: dirtyBooks,
+    sessions: [{ id: 's-1', bookId: '', bookTitle: '', date: '', pagesRead: '15' as any, isMultiVolume: false, createdAt: '' }],
+    reviews: [{ id: 'r-1', bookId: 'dup', bookTitle: 'Kitap 2', author: '', rating: '5' as any, content: 'Güzel', createdAt: '', updatedAt: '' }],
+    quotes: dirtyQuotes,
+    words: [{ id: 'w-1', word: 'Hikmet', meaning: 'Bilgelik', isLearned: false, createdAt: '' }]
+  }, async () => new Map())) {
+    parts.push(part.blob);
+  }
+  assert.equal(parts.length, 1);
+  const restored = await preparePortableBackup(parts[0]);
+  assert.equal(restored.catalog.books.length, 2);
+  assert.notEqual(restored.catalog.books[0].id, restored.catalog.books[1].id);
+  assert.equal(restored.catalog.quotes.length, 2);
+  assert.notEqual(restored.catalog.quotes[0].id, restored.catalog.quotes[1].id);
+});
+

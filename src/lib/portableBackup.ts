@@ -235,13 +235,172 @@ export interface PortableBackupPart {
   last: boolean;
 }
 
+function toIsoStringSafe(value: unknown, fallbackIso: string): string {
+  if (typeof value === 'string' && value.trim()) {
+    return value.slice(0, 100);
+  }
+  if (value && typeof value === 'object') {
+    const rec = value as { toDate?: () => Date; seconds?: number };
+    if (typeof rec.toDate === 'function') {
+      try { return rec.toDate().toISOString(); } catch {}
+    }
+    if (typeof rec.seconds === 'number' && Number.isFinite(rec.seconds)) {
+      try { return new Date(rec.seconds * 1000).toISOString(); } catch {}
+    }
+  }
+  return fallbackIso;
+}
+
+function toSafeCount(value: unknown, fallback = 0): number {
+  const n = typeof value === 'number' ? value : Number(value);
+  if (!Number.isFinite(n) || n < 0) return fallback;
+  return Math.min(10000000, Math.floor(n));
+}
+
+function toSafeText(value: unknown, fallback: string, max = 3900): string {
+  if (typeof value !== 'string') return fallback;
+  const trimmed = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '').trim();
+  return trimmed ? trimmed.slice(0, max) : fallback;
+}
+
+function toUniqueId(rawId: unknown, prefix: string, used: Set<string>, index: number): string {
+  const cleaned = typeof rawId === 'string' ? rawId.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 160) : '';
+  let candidate = cleaned || `${prefix}-${index + 1}`;
+  let suffix = 2;
+  while (used.has(candidate)) {
+    candidate = `${(cleaned || prefix).slice(0, 140)}-${suffix++}`;
+  }
+  used.add(candidate);
+  return candidate;
+}
+
+export function normalizeCatalogForExport(catalog: PortableCatalog): PortableCatalog {
+  const nowIso = new Date().toISOString();
+  const validStatuses = new Set(['reading', 'completed', 'paused', 'want_to_read']);
+
+  const bookIds = new Set<string>();
+  const books: UserBook[] = [];
+  for (const [idx, raw] of (catalog.books || []).entries()) {
+    if (!raw || typeof raw !== 'object') continue;
+    const title = toSafeText(raw.title, '');
+    if (!title) continue;
+    const idVal = toUniqueId(raw.id, 'bk', bookIds, idx);
+    const totalPages = Math.max(1, toSafeCount(raw.totalPages, 200));
+    const currentPage = toSafeCount(raw.currentPage, 0);
+    const status = validStatuses.has(raw.status) ? raw.status : (currentPage > 0 ? 'reading' : 'want_to_read');
+    books.push({
+      ...raw,
+      id: idVal,
+      title,
+      author: toSafeText(raw.author, 'Bilinmiyor'),
+      category: toSafeText(raw.category, 'Edebiyat'),
+      totalPages,
+      currentPage,
+      status,
+      coverUrl: typeof raw.coverUrl === 'string' ? raw.coverUrl : '',
+      createdAt: toIsoStringSafe(raw.createdAt, nowIso),
+      updatedAt: toIsoStringSafe(raw.updatedAt, nowIso),
+      ...(Array.isArray(raw.tags)
+        ? { tags: raw.tags.filter((t): t is string => typeof t === 'string' && t.length <= 500).slice(0, 100) }
+        : {})
+    });
+  }
+
+  const sessionIds = new Set<string>();
+  const sessions: ReadingSession[] = [];
+  for (const [idx, raw] of (catalog.sessions || []).entries()) {
+    if (!raw || typeof raw !== 'object') continue;
+    const createdAt = toIsoStringSafe(raw.createdAt, nowIso);
+    sessions.push({
+      id: toUniqueId(raw.id, 'rs', sessionIds, idx),
+      bookId: toSafeText(raw.bookId, 'general', 160),
+      bookTitle: toSafeText(raw.bookTitle, 'Okuma Oturumu'),
+      date: toIsoStringSafe(raw.date, createdAt.slice(0, 10)),
+      pagesRead: toSafeCount(raw.pagesRead, 0),
+      createdAt,
+      isMultiVolume: raw.isMultiVolume === true
+    });
+  }
+
+  const reviewIds = new Set<string>();
+  const reviews: BookReview[] = [];
+  for (const [idx, raw] of (catalog.reviews || []).entries()) {
+    if (!raw || typeof raw !== 'object') continue;
+    const content = toSafeText(raw.content, '', 240000);
+    if (!content) continue;
+    const createdAt = toIsoStringSafe(raw.createdAt, nowIso);
+    reviews.push({
+      id: toUniqueId(raw.id, 'rev', reviewIds, idx),
+      bookId: toSafeText(raw.bookId, 'general', 160),
+      bookTitle: toSafeText(raw.bookTitle, 'Genel Eser Tahlili'),
+      author: toSafeText(raw.author, 'Bilinmiyor'),
+      rating: toSafeCount(raw.rating, 5),
+      content,
+      createdAt,
+      updatedAt: toIsoStringSafe(raw.updatedAt, createdAt)
+    });
+  }
+
+  const quoteIds = new Set<string>();
+  const quotes: Quotation[] = [];
+  for (const [idx, raw] of (catalog.quotes || []).entries()) {
+    if (!raw || typeof raw !== 'object') continue;
+    const quoteText = toSafeText(raw.quoteText, '', 240000);
+    if (!quoteText) continue;
+    const pageNumber = raw.pageNumber !== undefined && raw.pageNumber !== null ? toSafeCount(raw.pageNumber, 0) : undefined;
+    const userNote = toSafeText(raw.userNote, '', 240000);
+    quotes.push({
+      id: toUniqueId(raw.id, 'q', quoteIds, idx),
+      bookId: toSafeText(raw.bookId, 'general', 160),
+      bookTitle: toSafeText(raw.bookTitle, 'Genel Okuma'),
+      author: toSafeText(raw.author, 'Bilinmiyor'),
+      quoteText,
+      createdAt: toIsoStringSafe(raw.createdAt, nowIso),
+      ...(pageNumber !== undefined ? { pageNumber } : {}),
+      ...(userNote ? { userNote } : {}),
+      ...(Array.isArray(raw.tags)
+        ? { tags: raw.tags.filter((t): t is string => typeof t === 'string' && t.length <= 500).slice(0, 100) }
+        : {})
+    });
+  }
+
+  const wordIds = new Set<string>();
+  const words: VocabularyItem[] = [];
+  for (const [idx, raw] of (catalog.words || []).entries()) {
+    if (!raw || typeof raw !== 'object') continue;
+    const word = toSafeText(raw.word, '');
+    const meaning = toSafeText(raw.meaning, '', 240000);
+    if (!word || !meaning) continue;
+    const sourceBookTitle = toSafeText(raw.sourceBookTitle, '');
+    const exampleSentence = toSafeText(raw.exampleSentence, '');
+    words.push({
+      id: toUniqueId(raw.id, 'v', wordIds, idx),
+      word,
+      meaning,
+      createdAt: toIsoStringSafe(raw.createdAt, nowIso),
+      isLearned: raw.isLearned === true,
+      ...(sourceBookTitle ? { sourceBookTitle } : {}),
+      ...(exampleSentence ? { exampleSentence } : {})
+    });
+  }
+
+  return {
+    books: books.slice(0, PORTABLE_LIMITS.entries),
+    sessions: sessions.slice(0, PORTABLE_LIMITS.entries),
+    reviews: reviews.slice(0, PORTABLE_LIMITS.entries),
+    quotes: quotes.slice(0, PORTABLE_LIMITS.entries),
+    words: words.slice(0, PORTABLE_LIMITS.entries)
+  };
+}
+
 // Build and release one archive at a time. Each part is a regular restorable
 // ZIP with only its own books and linked records.
 export async function* makePortableBackupParts(
-  catalog: PortableCatalog,
+  rawCatalog: PortableCatalog,
   readMedia: (ids: string[]) => Promise<Map<string, PortableMediaRecord>>,
-  targetBytes = 24 * 1024 * 1024
+  targetBytes = 48 * 1024 * 1024
 ): AsyncGenerator<PortableBackupPart> {
+  const catalog = normalizeCatalogForExport(rawCatalog);
   const known = new Set(catalog.books.map(book => book.id));
   const group = <T extends {bookId: string}>(rows: T[]) => {
     const byId = new Map<string, T[]>();
@@ -280,7 +439,7 @@ export async function* makePortableBackupParts(
     const next = { sessions: sessions.byId.get(book.id) ?? [], reviews: reviews.byId.get(book.id) ?? [], quotes: quotes.byId.get(book.id) ?? [] };
     const bytes = (file?.blob.size ?? 0) + (cover ? Math.ceil(cover.length * 0.75) : coverBlob?.size ?? 0) +
       JSON.stringify([cleanBook(book), next]).length * 3 + 500;
-    if (count && (size + bytes > targetBytes || count >= 250)) { yield await output(); reset(); }
+    if (count && (size + bytes > targetBytes || count >= 2000)) { yield await output(); reset(); }
     part.books.push(book);
     part.sessions = part.sessions.concat(next.sessions);
     part.reviews = part.reviews.concat(next.reviews);

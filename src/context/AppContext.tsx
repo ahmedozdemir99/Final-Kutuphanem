@@ -6,7 +6,7 @@ import { DEFAULT_USER_BOOKS, DEFAULT_BOOK_COVERS, MAIN_CATEGORIES, inferCategory
 import { PERMANENT_BOOKS } from '../data/permanentBooks';
 import { auth, db, loginWithGoogle, handleFirestoreError, OperationType, ensureFirestoreNetwork, writeFirestoreUserSnapshotRest, readFirestoreUserSnapshotRest } from '../lib/firebase';
 import { commitPortableRestore, readPortableMedia, type PortableMediaRecord } from '../lib/indexedDb';
-import { hasLocalMedia, makePortableBackup, makePortableBackupParts, portableSourceIds, type PortableBackupPart, type PreparedBackup } from '../lib/portableBackup';
+import { hasLocalMedia, makePortableBackup, makePortableBackupParts, normalizeCatalogForExport, portableSourceIds, type PortableBackupPart, type PreparedBackup } from '../lib/portableBackup';
 import { saveBookFileToIDB, saveCoverToIDB, saveAppDataToIDB, getAppDataFromIDB, deleteBookDataFromIDB, requestPersistentStorage } from '../lib/indexedDb';
 import { coverPriority, mergeMediaIds, portableFileUrl, readLocalBookFile, restoreLocalBookMedia } from '../lib/bookMedia';
 import { validateBackupJSON, ValidationResult } from '../lib/jsonValidator';
@@ -1404,7 +1404,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const exportPortableBackup = async () => {
     if (!isHydrated) throw new Error('Kitaplık hazırlanıyor. Biraz sonra tekrar deneyin.');
-    const books = userBooks.slice();
+    const normalized = normalizeCatalogForExport({ books: userBooks.slice(), sessions: readingSessions, reviews, quotes: quotations, words: vocabulary });
+    const books = normalized.books;
     const media = await readPortableMedia(portableSourceIds(books));
     const missingFiles = books.filter(book => (book.fileType === 'pdf' || book.fileType === 'epub') &&
       !/^https:\/\//i.test(book.fileStorageUrl || '') && !hasLocalMedia(book, media).file).length;
@@ -1412,7 +1413,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let mediaCounts = { files: 0, covers: 0 };
     let missingPersonalCovers = books.filter(book => book.coverSource === 'user' &&
       !/^https:\/\//i.test(book.coverUrl || '') && !hasLocalMedia(book, media).cover).length;
-    const blob = await makePortableBackup({ books, sessions: readingSessions, reviews, quotes: quotations, words: vocabulary }, media, book => {
+    const blob = await makePortableBackup(normalized, media, book => {
       missingCovers++;
       if (book.coverSource === 'user' && hasLocalMedia(book, media).cover) missingPersonalCovers++;
     }, counts => { mediaCounts = counts; });

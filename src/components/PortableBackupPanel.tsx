@@ -24,6 +24,7 @@ export const PortableBackupPanel = () => {
     try {
       await fn();
     } catch (e) {
+      setNote('');
       setError(e instanceof Error ? e.message : 'Yedek işlemi tamamlanamadı.');
     } finally {
       inFlight.current = false;
@@ -95,7 +96,9 @@ export const PortableBackupPanel = () => {
     setPreview(undefined);
 
     void run(async () => {
-      if (/\.zip$/i.test(file.name) || file.type === 'application/zip') {
+      const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+      const isZipSignature = header[0] === 0x50 && header[1] === 0x4b && header[2] === 0x03 && header[3] === 0x04;
+      if (/\.zip$/i.test(file.name) || /zip/i.test(file.type) || isZipSignature) {
         setNote('ZIP yedeği doğrulanıyor…');
         const prepared = await preparePortableBackup(file);
         setPreview(prepared);
