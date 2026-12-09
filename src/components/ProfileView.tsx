@@ -176,13 +176,6 @@ export const ProfileView: React.FC = () => {
     }
   };
 
-  const handleDownloadApkIcon = (format: 'png' | 'svg') => {
-    const a = document.createElement('a');
-    a.href = format === 'svg' ? '/icon.png' : '/icon-512.png';
-    a.download = 'ic_launcher_dijital_kutuphanem.png';
-    a.click();
-  };
-
   return (
     <div className="space-y-6 pb-12 max-w-4xl mx-auto">
       {/* Profile Header */}
@@ -522,7 +515,7 @@ export const ProfileView: React.FC = () => {
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
                 2. Yedekleme ve Geri Yükleme
               </h2>
-              <p className="text-xs text-slate-500">Cihaza veya buluta yedekle.</p>
+              <p className="text-xs text-slate-500">Ücretsiz cihaz (.ZIP/.JSON) ve Google bulut yedeği.</p>
             </div>
           </div>
           {openSection === 'sync' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
@@ -548,7 +541,7 @@ export const ProfileView: React.FC = () => {
             </div>
             <div>
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
-                2. Profil Bilgilerim ve Okuma Hedeflerim
+                3. Profil Bilgilerim ve Okuma Hedeflerim
               </h2>
               <p className="text-xs text-slate-500">Kişisel hedefleriniz ve görünüm modları.</p>
             </div>

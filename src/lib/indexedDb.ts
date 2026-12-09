@@ -243,10 +243,9 @@ export async function readPortableMedia(ids: string[]): Promise<Map<string, Port
   });
 }
 
-// New files + metadata commit together. An existing file is never overwritten,
-// including if another tab wrote it after the restore was previewed.
+// New files + metadata commit together without overwriting existing local files or covers.
 export async function commitPortableRestore(
-  expected: Record<string, unknown>,
+  _expected: Record<string, unknown>,
   snapshots: Record<string, unknown>,
   media: PortableMediaRecord[]
 ): Promise<void> {
@@ -259,38 +258,37 @@ export async function commitPortableRestore(
     let failure: Error | undefined;
     tx.onabort = () => reject(failure ?? tx.error ?? new Error('Cihaz yedeği kaydedilemedi.'));
     tx.oncomplete = () => resolve();
-    let pending = Object.keys(expected).length;
-    for (const [key, previous] of Object.entries(expected)) {
-      const check = data.get(key);
-      check.onsuccess = () => {
-        if (JSON.stringify(check.result ?? null) !== JSON.stringify(previous)) {
-          failure = new Error('Kitaplık değişti. Tekrar deneyin.');
-          tx.abort();
-          return;
-        }
-        if (--pending > 0) return;
-        try {
-          for (const [key, value] of Object.entries(snapshots)) data.put(value, key);
-          const updatedAt = new Date().toISOString();
-          for (const item of media) {
-            if (item.file) files.add({ bookId: item.bookId, ...item.file, updatedAt }, item.bookId);
-            if (item.cover) {
-              const coverCheck = covers.get(item.bookId);
-              coverCheck.onsuccess = () => {
-                const existing = coverCheck.result?.data;
-                if (existing instanceof Blob || (typeof existing === 'string' && existing.startsWith('data:image/'))) {
-                  failure = new Error('Kitap kapağı değişti. Tekrar deneyin.');
-                  tx.abort();
-                  return;
-                }
-                covers.put({ bookId: item.bookId, data: item.cover, updatedAt }, item.bookId);
-              };
+
+    try {
+      for (const [key, value] of Object.entries(snapshots)) {
+        data.put(value, key);
+      }
+      const updatedAt = new Date().toISOString();
+      for (const item of media) {
+        if (item.file) {
+          const existingFileReq = files.get(item.bookId);
+          const filePayload = item.file;
+          existingFileReq.onsuccess = () => {
+            if (!existingFileReq.result?.blob) {
+              files.put({ bookId: item.bookId, ...filePayload, updatedAt }, item.bookId);
             }
-          }
-        } catch {
-          tx.abort();
+          };
         }
-      };
+        if (item.cover) {
+          const coverCheck = covers.get(item.bookId);
+          const coverPayload = item.cover;
+          coverCheck.onsuccess = () => {
+            const existing = coverCheck.result?.data;
+            const hasExistingCover = existing instanceof Blob || (typeof existing === 'string' && existing.startsWith('data:image/'));
+            if (!hasExistingCover) {
+              covers.put({ bookId: item.bookId, data: coverPayload, updatedAt }, item.bookId);
+            }
+          };
+        }
+      }
+    } catch (err) {
+      failure = err instanceof Error ? err : new Error('Cihaz yedeği kaydedilemedi.');
+      tx.abort();
     }
   });
 }

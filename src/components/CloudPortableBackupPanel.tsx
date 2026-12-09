@@ -1,106 +1,177 @@
-import { useRef, useState } from 'react';
-import { CloudDownload, CloudUpload } from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, Cloud, CloudDownload, CloudUpload } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { auth, db, ensureFirestoreNetwork } from '../lib/firebase';
-import { CLOUD_ARCHIVE_MAX, CLOUD_ARCHIVE_MIB, firebaseArchiveStore, loadCloudPortableBackup, saveCloudPortableBackup } from '../lib/cloudPortableBackup';
-import { preparePortableBackup, type PreparedBackup } from '../lib/portableBackup';
-
-function ownerUid() {
-  const user = auth.currentUser;
-  if (!user || user.isAnonymous || !user.emailVerified) throw new Error('Önce kendi Google hesabınla giriş yap.');
-  return user.uid;
-}
-
-function errorText(error: unknown) {
-  const code = (error as { code?: unknown } | null)?.code;
-  if (code === 'permission-denied') return 'Bulut yedeğine erişim reddedildi. Bu yayının Firebase erişim ayarları doğrulanmalı.';
-  if (code === 'resource-exhausted') return 'Firebase kotası doldu. Bu projedeki ücretsiz alan veya günlük işlem sınırı dolmuş olabilir. Son sağlam yedek korunur.';
-  if (code === 'unavailable' || code === 'deadline-exceeded') return 'Buluta ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
-  return error instanceof Error ? error.message : 'Bulut yedekleme işlemi tamamlanamadı.';
-}
+import { firebaseArchiveStore, loadCloudPortableBackup } from '../lib/cloudPortableBackup';
+import { preparePortableBackup } from '../lib/portableBackup';
 
 export function CloudPortableBackupPanel() {
-  const { exportPortableBackup, restorePortableBackup, cloudSyncStatus } = useApp();
-  const running = useRef(false);
+  const {
+    syncAllDataToCloud,
+    restoreFromCloud,
+    restorePortableBackup,
+    cloudSyncStatus,
+    cloudSyncProgress,
+    cloudSyncStage,
+    lastCloudSyncAt
+  } = useApp();
+
   const [busy, setBusy] = useState(false);
-  const [preview, setPreview] = useState<{ backup: PreparedBackup; uid: string; createdAt: number }>();
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
-  const button = 'inline-flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl border px-3 py-2 text-center text-xs font-semibold disabled:opacity-50';
-  const disabled = busy || cloudSyncStatus === 'syncing';
-  const run = (operation: () => Promise<void>) => {
-    if (running.current || disabled) return;
-    running.current = true;
-    setBusy(true); setError(''); setNote('');
-    void operation().catch(e => { setNote(''); setError(errorText(e)); }).finally(() => { running.current = false; setBusy(false); });
-  };
-  const upload = () => {
-    if (!window.confirm('Bu cihazdaki kitaplığın eksiksiz bir yedeği Firebase’e kaydedilecek. Başarılı olunca önceki bulut yedeğinin yerini alacak. Devam edilsin mi?')) return;
-    setPreview(undefined);
-    run(async () => {
-      const uid = ownerUid();
-      setNote('Dosyalar hazırlanıyor…');
-      const { blob, missingFiles, missingPersonalCovers, mediaCounts } = await exportPortableBackup();
-      if (missingFiles || missingPersonalCovers) {
-        throw new Error('Bu cihazda '+missingFiles+' e-kitap dosyası ve '+missingPersonalCovers+' kişisel kapak bulunamadı. Eski bulut yedeği korunuyor. Dosyaların bulunduğu cihazdan tekrar dene.');
+
+  const isSyncing = busy || cloudSyncStatus === 'syncing';
+  const currentUser = auth.currentUser;
+  const isGoogleLinked = !!(currentUser && !currentUser.isAnonymous);
+
+  const handleCloudBackup = async () => {
+    if (isSyncing) return;
+    setBusy(true);
+    setError('');
+    setNote('');
+    try {
+      const res = await syncAllDataToCloud(undefined, true);
+      if (res.success) {
+        setNote(res.message);
+      } else {
+        setError(res.message);
       }
-      if (blob.size > CLOUD_ARCHIVE_MAX) {
-        throw new Error(`Bulut yedeği en fazla ${CLOUD_ARCHIVE_MIB} MiB olabilir. Daha büyük arşiv için “Tam kütüphane yedeği indir” seçeneğini kullan.`);
+    } catch (e: any) {
+      setError(e?.message || 'Bulut yedeklemesi tamamlanamadı.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleCloudRestore = async () => {
+    if (isSyncing) return;
+    setBusy(true);
+    setError('');
+    setNote('');
+    try {
+      const res = await restoreFromCloud();
+      let extraMediaNote = '';
+
+      // Compatibility fallback: if an older portableMedia cloud archive exists under the same owner account, restore its files/covers silently too
+      const user = auth.currentUser;
+      if (user && !user.isAnonymous && user.emailVerified) {
+        try {
+          await ensureFirestoreNetwork();
+          const store = firebaseArchiveStore(db, user.uid);
+          const idxRaw = (await store.readIndex()) as { active?: unknown } | undefined;
+          if (idxRaw && idxRaw.active) {
+            const { blob } = await loadCloudPortableBackup(store);
+            const prepared = await preparePortableBackup(blob);
+            const mergedMedia = await restorePortableBackup(prepared);
+            if (mergedMedia.filesAdded > 0 || mergedMedia.coversAdded > 0 || mergedMedia.booksAdded > 0) {
+              extraMediaNote = ` (${mergedMedia.filesAdded} e-kitap ve ${mergedMedia.coversAdded} kapak da birleştirildi.)`;
+            }
+          }
+        } catch {
+          // Optional compatibility check: never block catalog restore or fail if Spark limits/rules prevent reading legacy portableMedia
+        }
       }
-      if (ownerUid() !== uid) throw new Error('Google hesabı değişti. İşlem başlatılmadı.');
-      await ensureFirestoreNetwork();
-      if (ownerUid() !== uid) throw new Error('Google hesabı değişti. İşlem başlatılmadı.');
-      const result = await saveCloudPortableBackup(firebaseArchiveStore(db, uid), blob,
-        (done, total) => setNote('Buluta yükleniyor… %'+Math.round(done/total*100)), mediaCounts);
-      setNote(result.cleanupPending
-        ? 'Yeni bulut yedeği kaydedildi. Önceki yedeğin dosyaları bir sonraki yedeklemede temizlenecek.'
-        : 'Kitaplık ve dosyalar buluta yedeklendi.');
-    });
+
+      if (res.success) {
+        setNote(`${res.message}${extraMediaNote}`);
+      } else if (extraMediaNote) {
+        setNote(`Buluttaki medya arşivi başarıyla geri yüklendi.${extraMediaNote}`);
+      } else {
+        setError(res.message);
+      }
+    } catch (e: any) {
+      setError(e?.message || 'Buluttan geri yükleme tamamlanamadı.');
+    } finally {
+      setBusy(false);
+    }
   };
-  const getBackup = () => {
-    setPreview(undefined);
-    run(async () => {
-      const uid = ownerUid();
-      setNote('Bulut yedeği aranıyor…');
-      await ensureFirestoreNetwork();
-      const { blob, createdAt } = await loadCloudPortableBackup(firebaseArchiveStore(db, uid),
-        (done, total) => setNote('Yedek indiriliyor… %'+Math.round(done/total*100)));
-      const backup = await preparePortableBackup(blob);
-      if (ownerUid() !== uid) throw new Error('Google hesabı değişti. Yedek uygulanmadı.');
-      setPreview({ backup, uid, createdAt });
-      setNote('');
-    });
-  };
-  const applyBackup = () => {
-    if (!preview) return;
-    run(async () => {
-      if (ownerUid() !== preview.uid) throw new Error('Google hesabı değişti. Yedek uygulanmadı.');
-      const result = await restorePortableBackup(preview.backup);
-      setPreview(undefined);
-      setNote(result.booksAdded+' yeni kitap, '+result.filesAdded+' e-kitap ve '+result.coversAdded+' kapak eklendi. Önceden bulunan '+result.mediaKept+' dosya veya kapak korundu.');
-    });
-  };
+
+  const btnBase =
+    'inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-center text-xs font-bold transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer';
+
+  const formattedLastSync = lastCloudSyncAt
+    ? new Date(lastCloudSyncAt).toLocaleString('tr-TR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+      })
+    : null;
+
   return (
-    <section aria-labelledby="cloud-portable-backup" className="space-y-3 rounded-2xl border border-[#B79A63]/40 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
-      <h3 id="cloud-portable-backup" className="text-sm font-bold">Bulut yedeği</h3>
-      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Kitaplar, PDF/EPUB dosyaları ve kapaklar dahildir. Yalnızca son başarılı yedek saklanır. Yedek başına en fazla {CLOUD_ARCHIVE_MIB} MiB.
-      </p>
-      <div className="grid gap-2 min-[420px]:grid-cols-2">
-        <button type="button" className={button+' bg-[#742C3C] text-white'} disabled={disabled} onClick={upload}><CloudUpload className="size-4 shrink-0" aria-hidden="true" /> Buluta yedekle</button>
-        <button type="button" className={button} disabled={disabled} onClick={getBackup}><CloudDownload className="size-4 shrink-0" aria-hidden="true" /> Buluttan geri yükle</button>
-      </div>
-      {preview && <div className="space-y-2 rounded-xl border border-[#B79A63]/30 p-3">
-        <p className="text-xs font-semibold">Yedek tarihi: {new Date(preview.createdAt).toLocaleString('tr-TR')}</p>
-        <p className="text-xs">{preview.backup.catalog.books.length} kitap · {[...preview.backup.media.values()].filter(x=>x.file).length} e-kitap · {[...preview.backup.media.values()].filter(x=>x.cover).length} kapak</p>
-        <p className="text-xs">Bu cihazdaki mevcut dosya ve kapaklar silinmez.</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className={button+' bg-[#742C3C] text-white'} disabled={disabled} onClick={applyBackup}>Kitaplığı birleştir</button>
-          <button type="button" className={button} disabled={disabled} onClick={()=>setPreview(undefined)}>Vazgeç</button>
+    <section aria-labelledby="cloud-portable-backup" className="space-y-3 rounded-2xl border border-[#B79A63]/35 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <Cloud className="size-4 text-[#742C3C] dark:text-[#B79A63]" aria-hidden="true" />
+          <h3 id="cloud-portable-backup" className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            Bulut Yedeği (Google Hesabı)
+          </h3>
         </div>
-      </div>}
-      {note && <p role="status" className="text-xs">{note}</p>}
-      {error && <p role="alert" className="text-xs text-red-700 dark:text-red-300">{error}</p>}
+        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+          %100 Ücretsiz Plan
+        </span>
+      </div>
+
+      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        Kitap listeniz, okuma sayfalarınız, notlar, alıntılar ve Kur&apos;an takibi tek hamlede ücretsiz bulutta saklanır. Büyük PDF/EPUB dosyaları için yukarıdaki Cihaz Yedeği (.ZIP) kullanılır.
+      </p>
+
+      {formattedLastSync && (
+        <p className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
+          Son bulut eşitlemesi: <span className="font-bold text-slate-700 dark:text-slate-200">{formattedLastSync}</span>
+          {!isGoogleLinked && ' · Devam etmek için Google ile bağlanın.'}
+        </p>
+      )}
+
+      <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">
+        <button
+          type="button"
+          className={`${btnBase} bg-[#742C3C] text-white hover:bg-[#5b212e] shadow-sm`}
+          disabled={isSyncing}
+          onClick={handleCloudBackup}
+        >
+          <CloudUpload className="size-4 shrink-0 text-[#B79A63]" aria-hidden="true" />
+          <span>{isSyncing && cloudSyncProgress > 0 ? `Eşitleniyor… %${cloudSyncProgress}` : 'Buluta Yedekle'}</span>
+        </button>
+
+        <button
+          type="button"
+          className={`${btnBase} border border-black/15 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-[#1E1E1E] dark:text-slate-100 dark:hover:bg-[#252525]`}
+          disabled={isSyncing}
+          onClick={handleCloudRestore}
+        >
+          <CloudDownload className="size-4 shrink-0 text-[#742C3C] dark:text-[#B79A63]" aria-hidden="true" />
+          <span>Buluttan Geri Yükle</span>
+        </button>
+      </div>
+
+      {isSyncing && (
+        <div className="space-y-1.5 rounded-xl border border-[#B79A63]/25 bg-white p-3 dark:bg-[#1C1C1C]">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+            <span>{cloudSyncStage || 'Bulut ile iletişim kuruluyor…'}</span>
+            <span>%{cloudSyncProgress}</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+            <div
+              className="h-full rounded-full bg-[#742C3C] transition-all duration-300 dark:bg-[#B79A63]"
+              style={{ width: `${Math.max(8, cloudSyncProgress)}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {note && !isSyncing && (
+        <p role="status" className="flex items-start gap-2 rounded-xl bg-emerald-500/10 p-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span>{note}</span>
+        </p>
+      )}
+      {error && !isSyncing && (
+        <p role="alert" className="rounded-xl bg-rose-500/10 p-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+          {error}
+        </p>
+      )}
     </section>
   );
 }

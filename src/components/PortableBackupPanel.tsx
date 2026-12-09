@@ -1,102 +1,223 @@
 import React, { useRef, useState } from 'react';
-import { Download, Upload } from 'lucide-react';
+import { CheckCircle2, Download, HardDrive, Upload } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { preparePortableBackup, type PortableBackupPart, type PreparedBackup } from '../lib/portableBackup';
+import { preparePortableBackup, type PreparedBackup } from '../lib/portableBackup';
 
 export const PortableBackupPanel = () => {
   const { exportPortableBackupParts, importUserDataJSON, restorePortableBackup, cloudSyncStatus } = useApp();
-  const sequence = useRef<AsyncGenerator<PortableBackupPart> | null>(null);
-  const part = useRef(0);
-  const stamp = useRef('');
-  const [more, setMore] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const inFlight = useRef(false);
+
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<PreparedBackup>();
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
+
   const disabled = busy || cloudSyncStatus === 'syncing';
 
-  const inFlight = useRef(false);
   const run = async (fn: () => Promise<void>) => {
     if (inFlight.current || disabled) return;
     inFlight.current = true;
-    setBusy(true); setError(''); setNote('');
-    try { await fn(); }
-    catch (e) { setError(e instanceof Error ? e.message : 'Yedek işlemi tamamlanamadı.'); }
-    finally { inFlight.current = false; setBusy(false); }
+    setBusy(true);
+    setError('');
+    setNote('');
+    try {
+      await fn();
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Yedek işlemi tamamlanamadı.');
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
   };
-  const saveArchive = (archive: File) => {
-    const url=URL.createObjectURL(archive);
-    const a=document.createElement('a');
-    a.href=url; a.download=archive.name;
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),60000);
+
+  const triggerDownload = (archive: File) => {
+    const url = URL.createObjectURL(archive);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = archive.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   };
-  const nextPart = (restart = false) => {
-    void run(async () => {
-      if (restart) {
-        await sequence.current?.return(undefined);
-        sequence.current = exportPortableBackupParts();
-        part.current = 0;
-        stamp.current = new Date().toISOString().replace(/[:.]/g,'-').slice(0,19);
-      }
-      const step = await sequence.current?.next().catch(error => { setMore(false); sequence.current = null; throw error; });
-      if (!step || step.done) {
-        setMore(false);
-        sequence.current = null;
-        setNote('Tüm parçalar hazırlandı. İndirilenler klasöründe aynı tarihli dosyaların hepsini sakla.');
-        return;
-      }
-      const { blob, missingFiles, missingCovers, last } = step.value;
-      const n = ++part.current;
-      setMore(!last);
-      if (last) { await sequence.current?.return(undefined); sequence.current = null; }
-      saveArchive(new File([blob], `kutuphanem-${stamp.current}-parca-${String(n).padStart(2,'0')}.zip`, { type:'application/zip' }));
-      setNote([
-        last ? `İndirme başlatıldı. İndirilenler’de aynı tarihli ${n === 1 ? 'ZIP’i' : 'tüm ZIP parçalarını'} sakla.` : `Parça ${n} için indirme başlatıldı. İndikten sonra aynı düğmeyle sıradaki parçayı indir.`,
-        missingFiles ? `${missingFiles} e-kitap dosyası cihazda bulunamadı.` : '',
-        missingCovers ? `${missingCovers} kapak arşive eklenemedi.` : ''
-      ].filter(Boolean).join(' '));
-    });
-  };
-  const choose = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file=event.target.files?.[0]; event.target.value='';
-    if(!file) return;
+
+  const handleDownloadFullBackup = () => {
     setPreview(undefined);
     void run(async () => {
-      if (/\.zip$/i.test(file.name)) { setPreview(await preparePortableBackup(file)); return; }
-      const result = await importUserDataJSON(await file.text(), percent => setNote(`Yükleniyor: %${percent}`));
-      if (!result.success) { setNote(''); throw new Error(result.message); }
+      const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+      const generator = exportPortableBackupParts();
+      let partNum = 0;
+      let totalMissingFiles = 0;
+      let totalMissingCovers = 0;
+
+      try {
+        while (true) {
+          setNote(partNum === 0 ? 'Yedek paketi hazırlanıyor…' : `Parça ${partNum + 1} hazırlanıyor…`);
+          const step = await generator.next();
+          if (step.done) break;
+
+          const { blob, missingFiles, missingCovers, last } = step.value;
+          partNum++;
+          totalMissingFiles += missingFiles;
+          totalMissingCovers += missingCovers;
+
+          const fileName = last && partNum === 1
+            ? `dijital-kutuphanem-${stamp}.zip`
+            : `dijital-kutuphanem-${stamp}-parca-${String(partNum).padStart(2, '0')}.zip`;
+
+          triggerDownload(new File([blob], fileName, { type: 'application/zip' }));
+
+          if (last) break;
+          // Slight pause between sequential downloads so mobile Chrome accepts every part
+          await new Promise((resolve) => setTimeout(resolve, 450));
+        }
+      } finally {
+        await generator.return(undefined).catch(() => undefined);
+      }
+
+      const details = [
+        partNum <= 1
+          ? 'Tam kütüphane yedeğiniz (.ZIP) cihazınıza indirildi.'
+          : `${partNum} parçalık tam kütüphane yedeğiniz (.ZIP) indirildi. Geri yüklerken bu parçaların tamamını sırayla seçebilirsiniz.`,
+        totalMissingFiles ? `${totalMissingFiles} kitabın e-kitap dosyası henüz bu cihaza eklenmemiş.` : '',
+        totalMissingCovers ? `${totalMissingCovers} özel kapak dosyası okunamadı.` : ''
+      ].filter(Boolean).join(' ');
+
+      setNote(details);
+    });
+  };
+
+  const handleChooseFile = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    setPreview(undefined);
+
+    void run(async () => {
+      if (/\.zip$/i.test(file.name) || file.type === 'application/zip') {
+        setNote('ZIP yedeği doğrulanıyor…');
+        const prepared = await preparePortableBackup(file);
+        setPreview(prepared);
+        setNote('');
+        return;
+      }
+
+      const result = await importUserDataJSON(await file.text(), (percent) => {
+        setNote(`JSON yedeği yükleniyor… %${percent}`);
+      });
+      if (!result.success) {
+        setNote('');
+        throw new Error(result.message);
+      }
       setNote(result.message);
     });
   };
-  const button='inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold disabled:opacity-50';
+
+  const btnBase =
+    'inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-center text-xs font-bold transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer';
+
   return (
-    <section aria-labelledby="portable-backup" className="space-y-3 rounded-2xl border border-[#B79A63]/40 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
-      <h3 id="portable-backup" className="text-sm font-bold">Cihaz yedeği</h3>
-      <div className="grid gap-2 min-[420px]:grid-cols-2">
-        <button type="button" disabled={disabled} className={button+' min-w-0 bg-[#742C3C] text-center text-white'} onClick={() => nextPart(!more)}>
-          <Download aria-hidden="true" className="size-4 shrink-0" /> {more ? 'Sonraki parçayı indir' : 'Tam kütüphane yedeği indir'}
-        </button>
-        <button type="button" disabled={disabled} className={button+' min-w-0 text-center'} onClick={() => input.current?.click()}>
-          <Upload aria-hidden="true" className="size-4 shrink-0" /> JSON yedeği seç ve geri yükle
-        </button>
-        <input ref={input} hidden type="file" accept=".json,.zip,application/json,application/zip" onChange={choose} aria-label="JSON veya ZIP yedeği" />
-      </div>
-      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Tam yedek e-kitap ve kapakları ZIP olarak indirir. Büyük arşivler parçalara ayrılır. Geri yükleme JSON ve ZIP kabul eder.</p>
-      {preview && <div className="space-y-2 rounded-xl border border-[#B79A63]/25 p-3">
-        <p className="text-xs">{preview.catalog.books.length} kitap · {[...preview.media.values()].filter(x=>x.file).length} e-kitap · {[...preview.media.values()].filter(x=>x.cover).length} kapak</p>
-        <p className="text-xs">Mevcut dosya ve kapaklar korunacak. Geri yükleme yalnızca bu cihazı etkiler.</p>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" className={button+' bg-[#742C3C] text-white'} disabled={disabled} onClick={()=>{
-            void run(async()=>{const r=await restorePortableBackup(preview);setPreview(undefined);setNote(`${r.booksAdded} yeni kitap, ${r.filesAdded} e-kitap ve ${r.coversAdded} kapak eklendi. Önceden bulunan ${r.mediaKept} dosya veya kapak korundu.`);});
-          }}>Kitaplığı birleştir</button>
-          <button type="button" className={button} disabled={disabled} onClick={()=>setPreview(undefined)}>Vazgeç</button>
+    <section aria-labelledby="portable-backup" className="space-y-3 rounded-2xl border border-[#B79A63]/35 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
+      <div className="flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <HardDrive className="size-4 text-[#742C3C] dark:text-[#B79A63]" aria-hidden="true" />
+          <h3 id="portable-backup" className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            Cihaz Yedeği (.ZIP / .JSON)
+          </h3>
         </div>
-      </div>}
-      {busy && !note && <p role="status" className="text-xs">Yedek işleniyor…</p>}
-      {note && <p role="status" className="text-xs">{note}</p>}
-      {error && <p role="alert" className="text-xs text-red-700 dark:text-red-300">{error}</p>}
+        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+          Ücretsiz · Sınırsız
+        </span>
+      </div>
+
+      <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+        Tüm kitaplar, sayfa ilerlemeleri, notlar, kapaklar ve PDF/EPUB dosyaları tek tıkla cihazınıza indirilir. Geri yükleme .ZIP ve .JSON dosyalarını destekler.
+      </p>
+
+      <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">
+        <button
+          type="button"
+          disabled={disabled}
+          className={`${btnBase} bg-[#742C3C] text-white hover:bg-[#5b212e] shadow-sm`}
+          onClick={handleDownloadFullBackup}
+        >
+          <Download aria-hidden="true" className="size-4 shrink-0 text-[#B79A63]" />
+          <span>Tam Yedek İndir (.ZIP)</span>
+        </button>
+
+        <button
+          type="button"
+          disabled={disabled}
+          className={`${btnBase} border border-black/15 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-[#1E1E1E] dark:text-slate-100 dark:hover:bg-[#252525]`}
+          onClick={() => inputRef.current?.click()}
+        >
+          <Upload aria-hidden="true" className="size-4 shrink-0 text-[#742C3C] dark:text-[#B79A63]" />
+          <span>Yedek Yükle (.ZIP / .JSON)</span>
+        </button>
+
+        <input
+          ref={inputRef}
+          hidden
+          type="file"
+          accept=".json,.zip,application/json,application/zip"
+          onChange={handleChooseFile}
+          aria-label="ZIP veya JSON yedeği seç"
+        />
+      </div>
+
+      {preview && (
+        <div className="space-y-2.5 rounded-xl border border-[#B79A63]/35 bg-white p-3.5 dark:bg-[#1C1C1C]">
+          <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
+            Yedek İçeriği Doğrulandı
+          </p>
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            {preview.catalog.books.length} kitap · {[...preview.media.values()].filter((x) => x.file).length} e-kitap (PDF/EPUB) · {[...preview.media.values()].filter((x) => x.cover).length} kapak
+          </p>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            Mevcut kitaplarınız, notlarınız ve PDF/kapak dosyalarınız silinmeden birleştirilir.
+          </p>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              className={`${btnBase} bg-[#742C3C] text-white hover:bg-[#5b212e]`}
+              disabled={disabled}
+              onClick={() => {
+                void run(async () => {
+                  const res = await restorePortableBackup(preview);
+                  setPreview(undefined);
+                  setNote(
+                    `${res.booksAdded} yeni kitap, ${res.filesAdded} e-kitap ve ${res.coversAdded} kapak eklendi.${res.mediaKept > 0 ? ` Mevcut ${res.mediaKept} dosya korundu.` : ''}`
+                  );
+                });
+              }}
+            >
+              Yedeği Uygula
+            </button>
+            <button
+              type="button"
+              className={`${btnBase} border border-black/15 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-slate-200`}
+              disabled={disabled}
+              onClick={() => setPreview(undefined)}
+            >
+              Vazgeç
+            </button>
+          </div>
+        </div>
+      )}
+
+      {busy && !note && <p role="status" className="text-xs font-medium text-slate-600 dark:text-slate-300">Yedek hazırlanıyor…</p>}
+      {note && (
+        <p role="status" className="flex items-start gap-2 rounded-xl bg-emerald-500/10 p-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span>{note}</span>
+        </p>
+      )}
+      {error && (
+        <p role="alert" className="rounded-xl bg-rose-500/10 p-2.5 text-xs font-medium text-rose-700 dark:text-rose-300">
+          {error}
+        </p>
+      )}
     </section>
   );
 };

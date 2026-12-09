@@ -251,6 +251,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return PERMANENT_BOOKS;
     }
   });
+  const userBooksRef = useRef<UserBook[]>(userBooks);
+  useEffect(() => {
+    userBooksRef.current = userBooks;
+  }, [userBooks]);
 
   const [readingSessions, setReadingSessions] = useState<ReadingSession[]>(() => {
     try {
@@ -643,6 +647,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           return { ...restored, coverUrl: restored.coverUrl || DEFAULT_BOOK_COVERS[book.category] || DEFAULT_BOOK_COVERS['Edebiyat'] };
         }));
         setUserBooks(enriched);
+        userBooksRef.current = enriched;
         safeLocalStorageSet('dk_user_books', enriched);
         if (Array.isArray(savedSessions)) setReadingSessions(savedSessions);
         if (Array.isArray(savedReviews)) setReviews(savedReviews);
@@ -1426,9 +1431,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     portableRestoreRunning.current = true;
     try {
-      const keys = ['dk_user_books', 'dk_reading_sessions', 'dk_reviews', 'dk_quotations', 'dk_vocabulary'];
-      const snapshot = await Promise.all(keys.map(getAppDataFromIDB));
-      const expected = Object.fromEntries(keys.map((key, index) => [key, snapshot[index]]));
       // Reserve both current and legacy media IDs. A foreign archive cannot
       // claim somebody else's file merely by using the same book ID.
       const mediaIds = new Set(portableSourceIds(userBooks));
@@ -1495,13 +1497,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const nextReviews = mergeRows(reviews, backup.catalog.reviews);
       const nextQuotes = mergeRows(quotations, backup.catalog.quotes);
       const nextWords = mergeRows(vocabulary, backup.catalog.words);
-      await commitPortableRestore(expected, {
+      await commitPortableRestore({}, {
         dk_user_books: nextBooks.map(book => ({ ...book, fileStorageUrl: portableFileUrl(book.fileStorageUrl) })),
         dk_reading_sessions: nextSessions, dk_reviews: nextReviews, dk_quotations: nextQuotes, dk_vocabulary: nextWords
       }, toStore);
       const hydrated = await Promise.all(nextBooks.map(restoreLocalBookMedia));
       const next = hydrated.map(book => ({ ...book, coverUrl: book.coverUrl || DEFAULT_BOOK_COVERS[book.category] || DEFAULT_BOOK_COVERS['Edebiyat'] }));
       setUserBooks(next);
+      userBooksRef.current = next;
       setReadingSessions(nextSessions);
       setReviews(nextReviews);
       setQuotations(nextQuotes);
@@ -2074,8 +2077,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       let restoredCount = 0;
       if (Array.isArray(data.customBooks)) {
-        const merged = await Promise.all(mergeAndDeduplicateBooksList(userBooks, data.customBooks).map(restoreLocalBookMedia));
+        const merged = await Promise.all(mergeAndDeduplicateBooksList(userBooksRef.current, data.customBooks).map(restoreLocalBookMedia));
         setUserBooks(merged);
+        userBooksRef.current = merged;
         safeLocalStorageSet('dk_user_books', merged);
         restoredCount = data.customBooks.length;
       }

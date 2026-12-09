@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   BookOpen, Search, Filter, Grid, List, Plus, Star, BookCheck, Clock, 
-  PauseCircle, BookmarkPlus, Play, Trash2, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, Sparkles, CheckCircle2, Download, Upload 
+  PauseCircle, BookmarkPlus, Play, Trash2, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, CheckCircle2 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BookStatus, UserBook } from '../types';
@@ -14,7 +14,6 @@ export const LibraryView: React.FC = () => {
     userBooks, 
     addBookToLibrary, 
     deleteBookFromLibrary, 
-    deduplicateBooks,
     updateBookStatus,
     updateBookCover,
     updateBookTags,
@@ -24,9 +23,7 @@ export const LibraryView: React.FC = () => {
     quotations,
     addQuotation,
     selectedBookForDetail,
-    setSelectedBookForDetail,
-    exportUserDataJSON,
-    importUserDataJSON
+    setSelectedBookForDetail
   } = useApp();
 
   const [bookToDelete, setBookToDelete] = useState<UserBook | null>(null);
@@ -238,38 +235,6 @@ export const LibraryView: React.FC = () => {
     }
   };
 
-  const handleExportBackup = () => {
-    const jsonStr = exportUserDataJSON();
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    const todayStr = new Date().toISOString().split('T')[0];
-    link.href = url;
-    link.download = `kutuphane_yedeği_${todayStr}.json`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
-    setDeleteSuccessMessage('Kütüphane yedek dosyanız (JSON) başarıyla indirildi.');
-    setTimeout(() => setDeleteSuccessMessage(null), 4000);
-  };
-
-  const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = async (evt) => {
-        const content = evt.target?.result as string;
-        if (content) {
-          const res = await importUserDataJSON(content);
-          setDeleteSuccessMessage(res.message);
-          setTimeout(() => setDeleteSuccessMessage(null), 5000);
-        }
-      };
-      reader.readAsText(file);
-    }
-  };
-
   return (
     <div className="space-y-6 pb-12">
       {/* Header Bar */}
@@ -285,52 +250,12 @@ export const LibraryView: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <button
-            onClick={handleExportBackup}
-            className="flex-1 sm:flex-initial h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-500/20 transition-all active:scale-95 shrink-0 whitespace-nowrap cursor-pointer"
-            title="Tüm Kütüphanenizi JSON Dosyası Olarak İndirin"
-          >
-            <Download className="w-3.5 h-3.5 text-indigo-200" />
-            <span>Yedek İndir</span>
-          </button>
-
-          <label
-            className="flex-1 sm:flex-initial h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-2xl bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold shadow-sm shadow-teal-500/20 transition-all active:scale-95 shrink-0 whitespace-nowrap cursor-pointer"
-            title="Daha Önce İndirdiğiniz JSON Yedeğini Yükleyin"
-          >
-            <Upload className="w-3.5 h-3.5 text-teal-200" />
-            <span>Yedek Yükle</span>
-            <input 
-              type="file" 
-              accept=".json" 
-              onChange={handleImportBackup} 
-              className="hidden" 
-            />
-          </label>
-
-          <button
             onClick={() => setShowCoverManager(true)}
             className="flex-1 sm:flex-initial h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-slate-950 text-xs font-bold shadow-sm shadow-amber-500/20 transition-all active:scale-95 shrink-0 whitespace-nowrap cursor-pointer"
             title="Kapak ve PDF Yönetim Robotu"
           >
             <ImageIcon className="w-3.5 h-3.5 text-slate-950" />
             <span>Kapak Paneli</span>
-          </button>
-
-          <button
-            onClick={() => {
-              const removed = deduplicateBooks();
-              if (removed > 0) {
-                setDeleteSuccessMessage(`Mükerrer kontrolü yapıldı: ${removed} mükerrer kayıt temizlendi ve okuma ilerlemeleri birleştirildi.`);
-              } else {
-                setDeleteSuccessMessage('Kütüphaneniz incelendi: Mükerrer kayıt bulunmuyor, tüm eserleriniz benzersiz ve güvendedir.');
-              }
-              setTimeout(() => setDeleteSuccessMessage(null), 4500);
-            }}
-            className="flex-1 sm:flex-initial h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-2xl bg-slate-800 hover:bg-slate-900 dark:bg-white/10 dark:hover:bg-white/15 text-amber-300 dark:text-amber-200 text-xs font-bold shadow-sm border border-amber-400/30 transition-all active:scale-95 shrink-0 whitespace-nowrap cursor-pointer"
-            title="Mükerrer kayıtları tespit edip en güncel ilerleme ve kapakla birleştirerek fazlalıkları temizler"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Mükerrer Temizle</span>
           </button>
 
           <button
