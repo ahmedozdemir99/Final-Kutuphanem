@@ -227,3 +227,67 @@ export async function preparePortableBackup(file: Blob): Promise<PreparedBackup>
   if([...bounds.keys()].some(path=>!used.has(path))) throw bad();
   return {catalog,media};
 }
+
+export interface PortableBackupPart {
+  blob: Blob;
+  missingFiles: number;
+  missingCovers: number;
+  last: boolean;
+}
+
+// Build and release one archive at a time. Each part is a regular restorable
+// ZIP with only its own books and linked records.
+export async function* makePortableBackupParts(
+  catalog: PortableCatalog,
+  readMedia: (ids: string[]) => Promise<Map<string, PortableMediaRecord>>,
+  targetBytes = 24 * 1024 * 1024
+): AsyncGenerator<PortableBackupPart> {
+  const known = new Set(catalog.books.map(book => book.id));
+  const group = <T extends {bookId: string}>(rows: T[]) => {
+    const byId = new Map<string, T[]>();
+    const other: T[] = [];
+    for (const row of rows) {
+      if (!known.has(row.bookId)) { other.push(row); continue; }
+      const items = byId.get(row.bookId) ?? [];
+      items.push(row);
+      byId.set(row.bookId, items);
+    }
+    return { byId, other };
+  };
+  const sessions = group(catalog.sessions), reviews = group(catalog.reviews), quotes = group(catalog.quotes);
+  let part: PortableCatalog = { books: [], sessions: sessions.other, reviews: reviews.other, quotes: quotes.other, words: catalog.words };
+  let records = new Map<string, PortableMediaRecord>();
+  let size = JSON.stringify(part).length * 3;
+  let count = 0;
+  const output = async (last = false) => {
+    let missingCovers = part.books.filter(b => b.coverSource === 'user' && !/^https:\/\//i.test(b.coverUrl || '') && !hasLocalMedia(b, records).cover).length;
+    const missingFiles = part.books.filter(b => (b.fileType === 'pdf' || b.fileType === 'epub') &&
+      !/^https:\/\//i.test(b.fileStorageUrl || '') && !hasLocalMedia(b, records).file).length;
+    return { blob: await makePortableBackup(part, records, () => { missingCovers++; }), missingFiles, missingCovers, last };
+  };
+  const reset = () => {
+    part = { books: [], sessions: [], reviews: [], quotes: [], words: [] };
+    records = new Map();
+    size = 0;
+    count = 0;
+  };
+  for (const book of catalog.books) {
+    const media = await readMedia(sourceIds(book));
+    const values = [...media.values()];
+    const file = values.find(x => x.file)?.file;
+    const cover = [...values.map(x => x.cover), book.coverUrl].find(v => typeof v === 'string' && dataImage.test(v));
+    const coverBlob = values.find(x => x.coverBlob)?.coverBlob;
+    const next = { sessions: sessions.byId.get(book.id) ?? [], reviews: reviews.byId.get(book.id) ?? [], quotes: quotes.byId.get(book.id) ?? [] };
+    const bytes = (file?.blob.size ?? 0) + (cover ? Math.ceil(cover.length * 0.75) : coverBlob?.size ?? 0) +
+      JSON.stringify([cleanBook(book), next]).length * 3 + 500;
+    if (count && (size + bytes > targetBytes || count >= 250)) { yield await output(); reset(); }
+    part.books.push(book);
+    part.sessions = part.sessions.concat(next.sessions);
+    part.reviews = part.reviews.concat(next.reviews);
+    part.quotes = part.quotes.concat(next.quotes);
+    for (const [key, value] of media) records.set(key, value);
+    size += bytes;
+    count++;
+  }
+  yield await output(true);
+}

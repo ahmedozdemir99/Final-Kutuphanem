@@ -6,7 +6,7 @@ import { DEFAULT_USER_BOOKS, DEFAULT_BOOK_COVERS, MAIN_CATEGORIES, inferCategory
 import { PERMANENT_BOOKS } from '../data/permanentBooks';
 import { auth, db, loginWithGoogle, handleFirestoreError, OperationType, ensureFirestoreNetwork, writeFirestoreUserSnapshotRest, readFirestoreUserSnapshotRest } from '../lib/firebase';
 import { commitPortableRestore, readPortableMedia, type PortableMediaRecord } from '../lib/indexedDb';
-import { hasLocalMedia, makePortableBackup, portableSourceIds, type PreparedBackup } from '../lib/portableBackup';
+import { hasLocalMedia, makePortableBackup, makePortableBackupParts, portableSourceIds, type PortableBackupPart, type PreparedBackup } from '../lib/portableBackup';
 import { saveBookFileToIDB, saveCoverToIDB, saveAppDataToIDB, getAppDataFromIDB, deleteBookDataFromIDB, requestPersistentStorage } from '../lib/indexedDb';
 import { coverPriority, mergeMediaIds, portableFileUrl, readLocalBookFile, restoreLocalBookMedia } from '../lib/bookMedia';
 import { validateBackupJSON, ValidationResult } from '../lib/jsonValidator';
@@ -83,6 +83,7 @@ interface AppContextType {
   // Backup & Data Sync
   exportUserDataJSON: () => string;
   exportPortableBackup: () => Promise<{ blob: Blob; missingFiles: number; missingCovers: number; missingPersonalCovers: number; mediaCounts: { files: number; covers: number } }>;
+  exportPortableBackupParts: () => AsyncGenerator<PortableBackupPart>;
   restorePortableBackup: (backup: PreparedBackup) => Promise<{booksAdded: number; filesAdded: number; coversAdded: number; mediaKept: number}>;
   importUserDataJSON: (jsonString: string, onProgress?: (progress: number) => void) => Promise<{ success: boolean; validation?: ValidationResult; message: string }>;
   syncAllDataToCloud: (onProgress?: (progress: number) => void, forceSync?: boolean) => Promise<{ success: boolean; message: string }>;
@@ -1413,6 +1414,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { blob, missingFiles, missingCovers, missingPersonalCovers, mediaCounts };
   };
 
+  const exportPortableBackupParts = () => {
+    if (!isHydrated) throw new Error('Kitaplık hazırlanıyor. Biraz sonra tekrar deneyin.');
+    return makePortableBackupParts({ books: userBooks.slice(), sessions: readingSessions.slice(), reviews: reviews.slice(),
+      quotes: quotations.slice(), words: vocabulary.slice() }, readPortableMedia);
+  };
+
   const restorePortableBackup = async (backup: PreparedBackup) => {
     if (!isHydrated || portableRestoreRunning.current || cloudSyncStatus === 'syncing') {
       throw new Error('Kitaplık şu anda başka bir işlem yapıyor. Biraz sonra tekrar deneyin.');
@@ -2205,6 +2212,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         deleteVocabularyItem,
         exportUserDataJSON,
         exportPortableBackup,
+        exportPortableBackupParts,
         restorePortableBackup,
         importUserDataJSON,
         syncAllDataToCloud,

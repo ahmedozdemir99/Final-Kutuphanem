@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import JSZip from 'jszip';
-import { makePortableBackup, preparePortableBackup, PORTABLE_LIMITS } from '../src/lib/portableBackup';
+import { makePortableBackup, makePortableBackupParts, preparePortableBackup, PORTABLE_LIMITS } from '../src/lib/portableBackup';
 import type { UserBook } from '../src/types';
 import type { PortableMediaRecord } from '../src/lib/indexedDb';
 const when='2026-12-09T00:00:00.000Z';
@@ -42,4 +42,24 @@ test('Oversized and unexpected ZIPs fail; no partial library is produced', async
   const hostile=new JSZip();hostile.file('kutuphanem.json','{}');hostile.file('stuff.txt','wrong');
   const bytes=await hostile.generateAsync({type:'arraybuffer',compression:'DEFLATE'});
   await assert.rejects(preparePortableBackup(new Blob([bytes])),/geçerli/);
+});
+
+test('large libraries export in numbered, independently restorable parts without losing records', async()=>{
+  const books=[makeBook('a','A'),makeBook('b','B'),makeBook('c','C')];
+  const media = new Map<string, PortableMediaRecord>();
+  const original = new Blob(['%PDF-1.4\n',new Uint8Array(1024 * 1024), '\n%%EOF']);
+  for (const book of books) media.set(book.id, {bookId:book.id, file:{blob:original,fileName:book.id+'.pdf',fileType:'pdf'}});
+  const notes = books.map(book => ({id:'note-'+book.id, bookId:book.id, bookTitle:book.title, author:book.author, quoteText:'not', createdAt:when}));
+  const archives = makePortableBackupParts({books,...blank,quotes:notes}, async (ids) =>
+    new Map(ids.flatMap(key => media.has(key) ? [[key,media.get(key)!] as const] : [])), 1500 * 1024);
+  const all = [];
+  for await (const part of archives) {
+    const restored = await preparePortableBackup(part.blob);
+    const book = restored.catalog.books[0];
+    assert.equal(restored.catalog.books.length,1);
+    assert.equal(restored.catalog.quotes[0].bookId, book.id);
+    assert.deepEqual(await restored.media.get(book.id)?.file?.blob.arrayBuffer(), await original.arrayBuffer());
+    all.push([book.id,part.last]);
+  }
+  assert.deepEqual(all,[['a',false],['b',false],['c',true]]);
 });
