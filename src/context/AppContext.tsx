@@ -82,7 +82,7 @@ interface AppContextType {
 
   // Backup & Data Sync
   exportUserDataJSON: () => string;
-  exportPortableBackup: () => Promise<{ blob: Blob; missingFiles: number; missingCovers: number; missingPersonalCovers: number }>;
+  exportPortableBackup: () => Promise<{ blob: Blob; missingFiles: number; missingCovers: number; missingPersonalCovers: number; mediaCounts: { files: number; covers: number } }>;
   restorePortableBackup: (backup: PreparedBackup) => Promise<{booksAdded: number; filesAdded: number; coversAdded: number; mediaKept: number}>;
   importUserDataJSON: (jsonString: string, onProgress?: (progress: number) => void) => Promise<{ success: boolean; validation?: ValidationResult; message: string }>;
   syncAllDataToCloud: (onProgress?: (progress: number) => void, forceSync?: boolean) => Promise<{ success: boolean; message: string }>;
@@ -1403,13 +1403,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const missingFiles = books.filter(book => (book.fileType === 'pdf' || book.fileType === 'epub') &&
       !/^https:\/\//i.test(book.fileStorageUrl || '') && !hasLocalMedia(book, media).file).length;
     let missingCovers = 0;
+    let mediaCounts = { files: 0, covers: 0 };
     let missingPersonalCovers = books.filter(book => book.coverSource === 'user' &&
       !/^https:\/\//i.test(book.coverUrl || '') && !hasLocalMedia(book, media).cover).length;
     const blob = await makePortableBackup({ books, sessions: readingSessions, reviews, quotes: quotations, words: vocabulary }, media, book => {
       missingCovers++;
       if (book.coverSource === 'user' && hasLocalMedia(book, media).cover) missingPersonalCovers++;
-    });
-    return { blob, missingFiles, missingCovers, missingPersonalCovers };
+    }, counts => { mediaCounts = counts; });
+    return { blob, missingFiles, missingCovers, missingPersonalCovers, mediaCounts };
   };
 
   const restorePortableBackup = async (backup: PreparedBackup) => {

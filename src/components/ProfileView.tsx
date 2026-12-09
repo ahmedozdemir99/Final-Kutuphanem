@@ -685,7 +685,7 @@ export const ProfileView: React.FC = () => {
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
                 2. Yedekleme ve Geri Yükleme
               </h2>
-              <p className="text-xs text-slate-500">Dosyalar dahil bulut ve cihaz yedeği.</p>
+              <p className="text-xs text-slate-500">Tam bulut yedeği veya JSON dosyası.</p>
             </div>
           </div>
           {openSection === 'sync' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
@@ -694,7 +694,30 @@ export const ProfileView: React.FC = () => {
         {openSection === 'sync' && (
           <div className="p-6 pt-0 border-t border-black/5 dark:border-white/5 space-y-6 animate-in fade-in duration-200">
             <CloudPortableBackupPanel />
-            <PortableBackupPanel />
+            <section aria-labelledby="json-backup-title" className="space-y-3 rounded-2xl border border-[#B79A63]/40 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
+              <h3 id="json-backup-title" className="text-sm font-bold">JSON yedeği</h3>
+              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Kitap bilgileri, okuma kayıtları, notlar ve alıntılar. PDF, EPUB ve kapak dosyaları dahil değildir.</p>
+              <div className="grid gap-2 min-[420px]:grid-cols-2">
+                <button type="button" onClick={handleDownloadBackup}
+                  className="flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl bg-[#742C3C] px-3 py-2 text-center text-xs font-semibold text-white">
+                  <Download className="size-4 shrink-0" aria-hidden="true" /> JSON indir
+                </button>
+                <label className="flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-center text-xs font-semibold focus-within:ring-2 focus-within:ring-[#B79A63]">
+                  <Upload className="size-4 shrink-0" aria-hidden="true" /> {isRestoring ? `Yükleniyor: %${importProgress}` : 'JSON’dan geri yükle'}
+                  <input aria-label="JSON’dan geri yükle" type="file" accept=".json,application/json" disabled={isRestoring} onChange={handleRestoreBackup} className="sr-only" />
+                </label>
+              </div>
+              {importStatusMessage && (
+                <p role={importStatusMessage.success ? 'status' : 'alert'} className={`text-xs ${importStatusMessage.success ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
+                  {importStatusMessage.message}
+                </p>
+              )}
+              <details className="text-xs">
+                <summary className="cursor-pointer py-2 font-semibold">Dosyalarla birlikte cihaza yedekle (ZIP)</summary>
+                <PortableBackupPanel />
+              </details>
+              <details className="space-y-3 text-xs">
+                <summary className="cursor-pointer py-2 font-semibold">Eşitleme ve veri araçları</summary>
             {/* Cloud Status */}
             <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-3 pt-4">
               <div className="flex flex-wrap justify-between items-center gap-2">
@@ -826,110 +849,8 @@ export const ProfileView: React.FC = () => {
                 </div>
               )}
 
-              {/* Immediate sync result feedback banner */}
-              {importStatusMessage && (
-                <div className={`mt-2 p-3 rounded-xl text-xs font-medium flex items-center justify-between gap-2 animate-in fade-in ${
-                  importStatusMessage.success 
-                    ? 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30' 
-                    : 'bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/30'
-                }`}>
-                  <div className="flex items-center gap-2">
-                    {importStatusMessage.success ? (
-                      <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
-                    )}
-                    <span>{importStatusMessage.message}</span>
-                  </div>
-                  <button 
-                    onClick={() => setImportStatusMessage(null)}
-                    className="text-[10px] opacity-70 hover:opacity-100 font-bold px-1.5 py-0.5 rounded"
-                  >
-                    Kapat
-                  </button>
-                </div>
-              )}
+
             </div>
-
-            {/* Actions: Download Backup & Restore */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {/* Export */}
-              <div className="p-5 rounded-2xl border border-black/10 dark:border-white/10 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Download className="w-5 h-5 text-[#742C3C] dark:text-[#B79A63]" />
-                  <h4 className="font-serif-title font-bold text-sm">JSON Yedek İndir (Export)</h4>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Tüm kitaplarınızı, okuma oturumlarınızı, alıntıları ve kelime defterinizi tam şema formatında yerel olarak indirin.
-                </p>
-                <button
-                  onClick={handleDownloadBackup}
-                  className="w-full py-2.5 rounded-xl bg-[#742C3C] text-white text-xs font-semibold hover:bg-[#4B1E2B] transition-colors flex items-center justify-center gap-2"
-                >
-                  <Download className="w-4 h-4 text-[#B79A63]" />
-                  <span>Tam Kütüphane Yedeğini İndir</span>
-                </button>
-              </div>
-
-              {/* Restore */}
-              <div className="p-5 rounded-2xl border border-black/10 dark:border-white/10 space-y-3">
-                <div className="flex items-center gap-2">
-                  <Upload className="w-5 h-5 text-[#B79A63]" />
-                  <h4 className="font-serif-title font-bold text-sm">Doğrulamalı Yedek Yükle (Import)</h4>
-                </div>
-                <p className="text-xs text-slate-500">
-                  Dosya şema bütünlüğü kontrol edildikten sonra veriler kütüphanenize ve Firestore veritabanına aktarılır.
-                </p>
-                <label className={`cursor-pointer w-full py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-2 shadow-sm ${
-                  isRestoring 
-                    ? 'bg-amber-600 text-white cursor-wait opacity-90' 
-                    : 'bg-[#B79A63] text-slate-900 hover:bg-[#a38752] active:scale-[0.99]'
-                }`}>
-                  {isRestoring ? (
-                    <>
-                      <RefreshCw className="w-4 h-4 animate-spin text-white" />
-                      <span>Yedek yükleniyor: %{importProgress}</span>
-                    </>
-                  ) : (
-                    <>
-                      <FileCode className="w-4 h-4" />
-                      <span>JSON Yedeği Seç ve Geri Yükle</span>
-                    </>
-                  )}
-                  <input 
-                    type="file"
-                    accept=".json"
-                    disabled={isRestoring}
-                    onChange={handleRestoreBackup}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-            </div>
-
-            {/* Validation & Import Result Reporting */}
-            {importStatusMessage && (
-              <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 space-y-3 animate-in fade-in">
-                <div className={`p-3 rounded-xl text-xs font-medium flex items-center gap-2 ${
-                  importStatusMessage.success 
-                    ? 'bg-emerald-500/10 text-emerald-700 border border-emerald-500/20' 
-                    : 'bg-rose-500/10 text-rose-700 border border-rose-500/20'
-                }`}>
-                  {importStatusMessage.success ? <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" /> : <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />}
-                  <span>{importStatusMessage.message}</span>
-                </div>
-
-                {importStatusMessage.validation?.summary && (
-                  <div className="p-3 rounded-xl bg-white dark:bg-[#1E1E1E] text-xs font-mono space-y-1">
-                    <p className="font-bold text-[#742C3C] dark:text-[#B79A63]">✔ Doğrulanan Veri Özeti:</p>
-                    <p>• {importStatusMessage.validation.summary.booksCount} Kitap</p>
-                    <p>• {importStatusMessage.validation.summary.sessionsCount} Okuma Oturumu</p>
-                    <p>• {importStatusMessage.validation.summary.quotesCount} Alıntı</p>
-                    <p>• {importStatusMessage.validation.summary.wordsCount} Kelime</p>
-                  </div>
-                )}
-              </div>
-            )}
 
             {/* Data Integrity Verification */}
             <div className="p-5 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-3">
@@ -959,6 +880,8 @@ export const ProfileView: React.FC = () => {
                 </div>
               )}
             </div>
+              </details>
+            </section>
           </div>
         )}
       </div>

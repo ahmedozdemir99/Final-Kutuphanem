@@ -14,7 +14,7 @@ function ownerUid() {
 function errorText(error: unknown) {
   const code = (error as { code?: unknown } | null)?.code;
   if (code === 'permission-denied') return 'Bulut yedeğine erişim reddedildi. Bu yayının Firebase erişim ayarları doğrulanmalı.';
-  if (code === 'resource-exhausted') return 'Firebase kotası doldu. Daha sonra tekrar dene veya cihazına ZIP yedeği indir.';
+  if (code === 'resource-exhausted') return 'Firebase kotası doldu. Bu projedeki ücretsiz alan veya günlük işlem sınırı dolmuş olabilir. Son sağlam yedek korunur.';
   if (code === 'unavailable' || code === 'deadline-exceeded') return 'Buluta ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
   return error instanceof Error ? error.message : 'Bulut yedekleme işlemi tamamlanamadı.';
 }
@@ -40,21 +40,18 @@ export function CloudPortableBackupPanel() {
     run(async () => {
       const uid = ownerUid();
       setNote('Dosyalar hazırlanıyor…');
-      const { blob, missingFiles, missingPersonalCovers } = await exportPortableBackup();
+      const { blob, missingFiles, missingPersonalCovers, mediaCounts } = await exportPortableBackup();
       if (missingFiles || missingPersonalCovers) {
         throw new Error('Bu cihazda '+missingFiles+' e-kitap dosyası ve '+missingPersonalCovers+' kişisel kapak bulunamadı. Eski bulut yedeği korunuyor. Dosyaların bulunduğu cihazdan tekrar dene.');
       }
       if (blob.size > CLOUD_ARCHIVE_MAX) {
-        throw new Error(`Bulut yedeği en fazla ${CLOUD_ARCHIVE_MIB} MB olabilir. Daha büyük arşivler için cihaz ZIP yedeğini kullan.`);
+        throw new Error(`Bulut yedeği en fazla ${CLOUD_ARCHIVE_MIB} MiB olabilir. Daha büyük arşiv için JSON yedeği altındaki ZIP seçeneğini kullan.`);
       }
-      const prepared = await preparePortableBackup(blob);
-      const assets = [...prepared.media.values()];
-      const media = { files: assets.filter(x => x.file).length, covers: assets.filter(x => x.cover).length };
       if (ownerUid() !== uid) throw new Error('Google hesabı değişti. İşlem başlatılmadı.');
       await ensureFirestoreNetwork();
       if (ownerUid() !== uid) throw new Error('Google hesabı değişti. İşlem başlatılmadı.');
       const result = await saveCloudPortableBackup(firebaseArchiveStore(db, uid), blob,
-        (done, total) => setNote('Buluta yükleniyor… %'+Math.round(done/total*100)), media);
+        (done, total) => setNote('Buluta yükleniyor… %'+Math.round(done/total*100)), mediaCounts);
       setNote(result.cleanupPending
         ? 'Yeni bulut yedeği kaydedildi. Önceki yedeğin dosyaları bir sonraki yedeklemede temizlenecek.'
         : 'Kitaplık ve dosyalar buluta yedeklendi.');
@@ -85,9 +82,9 @@ export function CloudPortableBackupPanel() {
   };
   return (
     <section aria-labelledby="cloud-portable-backup" className="space-y-3 rounded-2xl border border-[#B79A63]/40 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
-      <h3 id="cloud-portable-backup" className="text-sm font-bold">Dosyalar dahil bulut yedeği</h3>
+      <h3 id="cloud-portable-backup" className="text-sm font-bold">Bulut yedeği</h3>
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Google hesabına bağlı Firebase alanında bir tam yedek tutulur: kitaplar, PDF/EPUB dosyaları ve yüklenen kapaklar. {CLOUD_ARCHIVE_MIB} MB üstü arşivler için cihaz ZIP yedeğini kullan.
+        Kitaplar, PDF/EPUB dosyaları ve kapaklar dahildir. Yalnızca son başarılı yedek saklanır. Yedek başına en fazla {CLOUD_ARCHIVE_MIB} MiB.
       </p>
       <div className="grid gap-2 min-[420px]:grid-cols-2">
         <button type="button" className={button+' bg-[#742C3C] text-white'} disabled={disabled} onClick={upload}><CloudUpload className="size-4 shrink-0" aria-hidden="true" /> Buluta yedekle</button>

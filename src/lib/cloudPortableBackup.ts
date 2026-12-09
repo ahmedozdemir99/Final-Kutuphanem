@@ -1,6 +1,6 @@
 import { Bytes, doc, getDocFromServer, runTransaction, type DocumentData, type Firestore } from 'firebase/firestore';
 
-export const CLOUD_ARCHIVE_MIB = 32;
+export const CLOUD_ARCHIVE_MIB = 128;
 export const CLOUD_ARCHIVE_MAX = CLOUD_ARCHIVE_MIB * 1024 * 1024;
 export const CLOUD_CHUNK_BYTES = 256 * 1024;
 const MAX_CHUNKS = CLOUD_ARCHIVE_MAX / CLOUD_CHUNK_BYTES;
@@ -87,7 +87,7 @@ const busy = () => new Error('Başka bir bulut yedekleme işlemi devam ediyor. B
 
 export async function saveCloudPortableBackup(store: ArchiveStore, zip: Blob, onProgress?: (completed: number, total: number) => void, media?: MediaSummary) {
   if (!zip.size || zip.size > CLOUD_ARCHIVE_MAX) {
-    throw new Error('Bulut yedeği en fazla '+ CLOUD_ARCHIVE_MIB +' MB olabilir. Tüm dosyaları saklamak için cihaz yedeğini ZIP olarak indir.');
+    throw new Error('Bulut yedeği en fazla '+ CLOUD_ARCHIVE_MIB +' MiB olabilir. Daha büyük bir arşiv için JSON yedeği altındaki ZIP seçeneğini kullan.');
   }
   const bytes = await zip.arrayBuffer();
   const createdAt = Date.now();

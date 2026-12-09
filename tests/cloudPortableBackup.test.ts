@@ -114,3 +114,16 @@ test('a device with fewer media items cannot overwrite a fuller known backup', a
   assert.equal(repo.index?.pending, null);
   assert.equal(repo.data.size, 1);
 });
+
+test('a 40 MiB backup replaces the former backup and round-trips byte-for-byte', async () => {
+  const repo = new MemoryStore();
+  await saveCloudPortableBackup(repo, blob('previous backup'));
+  const prev = repo.index!.active!.id;
+  const bytes = new Uint8Array(40 * 1024 * 1024 + 17);
+  for (let i = 0; i < bytes.length; i += 8191) bytes[i] = i % 251;
+  await saveCloudPortableBackup(repo, new Blob([bytes]));
+  assert.equal(repo.data.size, Math.ceil(bytes.length / CLOUD_CHUNK_BYTES));
+  assert.ok([...repo.data.keys()].every(key => !key.startsWith(prev + ':')));
+  const restored = await loadCloudPortableBackup(repo);
+  assert.deepEqual(new Uint8Array(await restored.blob.arrayBuffer()), bytes);
+});

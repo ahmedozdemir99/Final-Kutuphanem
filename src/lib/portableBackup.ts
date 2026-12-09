@@ -102,7 +102,7 @@ export function hasLocalMedia(book: UserBook, records: Map<string, PortableMedia
   return { file: sourceIds(book).some(key => records.get(key)?.file), cover: dataImage.test(book.coverUrl || '') ||
     sourceIds(book).some(key => Boolean(records.get(key)?.coverBlob) || dataImage.test(records.get(key)?.cover || '')) };
 }
-export async function makePortableBackup(catalog: PortableCatalog, rawMedia: Map<string, PortableMediaRecord>, onMissingCover?: (book: UserBook) => void): Promise<Blob> {
+export async function makePortableBackup(catalog: PortableCatalog, rawMedia: Map<string, PortableMediaRecord>, onMissingCover?: (book: UserBook) => void, onWritten?: (media: { files: number; covers: number }) => void): Promise<Blob> {
   const zip = new JSZip();
   const assets: BookAssets[] = [];
   let bytes=0;
@@ -150,6 +150,7 @@ export async function makePortableBackup(catalog: PortableCatalog, rawMedia: Map
   zip.file(manifestPath,manifest);
   const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
   if (blob.size>PORTABLE_LIMITS.archive) throw tooLarge();
+  onWritten?.({ files: assets.filter(a => a.file).length, covers: assets.filter(a => a.cover).length });
   return blob;
 }
 
