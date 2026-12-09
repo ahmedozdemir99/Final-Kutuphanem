@@ -612,6 +612,7 @@ Lütfen bu aşamaya dair derinlikli, edebi ve felsefi bir "Bölüm & İlerleme A
       }
 
       return res.json({
+        isFallback: true,
         sectionTitle: `"${title}" — Sayfa ${currentPage} Felsefi & Edebi Tahlili`,
         keyThemes: [category || "Edebi Derinlik", "İnsan ve Zaman", "Felsefi Tefekkür"],
         literaryAnalysis: `"${title}" eserinin ${currentPage}. sayfadaki bu aşaması, ${author}'ın üslubundaki edebi katmanları ve felsefi arka planı görünür kılar. Yazar bu bölümde karakterlerin içsel derinliklerini ve dönemin zihniyet çatışmalarını incelikle açığa çıkarmaktadır.\n\nEserin bu evresi, okurun kendi hayat tecrübeleriyle metin arasında hikmetli bir düşünce köprüsü inşa eder.`,
@@ -624,6 +625,7 @@ Lütfen bu aşamaya dair derinlikli, edebi ve felsefi bir "Bölüm & İlerleme A
       });
     } catch (err) {
       return res.json({
+        isFallback: true,
         sectionTitle: "Bölüm & İlerleme Analizi",
         keyThemes: ["Edebi Derinlik", "Zaman ve Varlık", "Anlam Arayışı"],
         literaryAnalysis: "Eserin bu bölümü, okurun metinle kurduğu zihinsel diyaloğu derinleştiren felsefi bir dönüm noktasıdır.",
