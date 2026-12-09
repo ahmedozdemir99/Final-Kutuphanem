@@ -2,14 +2,9 @@ import { CloudPortableBackupPanel } from './CloudPortableBackupPanel';
 import { PortableBackupPanel } from './PortableBackupPanel';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  User, ShieldCheck, Cloud, Download, Upload, CheckCircle2, 
-  Moon, Sun, RefreshCw, Database, AlertCircle, LogIn, LogOut, ChevronDown, ChevronUp, FileCode, Check,
-  Bell, Clock, Plus, Trash2, Volume2, Sparkles, ExternalLink, Copy, X, Edit3
-} from 'lucide-react';
+import { User, ShieldCheck, CheckCircle2, Moon, Sun, AlertCircle, LogIn, LogOut, ChevronDown, ChevronUp, Bell, Clock, Plus, Trash2, Volume2, ExternalLink, Copy, Edit3 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { loginWithGoogle, logoutUser, auth } from '../lib/firebase';
-import { ValidationResult } from '../lib/jsonValidator';
 import { AVAILABLE_BADGES } from '../data/badgeData';
 
 import { playNotificationChime } from '../utils/audioUtils';
@@ -26,27 +21,13 @@ export const ProfileView: React.FC = () => {
   const { 
     userProfile, 
     setUserProfile, 
-    exportUserDataJSON, 
-    importUserDataJSON, 
     syncAllDataToCloud,
-    restoreFromCloud,
-    storagePersisted,
-    deduplicateBooks,
-    cloudSyncStatus,
-    cloudSyncProgress,
-    cloudSyncStage,
-    lastCloudSyncAt,
-    verifyDataIntegrity,
     userBooks,
     theme,
     toggleTheme
   } = useApp();
 
   const [openSection, setOpenSection] = useState<'info' | 'sync' | 'reminders'>('reminders');
-  const [importStatusMessage, setImportStatusMessage] = useState<{ success: boolean; message: string; validation?: ValidationResult } | null>(null);
-  const [integrityResult, setIntegrityResult] = useState<ReturnType<typeof verifyDataIntegrity> | null>(null);
-  const [isManualSyncing, setIsManualSyncing] = useState<boolean>(false);
-  const [isCloudRestoring, setIsCloudRestoring] = useState<boolean>(false);
   const [newReminderTime, setNewReminderTime] = useState<string>('12:00');
   const [testNotificationFeedback, setTestNotificationFeedback] = useState<{
     type: 'success' | 'error' | 'webview' | 'info';
@@ -59,20 +40,9 @@ export const ProfileView: React.FC = () => {
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const [tempDisplayName, setTempDisplayName] = useState<string>(userProfile.displayName || 'Okur');
   const [tempEmail, setTempEmail] = useState<string>(userProfile.email || 'okur@dijitalkutuphanem.org');
-  const [dedupFeedback, setDedupFeedback] = useState<string | null>(null);
 
   const currentUser = auth.currentUser;
   const isGoogleLinked = !!(currentUser && !currentUser.isAnonymous);
-
-  const handleCleanDuplicates = () => {
-    const removed = deduplicateBooks();
-    if (removed > 0) {
-      setDedupFeedback(`✅ ${removed} adet mükerrer eser kaydı temizlendi.`);
-    } else {
-      setDedupFeedback(`✅ Kütüphaneniz temiz, mükerrer eser bulunamadı.`);
-    }
-    setTimeout(() => setDedupFeedback(null), 5000);
-  };
 
   const handleSaveLocalProfile = () => {
     setUserProfile(prev => ({
@@ -206,144 +176,11 @@ export const ProfileView: React.FC = () => {
     }
   };
 
-  const handleManualSync = async () => {
-    setIsManualSyncing(true);
-    setSyncProgress(0);
-    setImportStatusMessage(null);
-    try {
-      const res = await syncAllDataToCloud((prog) => {
-        setSyncProgress(prog);
-      }, true);
-      setIsManualSyncing(false);
-      setImportStatusMessage({
-        success: res.success,
-        message: res.message
-      });
-      setTimeout(() => {
-        setImportStatusMessage(null);
-      }, 8000);
-    } catch (err: any) {
-      setIsManualSyncing(false);
-      setImportStatusMessage({
-        success: false,
-        message: `Senkronizasyon hatası: ${err?.message || 'Bilinmeyen hata'}`
-      });
-      setTimeout(() => {
-        setImportStatusMessage(null);
-      }, 8000);
-    }
-  };
-
-  const handleCloudRestore = async () => {
-    setIsCloudRestoring(true);
-    setImportStatusMessage(null);
-    try {
-      const res = await restoreFromCloud();
-      setImportStatusMessage({
-        success: res.success,
-        message: res.message
-      });
-      setTimeout(() => {
-        setImportStatusMessage(null);
-      }, 9000);
-    } catch (err: any) {
-      setImportStatusMessage({
-        success: false,
-        message: `Buluttan geri yükleme hatası: ${err?.message || 'Bilinmeyen hata'}`
-      });
-    } finally {
-      setIsCloudRestoring(false);
-    }
-  };
-
-  const handleDownloadBackup = () => {
-    const jsonStr = exportUserDataJSON();
-    const blob = new Blob([jsonStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `DijitalKutuphanem_Yedek_${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   const handleDownloadApkIcon = (format: 'png' | 'svg') => {
     const a = document.createElement('a');
     a.href = format === 'svg' ? '/icon.png' : '/icon-512.png';
     a.download = 'ic_launcher_dijital_kutuphanem.png';
     a.click();
-  };
-
-  const [isRestoring, setIsRestoring] = useState<boolean>(false);
-
-  const [importProgress, setImportProgress] = useState<number>(0);
-  const [syncProgress, setSyncProgress] = useState<number>(0);
-
-  const effectiveSyncProgress = isManualSyncing
-    ? Math.max(syncProgress, cloudSyncProgress)
-    : cloudSyncProgress;
-
-  const formattedLastSync = (() => {
-    if (!lastCloudSyncAt) return null;
-    try {
-      return new Intl.DateTimeFormat('tr-TR', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit'
-      }).format(new Date(lastCloudSyncAt));
-    } catch {
-      return null;
-    }
-  })();
-
-  const handleRestoreBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    setIsRestoring(true);
-    setImportStatusMessage(null);
-    setImportProgress(0);
-
-    const reader = new FileReader();
-    reader.onload = async (event) => {
-      try {
-        const content = event.target?.result as string;
-        if (content) {
-          const res = await importUserDataJSON(content, (progress) => {
-              setImportProgress(progress);
-          });
-          setImportStatusMessage(res);
-        } else {
-          setImportStatusMessage({
-            success: false,
-            message: 'Seçilen dosya boş görünüyor.'
-          });
-        }
-      } catch (err: any) {
-        setImportStatusMessage({
-          success: false,
-          message: `Yedek yükleme hatası: ${err?.message || 'Bilinmeyen hata'}`
-        });
-      } finally {
-        setIsRestoring(false);
-      }
-    };
-    reader.onerror = () => {
-      setImportStatusMessage({
-        success: false,
-        message: 'Dosya okunurken bir hata meydana geldi.'
-      });
-      setIsRestoring(false);
-    };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
-
-  const handleRunIntegrityCheck = () => {
-    const res = verifyDataIntegrity();
-    setIntegrityResult(res);
   };
 
   return (
@@ -685,203 +522,16 @@ export const ProfileView: React.FC = () => {
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
                 2. Yedekleme ve Geri Yükleme
               </h2>
-              <p className="text-xs text-slate-500">Tam bulut yedeği veya JSON dosyası.</p>
+              <p className="text-xs text-slate-500">Cihaza veya buluta yedekle.</p>
             </div>
           </div>
           {openSection === 'sync' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
         </button>
 
         {openSection === 'sync' && (
-          <div className="p-6 pt-0 border-t border-black/5 dark:border-white/5 space-y-6 animate-in fade-in duration-200">
+          <div className="space-y-4 border-t border-black/5 p-4 dark:border-white/5 sm:p-6">
+            <PortableBackupPanel />
             <CloudPortableBackupPanel />
-            <section aria-labelledby="json-backup-title" className="space-y-3 rounded-2xl border border-[#B79A63]/40 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
-              <h3 id="json-backup-title" className="text-sm font-bold">JSON yedeği</h3>
-              <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Kitap bilgileri, okuma kayıtları, notlar ve alıntılar. PDF, EPUB ve kapak dosyaları dahil değildir.</p>
-              <div className="grid gap-2 min-[420px]:grid-cols-2">
-                <button type="button" onClick={handleDownloadBackup}
-                  className="flex min-h-11 min-w-0 items-center justify-center gap-2 rounded-xl bg-[#742C3C] px-3 py-2 text-center text-xs font-semibold text-white">
-                  <Download className="size-4 shrink-0" aria-hidden="true" /> JSON indir
-                </button>
-                <label className="flex min-h-11 min-w-0 cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 py-2 text-center text-xs font-semibold focus-within:ring-2 focus-within:ring-[#B79A63]">
-                  <Upload className="size-4 shrink-0" aria-hidden="true" /> {isRestoring ? `Yükleniyor: %${importProgress}` : 'JSON’dan geri yükle'}
-                  <input aria-label="JSON’dan geri yükle" type="file" accept=".json,application/json" disabled={isRestoring} onChange={handleRestoreBackup} className="sr-only" />
-                </label>
-              </div>
-              {importStatusMessage && (
-                <p role={importStatusMessage.success ? 'status' : 'alert'} className={`text-xs ${importStatusMessage.success ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
-                  {importStatusMessage.message}
-                </p>
-              )}
-              <details className="text-xs">
-                <summary className="cursor-pointer py-2 font-semibold">Dosyalarla birlikte cihaza yedekle (ZIP)</summary>
-                <PortableBackupPanel />
-              </details>
-              <details className="space-y-3 text-xs">
-                <summary className="cursor-pointer py-2 font-semibold">Eşitleme ve veri araçları</summary>
-            {/* Cloud Status */}
-            <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-3 pt-4">
-              <div className="flex flex-wrap justify-between items-center gap-2">
-                <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
-                  <Cloud className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
-                  <span>Kitap Bilgisi Eşitlemesi (Dosyalar Hariç)</span>
-                </span>
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                    storagePersisted ? 'bg-emerald-500/10 text-emerald-600' : 'bg-amber-500/10 text-amber-600'
-                  }`}>
-                    {storagePersisted ? 'Tarayıcı Hafızası Korumalı ✓' : 'Standart Tarayıcı Hafızası'}
-                  </span>
-                  <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full tabular-nums ${
-                    cloudSyncStatus === 'syncing'
-                      ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                      : isGoogleLinked && cloudSyncStatus === 'synced'
-                        ? 'bg-emerald-500/10 text-emerald-600'
-                        : cloudSyncStatus === 'error'
-                          ? 'bg-rose-500/10 text-rose-600'
-                          : isGoogleLinked && cloudSyncStatus === 'offline'
-                            ? 'bg-amber-500/10 text-amber-600'
-                            : 'bg-gray-500/10 text-gray-500'
-                  }`}>
-                    {cloudSyncStatus === 'syncing'
-                      ? `Eşitleniyor... %${effectiveSyncProgress}`
-                      : isGoogleLinked && cloudSyncStatus === 'synced'
-                        ? 'Google Bulut Aktif'
-                        : cloudSyncStatus === 'error'
-                          ? 'Eşitleme Hatası'
-                          : isGoogleLinked && cloudSyncStatus === 'offline'
-                            ? 'Çevrimdışı / Kota Korumalı'
-                            : 'Yalnızca Cihazda'}
-                  </span>
-                </div>
-              </div>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                {isGoogleLinked
-                  ? 'Google hesabınız bağlı. Kitap bilgilerini, sayfa ilerlemelerini ve alıntıları buluta yedekleyebilir ve geri yükleyebilirsiniz.'
-                  : 'Kitap bilgilerini, sayfa ilerlemelerini ve alıntıları buluta yedeklemek için Google hesabınızı bağlayabilirsiniz.'}
-              </p>
-              <p className="text-xs text-slate-500 leading-relaxed">
-                Bu bölüm yalnızca kitap bilgilerini, ilerlemeyi ve alıntıları eşitler. PDF, EPUB ve kişisel kapaklar için yukarıdaki tam bulut yedeğini veya ZIP yedeğini kullanın.
-              </p>
-
-              <div className="pt-1 space-y-2.5">
-                <div className="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-slate-500">
-                  <span>
-                    {isGoogleLinked ? `Bağlı hesap: ${currentUser?.email || userProfile.email}` : 'Kitap bilgileri için Google ile bağlanın.'}
-                  </span>
-                  {isGoogleLinked && (
-                    <span className="font-medium text-slate-600 dark:text-slate-400">
-                      {formattedLastSync ? `Son bulut eşitlemesi: ${formattedLastSync}` : 'Henüz bulut kaydı yok'}
-                    </span>
-                  )}
-                </div>
-                <div className={`grid grid-cols-1 ${isGoogleLinked ? 'sm:grid-cols-3' : 'sm:grid-cols-2'} gap-2.5 w-full`}>
-                  <button
-                    onClick={handleCleanDuplicates}
-                    className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-amber-600/90 text-white text-xs font-semibold hover:bg-amber-700 transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-95 text-center"
-                    title="Aynı başlık, yazar ve ciltteki mükerrer eserleri birleştir ve fazla kopyaları sil"
-                  >
-                    <Sparkles className="w-3.5 h-3.5 shrink-0 text-amber-200" />
-                    <span>Mükerrer Eserleri Temizle</span>
-                  </button>
-                  {isGoogleLinked ? (
-                    <>
-                      <button
-                        onClick={handleManualSync}
-                        disabled={isManualSyncing || cloudSyncStatus === 'syncing'}
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-[#742C3C] text-white text-xs font-semibold hover:bg-[#4B1E2B] transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-80 text-center"
-                      >
-                        <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${(isManualSyncing || cloudSyncStatus === 'syncing') && !isCloudRestoring ? 'animate-spin' : ''}`} />
-                        <span className="tabular-nums">
-                          {isManualSyncing || (cloudSyncStatus === 'syncing' && !isCloudRestoring)
-                            ? `Aktarılıyor: %${effectiveSyncProgress}`
-                            : 'Kitap Bilgilerini Eşitle'}
-                        </span>
-                      </button>
-                      <button
-                        onClick={handleCloudRestore}
-                        disabled={isCloudRestoring || cloudSyncStatus === 'syncing'}
-                        className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-semibold hover:bg-emerald-800 transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-95 disabled:opacity-80 text-center"
-                      >
-                        <Download className={`w-3.5 h-3.5 shrink-0 ${isCloudRestoring ? 'animate-spin' : ''}`} />
-                        <span className="tabular-nums">
-                          {isCloudRestoring ? `Geri Yükleniyor: %${effectiveSyncProgress}` : 'Kitap Bilgilerini Geri Al'}
-                        </span>
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      onClick={handleGoogleAuth}
-                      className="w-full min-h-[44px] px-3 py-2.5 rounded-xl bg-[#742C3C] text-white text-xs font-semibold hover:bg-[#4B1E2B] transition-colors flex items-center justify-center gap-1.5 shadow-sm active:scale-95 text-center"
-                    >
-                      <LogIn className="w-3.5 h-3.5 shrink-0 text-[#B79A63]" />
-                      <span>Google ile Bağlan ve Kalıcı Koru</span>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Deduplication Feedback Banner */}
-              {dedupFeedback && (
-                <div className="mt-2 p-3 rounded-xl bg-amber-500/10 text-amber-900 dark:text-amber-200 border border-amber-500/30 text-xs font-semibold flex items-center justify-between animate-in fade-in">
-                  <span>{dedupFeedback}</span>
-                  <button 
-                    onClick={() => setDedupFeedback(null)}
-                    className="text-[10px] opacity-70 hover:opacity-100 font-bold px-1.5 py-0.5 rounded"
-                  >
-                    Kapat
-                  </button>
-                </div>
-              )}
-
-              {/* Live Cloud Sync Progress Bar (shown for both manual and background sync) */}
-              {(isManualSyncing || isCloudRestoring || cloudSyncStatus === 'syncing') && (
-                <div className="mt-2 space-y-1.5 animate-in fade-in">
-                  <div className="flex justify-between items-center text-[11px] font-semibold text-slate-600 dark:text-slate-400">
-                    <span>{cloudSyncStage || 'Bulut Eşitleme İlerlemesi'}</span>
-                    <span className="text-[#742C3C] dark:text-[#B79A63] tabular-nums">%{effectiveSyncProgress}</span>
-                  </div>
-                  <div className="w-full bg-gray-200 dark:bg-gray-800 h-2 rounded-full overflow-hidden">
-                    <div 
-                      className="bg-[#742C3C] dark:bg-[#B79A63] h-full rounded-full transition-all duration-300"
-                      style={{ width: `${Math.max(4, effectiveSyncProgress)}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-
-            </div>
-
-            {/* Data Integrity Verification */}
-            <div className="p-5 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-3">
-              <div className="flex justify-between items-center">
-                <div className="flex items-center gap-2">
-                  <Database className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
-                  <h4 className="font-serif-title font-bold text-sm">Veri Bütünlüğü Doğrulaması</h4>
-                </div>
-
-                <button
-                  onClick={handleRunIntegrityCheck}
-                  className="px-3 py-1.5 rounded-lg bg-black/5 dark:bg-white/10 text-xs font-semibold hover:bg-black/10"
-                >
-                  Bütünlük Testi Çalıştır
-                </button>
-              </div>
-
-              {integrityResult && (
-                <div className="p-3 rounded-xl bg-white dark:bg-[#1E1E1E] text-xs space-y-1 font-mono">
-                  <p>✔ Toplam Kayıtlı Eser: {integrityResult.totalBooks}</p>
-                  <p>✔ Okuma Oturumu Sayısı: {integrityResult.totalSessions}</p>
-                  <p>✔ Kayıtlı Alıntı Sayısı: {integrityResult.totalQuotes}</p>
-                  <p>✔ Kelime Defteri Kayıtları: {integrityResult.totalWords}</p>
-                  <p className="font-bold text-emerald-600 mt-1">
-                    {integrityResult.integrityOk ? '✔ Veri bütünlüğü ve şema yapısı %100 doğrulandı.' : '❌ Hatalı veya eksik veri tespit edildi.'}
-                  </p>
-                </div>
-              )}
-            </div>
-              </details>
-            </section>
           </div>
         )}
       </div>

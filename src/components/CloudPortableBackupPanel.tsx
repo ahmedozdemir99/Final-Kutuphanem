@@ -45,7 +45,7 @@ export function CloudPortableBackupPanel() {
         throw new Error('Bu cihazda '+missingFiles+' e-kitap dosyası ve '+missingPersonalCovers+' kişisel kapak bulunamadı. Eski bulut yedeği korunuyor. Dosyaların bulunduğu cihazdan tekrar dene.');
       }
       if (blob.size > CLOUD_ARCHIVE_MAX) {
-        throw new Error(`Bulut yedeği en fazla ${CLOUD_ARCHIVE_MIB} MiB olabilir. Daha büyük arşiv için JSON yedeği altındaki ZIP seçeneğini kullan.`);
+        throw new Error(`Bulut yedeği en fazla ${CLOUD_ARCHIVE_MIB} MiB olabilir. Daha büyük arşiv için “Tam kütüphane yedeği indir” seçeneğini kullan.`);
       }
       if (ownerUid() !== uid) throw new Error('Google hesabı değişti. İşlem başlatılmadı.');
       await ensureFirestoreNetwork();
