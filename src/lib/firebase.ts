@@ -1,5 +1,5 @@
 import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInAnonymously, signOut } from 'firebase/auth';
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore, initializeFirestore, setLogLevel, disableNetwork, enableNetwork } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
@@ -191,47 +191,9 @@ export async function readFirestoreUserSnapshotRest(
 
 
 export async function loginWithGoogle() {
-  // 1. Attempt Google OAuth Popup
-  try {
-    const result = await signInWithPopup(auth, googleProvider);
-    if (result && result.user) {
-      return result.user;
-    }
-  } catch (popupErr: any) {
-    console.info("[Firebase Auth] Google OAuth popup bypass:", popupErr?.code || popupErr?.message);
-  }
-
-  // 2. Fallback: Firebase Anonymous Cloud Auth
-  try {
-    const anonResult = await signInAnonymously(auth);
-    if (anonResult && anonResult.user) {
-      return anonResult.user;
-    }
-  } catch (anonErr: any) {
-    console.info("[Firebase Auth] Anonymous Cloud Auth bypass:", anonErr?.code || anonErr?.message);
-  }
-
-  // 3. Fallback: Existing Firebase user or persistent Local-Cloud User Session
-  if (auth.currentUser) {
-    return auth.currentUser;
-  }
-
-  const getLocalUid = () => {
-    if (typeof window === 'undefined') return 'guest_user';
-    let id = localStorage.getItem('dk_persistent_uid');
-    if (!id) {
-      id = 'user_' + Math.random().toString(36).substring(2, 10) + Date.now().toString(36);
-      localStorage.setItem('dk_persistent_uid', id);
-    }
-    return id;
-  };
-
-  return {
-    uid: getLocalUid(),
-    displayName: 'Ağırbaşlı Okur',
-    email: 'okur@dijitalkutuphanem.org',
-    isAnonymous: true
-  } as any;
+  googleProvider.setCustomParameters({ prompt: 'select_account' });
+  const result = await signInWithPopup(auth, googleProvider);
+  return result.user;
 }
 
 export async function logoutUser() {

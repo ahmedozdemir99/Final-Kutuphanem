@@ -1,3 +1,4 @@
+import { ownerApiFetch } from '../lib/ownerApiFetch';
 // Notification Service for Background Notifications & Active Reminders
 
 import { playNotificationChime } from './audioUtils';
@@ -109,144 +110,118 @@ export const requestSystemNotificationPermission = async (): Promise<boolean> =>
   }
 };
 
-// Subscribe user device to 24/7 Cloud WebPush (wakes phone up when app and screen are closed)
-export const subscribeToCloudPush = async (reminderTimes: string[] = ['08:30', '14:00', '21:30']): Promise<PushActionResult> => {
-  if (typeof window === 'undefined') {
-    return { success: false, message: 'Tarayıcı ortamı bulunamadı.' };
-  }
+const pushFailure = (message: string, isWebView?: boolean): PushActionResult => ({
+  success: false, message, ...(isWebView ? { isWebView } : {})
+});
 
-  if (isRunningInIframe()) {
-    return { 
-      success: false, 
-      message: 'Önizleme (iFrame) penceresinde sistem bildirimleri tarayıcı güvenlik duvarı nedeniyle engellenir. Lütfen uygulamayı Chrome tarayıcısında açınız.' 
-    };
+async function pushJson(path: string, body?: object) {
+  const response = await ownerApiFetch(path, {
+    cache: 'no-store', signal: AbortSignal.timeout(9000),
+    ...(body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
+  });
+  if (!response.headers.get('content-type')?.includes('application/json')) {
+    throw new Error('Bu yayında sunucu bildirim servisi kullanılamıyor.');
   }
-
-  // Check Android WebView
-  if (isAndroidWebView() || !('PushManager' in window)) {
-    return { 
-      success: false, 
-      isWebView: true,
-      message: 'Kullandığınız Android APK (dijital.kutuphanem.iz) Android WebView motoru ile çalışmaktadır. Android WebView sistemi, kapalıyken uyandırma servisini (PushManager) desteklemez. Bildirimlerin telefon kapalıyken 24 saat kesintisiz gelmesi için uygulamayı Google Chrome ile açıp "Ana Ekrana Ekle" (PWA) yapınız.' 
-    };
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(typeof data.error === 'string' ? data.error : 'Sunucu bildirim isteğini kabul etmedi.');
   }
+  return data;
+}
 
-  if (!('serviceWorker' in navigator)) {
-    return { success: false, message: 'Tarayıcınız Service Worker desteği sağlamıyor.' };
-  }
-
+async function readyNotificationWorker() {
+  const starting = navigator.serviceWorker.ready;
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    // Check or request permission
-    let permission = Notification.permission;
-    if (permission !== 'granted') {
-      permission = await Notification.requestPermission();
-    }
+    return await Promise.race([
+      starting, new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error('Bildirim hizmeti başlatılamadı. Uygulamayı yeniden açıp tekrar deneyin.')), 8000);
+      })
+    ]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
 
-    if (permission !== 'granted') {
-      return { 
-        success: false, 
-        message: 'Bildirim izni verilmedi. Telefonunuzun Ayarlar > Chrome > Bildirimler menüsünden izni etkinleştirin.' 
-      };
+async function connectDevice(reminderTimes: string[], enabled: boolean, testOnly = false): Promise<PushActionResult & { device?: PushSubscriptionJSON }> {
+  if (typeof window === 'undefined' || !window.isSecureContext || isRunningInIframe()) {
+    return pushFailure('Telefon bildirimleri için uygulamanın HTTPS adresini doğrudan Chrome’da açın.');
+  }
+  if (isAndroidWebView() || !('PushManager' in window)) {
+    return pushFailure('Bu tarayıcı kapalı uygulamaya bildirim almayı desteklemiyor. Uygulamayı Android’de Chrome ile açın.', true);
+  }
+  if (!('serviceWorker' in navigator) || !('Notification' in window)) {
+    return pushFailure('Bu tarayıcı telefon bildirimlerini desteklemiyor.');
+  }
+  try {
+    if (!await requestSystemNotificationPermission()) {
+      return pushFailure('Bildirim izni verilmedi. Chrome’daki site ayarlarından bildirim iznini kontrol edin.');
     }
-
-    // Ensure service worker is registered & active
-    let reg = await navigator.serviceWorker.getRegistration();
-    if (!reg) {
-      reg = await navigator.serviceWorker.register('/sw.js', { scope: '/' });
+    const key = await pushJson('/api/push-public-key');
+    if (typeof key.publicKey !== 'string' || !/^[A-Za-z0-9_-]{87}$/.test(key.publicKey)) {
+      return pushFailure('Sunucu bildirim anahtarı geçersiz veya tanımlı değil.');
     }
-    const swReady = await navigator.serviceWorker.ready;
-
-    if (!swReady || !swReady.pushManager) {
-      return { success: false, message: 'PushManager bu tarayıcıda hazır değil.' };
+    if (!await navigator.serviceWorker.getRegistration()) {
+      await navigator.serviceWorker.register('/sw.js', { scope: '/' });
     }
-
-    // Get public VAPID key from backend
-    const keyRes = await fetch('/api/push-public-key');
-    const { publicKey } = await keyRes.json();
-    if (!publicKey) {
-      return { success: false, message: 'Sunucu bildirim anahtarı temin edilemedi.' };
-    }
-
-    // Subscribe to PushManager
-    let subscription = await swReady.pushManager.getSubscription();
+    const worker = await readyNotificationWorker();
+    if (!worker.pushManager) return pushFailure('Bu tarayıcının bildirim hizmeti hazır değil.');
+    let subscription = await worker.pushManager.getSubscription();
     if (!subscription) {
-      subscription = await swReady.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(publicKey)
+      subscription = await worker.pushManager.subscribe({
+        userVisibleOnly: true, applicationServerKey: urlBase64ToUint8Array(key.publicKey)
       });
     }
-
-    const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul';
-
-    // Send subscription & reminder times to backend server
-    const saveRes = await fetch('/api/save-subscription', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        subscription: subscription.toJSON ? subscription.toJSON() : subscription,
-        reminderTimes,
-        timeZone
-      })
+    const device = subscription.toJSON();
+    const data = await pushJson('/api/save-subscription', {
+      subscription: device, enabled, reminderTimes,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Istanbul',
+      testOnly
     });
-
-    if (saveRes.ok) {
-      return { 
-        success: true, 
-        message: '✅ Cihazınız 24/7 bulut bildirim servisine bağlandı! Uygulama kapalıyken de bildirim gelecektir.' 
-      };
-    } else {
-      return { success: false, message: 'Abonelik sunucuya kaydedilemedi.' };
-    }
-  } catch (err: any) {
-    console.warn('Push subscription error:', err);
-    return { success: false, message: err?.message || 'Push servisine bağlanırken bir hata oluştu.' };
+    if (data.success !== true) return pushFailure('Cihaz kaydı sunucu tarafından doğrulanamadı.');
+    return { success: true, device, message: 'Bu cihazın bildirim bağlantısı kaydedildi.' };
+  } catch (err) {
+    return pushFailure(err instanceof Error ? err.message : 'Bildirim servisine bağlanılamadı.');
   }
+}
+
+export const subscribeToCloudPush = async (reminderTimes: string[] = ['08:30', '14:00', '21:30']): Promise<PushActionResult> => {
+  if (reminderTimes.length > 12) return pushFailure('En fazla 12 hatırlatma saati ekleyebilirsiniz.');
+  const { success, message, isWebView } = await connectDevice(reminderTimes, true);
+  return { success, message, isWebView };
 };
 
-// Send an immediate test push via Cloud Server directly to the phone lock screen
-export const sendServerTestPush = async (reminderTimes?: string[]): Promise<PushActionResult> => {
+export async function disableCloudPush(): Promise<PushActionResult> {
   try {
-    if (isRunningInIframe()) {
-      return {
-        success: false,
-        message: 'Önizleme iFrame içinde sistem bildirimi engellidir. Gerçek testi görebilmek için bağlantıyı doğrudan telefonunuzun Chrome tarayıcısında açınız.'
-      };
-    }
+    const registration = typeof navigator !== 'undefined' && 'serviceWorker' in navigator
+      ? await navigator.serviceWorker.getRegistration() : null;
+    const subscription = await registration?.pushManager?.getSubscription();
+    if (!subscription) return { success: true, message: 'Bu cihazda etkin bildirim bağlantısı yok.' };
+    let removed = false;
+    try {
+      const result = await pushJson('/api/remove-subscription', { subscription: subscription.toJSON() });
+      removed = result.success === true;
+    } catch { /* close the browser subscription even if the server is unreachable */ }
+    let revoked = false;
+    try { revoked = await subscription.unsubscribe(); } catch { /* server may still have removed it */ }
+    if (!removed && !revoked) return pushFailure('Bildirimler kapatılamadı. Yeniden deneyin veya Chrome’dan site bildirim iznini kaldırın.');
+    return { success: true, message: 'Bu cihazın hatırlatmaları kapatıldı.' };
+  } catch {
+    return pushFailure('Cihazın bildirim durumu okunamadı. Chrome’daki site ayarlarını kontrol edin.');
+  }
+}
 
-    if (isAndroidWebView() || !('PushManager' in window)) {
-      return {
-        success: false,
-        isWebView: true,
-        message: 'Android APK (WebView) içinde PushManager bulunmadığından bildirim kilit ekranına düşemez. Aşağıdaki butondan Google Chrome ile açıp "Ana Ekrana Ekle" (PWA) yaparak 24 saat kesintisiz bildirim alabilirsiniz.'
-      };
-    }
-
-    // Ensure subscribed first
-    const subResult = await subscribeToCloudPush(reminderTimes);
-    if (!subResult.success) {
-      return subResult;
-    }
-
-    const res = await fetch('/api/send-test-push', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({})
-    });
-
-    const data = await res.json();
-    if (res.ok && data.success) {
-      return { 
-        success: true, 
-        message: '✅ Bulut Push bildirimi telefonunuza gönderildi! Şimdi uygulamayı kapatıp ekranı kilitleseniz dahi bildirim doğrudan kilit ekranınıza düşecektir.' 
-      };
-    } else {
-      return { 
-        success: false, 
-        message: data.error || 'Test bildirimi sunucu tarafından gönderilemedi.' 
-      };
-    }
-  } catch (err: any) {
-    return { success: false, message: err?.message || 'Test bildirimi gönderilirken hata oluştu.' };
+export const sendServerTestPush = async (): Promise<PushActionResult> => {
+  try {
+    // Test without creating, moving or disabling the device's reminder hours.
+    const result = await connectDevice([], false, true);
+    if (!result.success || !result.device) return result;
+    const data = await pushJson('/api/send-test-push', { subscription: result.device });
+    return data.success === true
+      ? { success: true, message: 'Test bildirimi bu cihaz için kabul edildi. Android bildirim perdesini kontrol edin.' }
+      : pushFailure('Test bildirimi doğrulanamadı.');
+  } catch (err) {
+    return pushFailure(err instanceof Error ? err.message : 'Test bildirimi gönderilemedi.');
   }
 };
 
@@ -323,14 +298,6 @@ let reminderIntervalId: any = null;
 
 export const startActiveReminderWatcher = () => {
   if (typeof window === 'undefined') return;
-
-  // Auto-subscribe to server-side push if permission granted
-  if ('Notification' in window && Notification.permission === 'granted') {
-    const settings = getReminderSettings();
-    if (settings.enabled) {
-      subscribeToCloudPush([settings.time]).catch(() => {});
-    }
-  }
 
   if (reminderIntervalId) {
     clearInterval(reminderIntervalId);

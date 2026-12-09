@@ -5,6 +5,8 @@ import { BookReview, BookStatus, MainTab, Quotation, ReadingSession, UserBook, U
 import { DEFAULT_USER_BOOKS, DEFAULT_BOOK_COVERS, MAIN_CATEGORIES, inferCategoryForBook } from '../data/catalogData';
 import { PERMANENT_BOOKS } from '../data/permanentBooks';
 import { auth, db, loginWithGoogle, handleFirestoreError, OperationType, ensureFirestoreNetwork, writeFirestoreUserSnapshotRest, readFirestoreUserSnapshotRest } from '../lib/firebase';
+import { commitPortableRestore, readPortableMedia, type PortableMediaRecord } from '../lib/indexedDb';
+import { hasLocalMedia, makePortableBackup, portableSourceIds, type PreparedBackup } from '../lib/portableBackup';
 import { saveBookFileToIDB, saveCoverToIDB, saveAppDataToIDB, getAppDataFromIDB, deleteBookDataFromIDB, requestPersistentStorage } from '../lib/indexedDb';
 import { coverPriority, mergeMediaIds, portableFileUrl, readLocalBookFile, restoreLocalBookMedia } from '../lib/bookMedia';
 import { validateBackupJSON, ValidationResult } from '../lib/jsonValidator';
@@ -80,6 +82,8 @@ interface AppContextType {
 
   // Backup & Data Sync
   exportUserDataJSON: () => string;
+  exportPortableBackup: () => Promise<{ blob: Blob; missingFiles: number; missingCovers: number; missingPersonalCovers: number }>;
+  restorePortableBackup: (backup: PreparedBackup) => Promise<{booksAdded: number; filesAdded: number; coversAdded: number; mediaKept: number}>;
   importUserDataJSON: (jsonString: string, onProgress?: (progress: number) => void) => Promise<{ success: boolean; validation?: ValidationResult; message: string }>;
   syncAllDataToCloud: (onProgress?: (progress: number) => void, forceSync?: boolean) => Promise<{ success: boolean; message: string }>;
   restoreFromCloud: (uidOverride?: string) => Promise<{ success: boolean; message: string; restoredBooks?: number }>;
@@ -1390,6 +1394,122 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   };
 
+  const portableRestoreRunning = useRef(false);
+
+  const exportPortableBackup = async () => {
+    if (!isHydrated) throw new Error('Kitaplık hazırlanıyor. Biraz sonra tekrar deneyin.');
+    const books = userBooks.slice();
+    const media = await readPortableMedia(portableSourceIds(books));
+    const missingFiles = books.filter(book => (book.fileType === 'pdf' || book.fileType === 'epub') &&
+      !/^https:\/\//i.test(book.fileStorageUrl || '') && !hasLocalMedia(book, media).file).length;
+    let missingCovers = 0;
+    let missingPersonalCovers = books.filter(book => book.coverSource === 'user' &&
+      !/^https:\/\//i.test(book.coverUrl || '') && !hasLocalMedia(book, media).cover).length;
+    const blob = await makePortableBackup({ books, sessions: readingSessions, reviews, quotes: quotations, words: vocabulary }, media, book => {
+      missingCovers++;
+      if (book.coverSource === 'user' && hasLocalMedia(book, media).cover) missingPersonalCovers++;
+    });
+    return { blob, missingFiles, missingCovers, missingPersonalCovers };
+  };
+
+  const restorePortableBackup = async (backup: PreparedBackup) => {
+    if (!isHydrated || portableRestoreRunning.current || cloudSyncStatus === 'syncing') {
+      throw new Error('Kitaplık şu anda başka bir işlem yapıyor. Biraz sonra tekrar deneyin.');
+    }
+    portableRestoreRunning.current = true;
+    try {
+      const keys = ['dk_user_books', 'dk_reading_sessions', 'dk_reviews', 'dk_quotations', 'dk_vocabulary'];
+      const snapshot = await Promise.all(keys.map(getAppDataFromIDB));
+      const expected = Object.fromEntries(keys.map((key, index) => [key, snapshot[index]]));
+      // Reserve both current and legacy media IDs. A foreign archive cannot
+      // claim somebody else's file merely by using the same book ID.
+      const mediaIds = new Set(portableSourceIds(userBooks));
+      const media = await readPortableMedia([...mediaIds]);
+      const nextBooks = userBooks.map(book => ({ ...book }));
+      const byBook = new Map<string, UserBook>();
+      for (const book of nextBooks) if (!byBook.has(bookMergeKey(book))) byBook.set(bookMergeKey(book), book);
+      const destinationBySource = new Map<string, string>();
+      const toStore: PortableMediaRecord[] = [];
+      const stats = { booksAdded: 0, filesAdded: 0, coversAdded: 0, mediaKept: 0 };
+      for (const backupBook of backup.catalog.books) {
+        const key = bookMergeKey(backupBook);
+        let target = byBook.get(key);
+        if (!target) {
+          let id = backupBook.id;
+          if (mediaIds.has(id)) id = 'import-' + crypto.randomUUID();
+          mediaIds.add(id);
+          target = { ...backupBook, id };
+          byBook.set(key, target);
+          nextBooks.push(target);
+          stats.booksAdded++;
+        } else {
+          if (backupBook.currentPage > target.currentPage) {
+            target.currentPage = backupBook.currentPage;
+            target.totalPages = Math.max(target.totalPages, backupBook.totalPages);
+            if (target.status === 'want_to_read') target.status = backupBook.status;
+          }
+          if (!target.userNotes && backupBook.userNotes) target.userNotes = backupBook.userNotes;
+          if (!target.userRating && backupBook.userRating) target.userRating = backupBook.userRating;
+          if (!target.fileStorageUrl && backupBook.fileStorageUrl) {
+            target.fileStorageUrl = backupBook.fileStorageUrl;
+            target.fileName = backupBook.fileName;
+            target.fileType = backupBook.fileType;
+          }
+        }
+        destinationBySource.set(backupBook.id, target.id);
+        const before = hasLocalMedia(target, media);
+        const item = backup.media.get(backupBook.id);
+        const added: PortableMediaRecord = { bookId: target.id };
+        if (item?.file) {
+          if (before.file) stats.mediaKept++;
+          else { added.file = item.file; stats.filesAdded++; }
+        }
+        if (item?.cover) {
+          if (before.cover) stats.mediaKept++;
+          else {
+            added.cover = item.cover;
+            target.coverSource = backupBook.coverSource === 'user' ? 'user' : 'embedded';
+            stats.coversAdded++;
+          }
+        }
+        if (added.file || added.cover) {
+          media.set(target.id, { ...media.get(target.id), ...added });
+          toStore.push(added);
+        }
+      }
+      const mergeRows = <T extends { id: string; bookId?: string }>(current: T[], incoming: T[]) => {
+        const known = new Set(current.map(row => row.id));
+        return [...current, ...incoming.filter(row => !known.has(row.id)).map(row => ({
+          ...row, ...(row.bookId && destinationBySource.has(row.bookId) ? { bookId: destinationBySource.get(row.bookId) } : {})
+        }))] as T[];
+      };
+      const nextSessions = mergeRows(readingSessions, backup.catalog.sessions);
+      const nextReviews = mergeRows(reviews, backup.catalog.reviews);
+      const nextQuotes = mergeRows(quotations, backup.catalog.quotes);
+      const nextWords = mergeRows(vocabulary, backup.catalog.words);
+      await commitPortableRestore(expected, {
+        dk_user_books: nextBooks.map(book => ({ ...book, fileStorageUrl: portableFileUrl(book.fileStorageUrl) })),
+        dk_reading_sessions: nextSessions, dk_reviews: nextReviews, dk_quotations: nextQuotes, dk_vocabulary: nextWords
+      }, toStore);
+      const hydrated = await Promise.all(nextBooks.map(restoreLocalBookMedia));
+      const next = hydrated.map(book => ({ ...book, coverUrl: book.coverUrl || DEFAULT_BOOK_COVERS[book.category] || DEFAULT_BOOK_COVERS['Edebiyat'] }));
+      setUserBooks(next);
+      setReadingSessions(nextSessions);
+      setReviews(nextReviews);
+      setQuotations(nextQuotes);
+      setVocabulary(nextWords);
+      safeLocalStorageSet('dk_user_books', next);
+      safeLocalStorageSet('dk_reading_sessions', nextSessions);
+      safeLocalStorageSet('dk_reviews', nextReviews);
+      safeLocalStorageSet('dk_quotations', nextQuotes);
+      safeLocalStorageSet('dk_vocabulary', nextWords);
+      try { localStorage.setItem('dk_last_backup_restore_at', new Date().toISOString()); } catch {}
+      return stats;
+    } finally {
+      portableRestoreRunning.current = false;
+    }
+  };
+
   // Export User Data
   const exportUserDataJSON = () => {
     const backupData = {
@@ -2083,6 +2203,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         toggleVocabularyLearned,
         deleteVocabularyItem,
         exportUserDataJSON,
+        exportPortableBackup,
+        restorePortableBackup,
         importUserDataJSON,
         syncAllDataToCloud,
         restoreFromCloud,

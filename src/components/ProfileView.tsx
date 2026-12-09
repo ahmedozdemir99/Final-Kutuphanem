@@ -1,3 +1,5 @@
+import { CloudPortableBackupPanel } from './CloudPortableBackupPanel';
+import { PortableBackupPanel } from './PortableBackupPanel';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -12,7 +14,8 @@ import { AVAILABLE_BADGES } from '../data/badgeData';
 
 import { playNotificationChime } from '../utils/audioUtils';
 import { 
-  subscribeToCloudPush, 
+  subscribeToCloudPush,
+  disableCloudPush,
   sendServerTestPush, 
   isRunningInIframe, 
   isAndroidWebView, 
@@ -49,6 +52,7 @@ export const ProfileView: React.FC = () => {
     type: 'success' | 'error' | 'webview' | 'info';
     message: string;
   } | null>(null);
+  const [isUpdatingReminders, setIsUpdatingReminders] = useState(false);
   const [isSendingTest, setIsSendingTest] = useState<boolean>(false);
   const [copiedLink, setCopiedLink] = useState<boolean>(false);
   const [authErrorMsg, setAuthErrorMsg] = useState<string | null>(null);
@@ -91,23 +95,19 @@ export const ProfileView: React.FC = () => {
   };
 
   const handleToggleReminders = async () => {
+    if (isUpdatingReminders || isSendingTest) return;
     const nextState = !userProfile.reminderEnabled;
-    if (nextState) {
-      playNotificationChime();
-      const res = await subscribeToCloudPush(userProfile.reminderTimes || ['08:30', '14:00', '21:30']);
-      if (res.isWebView) {
-        setTestNotificationFeedback({ type: 'webview', message: res.message });
-      } else if (res.success) {
-        setTestNotificationFeedback({ type: 'success', message: res.message });
-        setTimeout(() => setTestNotificationFeedback(null), 8000);
-      } else {
-        setTestNotificationFeedback({ type: 'error', message: res.message });
-      }
+    setIsUpdatingReminders(true);
+    setTestNotificationFeedback(null);
+    try {
+      const result = nextState
+        ? await subscribeToCloudPush(userProfile.reminderTimes ?? ['08:30', '14:00', '21:30'])
+        : await disableCloudPush();
+      setTestNotificationFeedback({ type: result.success ? 'success' : result.isWebView ? 'webview' : 'error', message: result.message });
+      if (result.success) setUserProfile(prev => ({ ...prev, reminderEnabled: nextState }));
+    } finally {
+      setIsUpdatingReminders(false);
     }
-    setUserProfile(prev => ({
-      ...prev,
-      reminderEnabled: nextState
-    }));
   };
 
   const handleToggleSound = () => {
@@ -121,39 +121,45 @@ export const ProfileView: React.FC = () => {
     }));
   };
 
-  const handleAddTime = async () => {
-    if (!newReminderTime) return;
-    const currentTimes = userProfile.reminderTimes || [];
-    if (!currentTimes.includes(newReminderTime)) {
-      const updated = [...currentTimes, newReminderTime].sort();
-      setUserProfile(prev => ({
-        ...prev,
-        reminderTimes: updated
-      }));
+  const applyReminderTimes = async (updated: string[]) => {
+    if (isUpdatingReminders || isSendingTest) return;
+    if (updated.length > 12) {
+      setTestNotificationFeedback({ type: 'error', message: 'En fazla 12 hatırlatma saati ekleyebilirsiniz.' });
+      return;
+    }
+    setIsUpdatingReminders(true);
+    try {
       if (userProfile.reminderEnabled) {
-        await subscribeToCloudPush(updated);
+        const result = await subscribeToCloudPush(updated);
+        if (!result.success) {
+          setTestNotificationFeedback({ type: result.isWebView ? 'webview' : 'error', message: result.message });
+          return;
+        }
       }
+      setUserProfile(prev => ({ ...prev, reminderTimes: updated }));
+    } finally {
+      setIsUpdatingReminders(false);
     }
   };
 
-  const handleRemoveTime = async (timeToRemove: string) => {
-    const currentTimes = userProfile.reminderTimes || [];
-    const updated = currentTimes.filter(t => t !== timeToRemove);
-    setUserProfile(prev => ({
-      ...prev,
-      reminderTimes: updated
-    }));
-    if (userProfile.reminderEnabled) {
-      await subscribeToCloudPush(updated);
+  const handleAddTime = () => {
+    const currentTimes = userProfile.reminderTimes ?? [];
+    if (newReminderTime && !currentTimes.includes(newReminderTime)) {
+      void applyReminderTimes([...currentTimes, newReminderTime].sort());
     }
+  };
+
+  const handleRemoveTime = (timeToRemove: string) => {
+    void applyReminderTimes((userProfile.reminderTimes ?? []).filter(time => time !== timeToRemove));
   };
 
   const handleSendTestNotification = async () => {
+    if (isUpdatingReminders || isSendingTest) return;
     setIsSendingTest(true);
     playNotificationChime();
 
     try {
-      const result = await sendServerTestPush(userProfile.reminderTimes || ['08:30', '14:00', '21:30']);
+      const result = await sendServerTestPush();
       if (result.isWebView) {
         setTestNotificationFeedback({ type: 'webview', message: result.message });
       } else if (result.success) {
@@ -499,12 +505,16 @@ export const ProfileView: React.FC = () => {
                   Okuma Hatırlatıcı Bildirimleri
                 </h4>
                 <p className="text-xs text-slate-500">
-                  Belirtilen saatlerde cihazınızda bildirim alarak okuma serinizi (streak) canlı tutun.
+                  Bu cihaz için zamanlanmış okuma bildirimleri. Sunucu uykuya geçerse bildirim gecikebilir veya gelmeyebilir.
                 </p>
               </div>
 
               <button
                 onClick={handleToggleReminders}
+                role="switch"
+                aria-label="Okuma hatırlatıcı bildirimleri"
+                aria-checked={Boolean(userProfile.reminderEnabled)}
+                disabled={isUpdatingReminders || isSendingTest}
                 className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
                   userProfile.reminderEnabled ? 'bg-emerald-600' : 'bg-gray-300 dark:bg-gray-700'
                 }`}
@@ -560,6 +570,7 @@ export const ProfileView: React.FC = () => {
                 />
                 <button
                   onClick={handleAddTime}
+                  disabled={isUpdatingReminders || isSendingTest}
                   className="px-4 py-2 rounded-xl bg-[#742C3C] hover:bg-[#4B1E2B] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
                 >
                   <Plus className="w-3.5 h-3.5 text-[#B79A63]" />
@@ -578,6 +589,7 @@ export const ProfileView: React.FC = () => {
                     <span>{t}</span>
                     <button
                       onClick={() => handleRemoveTime(t)}
+                      disabled={isUpdatingReminders || isSendingTest}
                       className="text-rose-500 hover:text-rose-700 ml-1 transition-colors"
                       title="Saati Sil"
                     >
@@ -595,12 +607,14 @@ export const ProfileView: React.FC = () => {
             <div className="space-y-3 pt-1">
               <button
                 onClick={handleSendTestNotification}
-                disabled={isSendingTest}
+                disabled={isSendingTest || isUpdatingReminders}
                 className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-[#044B35] hover:from-emerald-500 hover:to-emerald-800 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-75"
               >
                 <Bell className="w-4 h-4 text-emerald-200" />
-                <span>{isSendingTest ? 'Push İletiliyor...' : '🔔 Şimdi Anlık Push Gönder'}</span>
+                <span>{isSendingTest ? 'Push İletiliyor...' : 'Bu cihaza test bildirimi gönder'}</span>
               </button>
+
+              <p className="text-xs leading-relaxed text-slate-500">Test yalnızca bu cihaza gider ve hatırlatma saatlerinizi değiştirmez. Bildirim ilk kez açılıyorsa veya yayından sonra durmuşsa, hatırlatmaları kapatıp yeniden açın.</p>
 
               {/* Dynamic Notification Feedback Banner */}
               {testNotificationFeedback && testNotificationFeedback.type === 'webview' && (
@@ -623,7 +637,7 @@ export const ProfileView: React.FC = () => {
                       className="flex-1 py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-[#742C3C] to-[#501e29] hover:from-[#5e2330] hover:to-[#3e1720] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
                     >
                       <ExternalLink className="w-3.5 h-3.5 text-[#B79A63]" />
-                      <span>🌐 Google Chrome'da Aç (Tam Bildirim)</span>
+                      <span>🌐 Google Chrome'da Aç</span>
                     </button>
                     
                     <button
@@ -669,9 +683,9 @@ export const ProfileView: React.FC = () => {
             </div>
             <div>
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
-                2. Yerel JSON Yedekleme ve Firestore Bulut Aktarımı
+                2. Yedekleme ve Geri Yükleme
               </h2>
-              <p className="text-xs text-slate-500">Doğrulamalı JSON aktarımı, kitap bilgileri için Firestore eşitlemesi ve yedek yükleme. PDF ve EPUB dosyalarını ayrıca saklayın.</p>
+              <p className="text-xs text-slate-500">Dosyalar dahil bulut ve cihaz yedeği.</p>
             </div>
           </div>
           {openSection === 'sync' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
@@ -679,12 +693,14 @@ export const ProfileView: React.FC = () => {
 
         {openSection === 'sync' && (
           <div className="p-6 pt-0 border-t border-black/5 dark:border-white/5 space-y-6 animate-in fade-in duration-200">
+            <CloudPortableBackupPanel />
+            <PortableBackupPanel />
             {/* Cloud Status */}
             <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-3 pt-4">
               <div className="flex flex-wrap justify-between items-center gap-2">
                 <span className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-2">
                   <Cloud className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
-                  <span>Kalıcı Hafıza ve Bulut Eşitleme Durumu</span>
+                  <span>Kitap Bilgisi Eşitlemesi (Dosyalar Hariç)</span>
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
@@ -721,7 +737,7 @@ export const ProfileView: React.FC = () => {
                   : 'Kitap bilgilerini, sayfa ilerlemelerini ve alıntıları buluta yedeklemek için Google hesabınızı bağlayabilirsiniz.'}
               </p>
               <p className="text-xs text-slate-500 leading-relaxed">
-                PDF ve EPUB dosyaları ile yüklediğiniz kapak görselleri bu tarayıcıda saklanır; Google bulut yedeğine dahil edilmez. Tarayıcı site verilerini silmeden veya cihaz değiştirmeden önce özgün dosyaları ayrıca saklayın.
+                Bu bölüm yalnızca kitap bilgilerini, ilerlemeyi ve alıntıları eşitler. PDF, EPUB ve kişisel kapaklar için yukarıdaki tam bulut yedeğini veya ZIP yedeğini kullanın.
               </p>
 
               <div className="pt-1 space-y-2.5">
@@ -755,7 +771,7 @@ export const ProfileView: React.FC = () => {
                         <span className="tabular-nums">
                           {isManualSyncing || (cloudSyncStatus === 'syncing' && !isCloudRestoring)
                             ? `Aktarılıyor: %${effectiveSyncProgress}`
-                            : 'Buluta Şimdi Senkronize Et'}
+                            : 'Kitap Bilgilerini Eşitle'}
                         </span>
                       </button>
                       <button
@@ -765,7 +781,7 @@ export const ProfileView: React.FC = () => {
                       >
                         <Download className={`w-3.5 h-3.5 shrink-0 ${isCloudRestoring ? 'animate-spin' : ''}`} />
                         <span className="tabular-nums">
-                          {isCloudRestoring ? `Geri Yükleniyor: %${effectiveSyncProgress}` : 'Buluttan Geri Yükle'}
+                          {isCloudRestoring ? `Geri Yükleniyor: %${effectiveSyncProgress}` : 'Kitap Bilgilerini Geri Al'}
                         </span>
                       </button>
                     </>

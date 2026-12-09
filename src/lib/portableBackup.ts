@@ -1,0 +1,228 @@
+import JSZip from 'jszip';
+import type { UserBook, BookReview, Quotation, ReadingSession, VocabularyItem } from '../types';
+import type { PortableMediaRecord } from './indexedDb';
+
+export const PORTABLE_LIMITS = { archive: 192 * 1024 * 1024, file: 96 * 1024 * 1024, cover: 8 * 1024 * 1024, manifest: 16 * 1024 * 1024, entries: 12000 };
+const manifestPath = 'kutuphanem.json';
+const dataImage = /^data:(image\/(?:png|jpeg|webp|gif));base64,([A-Za-z0-9+/=]+)$/;
+const safeUrl = (value: unknown) => typeof value === 'string' && value.length <= 4000 && /^https:\/\/[^\s]+$/i.test(value) ? value : '';
+const str = (value: unknown, max = 4000): value is string => typeof value === 'string' && value.length <= max;
+const id = (value: unknown): value is string => str(value, 180) && value.length > 0 && !/[\u0000-\u001f]/.test(value);
+const count = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 10000000;
+const obj = (value: unknown): value is Record<string, any> => value !== null && typeof value === 'object' && !Array.isArray(value);
+const bad = () => new Error('Bu dosya geçerli bir Kütüphanem ZIP yedeği değil veya boyut sınırını aşıyor.');
+const tooLarge = () => new Error('ZIP, 192 MB sınırını aşıyor. Özgün dosyaları ayrıca kopyalayın.');
+const subkeyList = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 100 && v.every(s => str(s, 500));
+const fileExt = (format: string) => format === 'image/png' ? 'png' : format === 'image/jpeg' ? 'jpg' : format === 'image/gif' ? 'gif' : 'webp';
+
+export interface PortableCatalog {
+  books: UserBook[];
+  sessions: ReadingSession[];
+  reviews: BookReview[];
+  quotes: Quotation[];
+  words: VocabularyItem[];
+}
+interface FileEntry { path: string; name: string; type: 'pdf' | 'epub'; }
+interface CoverEntry { path: string; mime: 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp'; }
+interface BookAssets { id: string; file?: FileEntry; cover?: CoverEntry; }
+export interface PreparedBackup { catalog: PortableCatalog; media: Map<string, PortableMediaRecord>; }
+
+function cleanBook(raw: unknown): UserBook {
+  if (!obj(raw) || !id(raw.id) || !str(raw.title) || !raw.title.trim() || !str(raw.author) || !str(raw.category) ||
+      !count(raw.totalPages) || !count(raw.currentPage) || !str(raw.createdAt, 100) || !str(raw.updatedAt, 100) ||
+      !['reading', 'completed', 'paused', 'want_to_read'].includes(raw.status)) throw bad();
+  const book: UserBook = { id: raw.id, title: raw.title, author: raw.author, category: raw.category, totalPages: raw.totalPages,
+    currentPage: raw.currentPage, status: raw.status, coverUrl: safeUrl(raw.coverUrl), createdAt: raw.createdAt, updatedAt: raw.updatedAt };
+  // Do not serialize account identifiers, temporary URLs, raw fileData or old
+  // IndexedDB aliases. Binary assets are keyed independently within the ZIP.
+  const bookStrings = ['subCategory', 'publisher', 'publishYear', 'isbn', 'volumeInfo', 'seriesTitle', 'startDate', 'endDate', 'description', 'userNotes'] as const;
+  for (const key of bookStrings) if (str(raw[key], 250000)) book[key] = raw[key];
+  for (const key of ['volumeNumber', 'totalVolumes', 'userRating', 'coverMatchScore'] as const) if (count(raw[key])) book[key] = raw[key];
+  if (typeof raw.isMultiVolume === 'boolean') book.isMultiVolume = raw.isMultiVolume;
+  if (subkeyList(raw.tags)) book.tags = raw.tags;
+  if (['embedded', 'user', 'google_books', 'open_library', 'publisher', 'missing'].includes(raw.coverSource)) book.coverSource = raw.coverSource;
+  const remoteFile = safeUrl(raw.fileStorageUrl);
+  if (remoteFile) {
+    book.fileStorageUrl = remoteFile;
+    if (['pdf', 'epub', 'text'].includes(raw.fileType)) book.fileType = raw.fileType;
+    if (str(raw.fileName, 300)) book.fileName = raw.fileName;
+  }
+  return book;
+}
+
+function cleanCatalog(raw: unknown): PortableCatalog {
+  if (!obj(raw)) throw bad();
+  const list = (v: unknown): Record<string, any>[] => {
+    if (!Array.isArray(v) || v.length > PORTABLE_LIMITS.entries || !v.every(x=>obj(x)&&id(x.id))) throw bad();
+    if (new Set(v.map(x => x.id)).size !== v.length) throw bad();
+    return v;
+  };
+  const catalog: PortableCatalog = {
+    books: list(raw.books).map(cleanBook),
+    sessions: list(raw.sessions).map(v => {
+      if (!id(v.bookId) || !str(v.bookTitle) || !str(v.date, 100) || !count(v.pagesRead) || !str(v.createdAt, 100)) throw bad();
+      return { id:v.id, bookId:v.bookId, bookTitle:v.bookTitle, date:v.date, pagesRead:v.pagesRead, createdAt:v.createdAt, isMultiVolume:v.isMultiVolume===true };
+    }),
+    reviews: list(raw.reviews).map(v => {
+      if (!id(v.bookId)||!str(v.bookTitle)||!str(v.author)||!count(v.rating)||!str(v.content,250000)||!str(v.createdAt,100)||!str(v.updatedAt,100)) throw bad();
+      return { id:v.id, bookId:v.bookId, bookTitle:v.bookTitle, author:v.author, rating:v.rating, content:v.content, createdAt:v.createdAt, updatedAt:v.updatedAt };
+    }),
+    quotes: list(raw.quotes).map(v => {
+      if (!str(v.bookId,180)||!str(v.bookTitle)||!str(v.author)||!str(v.quoteText,250000)||!str(v.createdAt,100)) throw bad();
+      return { id:v.id, bookId:v.bookId, bookTitle:v.bookTitle, author:v.author, quoteText:v.quoteText, createdAt:v.createdAt,
+        ...(count(v.pageNumber)?{pageNumber:v.pageNumber}:{}), ...(str(v.userNote,250000)?{userNote:v.userNote}:{}), ...(subkeyList(v.tags)?{tags:v.tags}:{}) };
+    }),
+    words: list(raw.words).map(v => {
+      if (!str(v.word)||!str(v.meaning,250000)||!str(v.createdAt,100)) throw bad();
+      return { id:v.id, word:v.word, meaning:v.meaning, createdAt:v.createdAt, isLearned:v.isLearned===true,
+        ...(str(v.sourceBookTitle)?{sourceBookTitle:v.sourceBookTitle}:{}), ...(str(v.exampleSentence)?{exampleSentence:v.exampleSentence}:{}) };
+    })
+  };
+  return catalog;
+}
+
+function pngOrImage(bytes: Uint8Array, mime: string): boolean {
+  const starts = (...values: number[]) => values.every((v,i)=>bytes[i]===v);
+  if (mime==='image/png') return starts(137,80,78,71,13,10,26,10);
+  if (mime==='image/jpeg') return starts(255,216,255);
+  if (mime==='image/gif') return starts(71,73,70,56);
+  return mime==='image/webp' && starts(82,73,70,70) && bytes[8]===87 && bytes[9]===69 && bytes[10]===66 && bytes[11]===80;
+}
+
+function bookFileMatches(bytes: Uint8Array, type: 'pdf' | 'epub'): boolean {
+  if(type==='pdf') return /%PDF-/.test(new TextDecoder().decode(bytes.subarray(0,1024)));
+  return bytes[0]===80 && bytes[1]===75 && bytes[2]===3 && bytes[3]===4;
+}
+
+const sourceIds = (book: UserBook) => [book.id,...(Array.isArray(book.localMediaIds)?book.localMediaIds.filter(id):[])];
+export function portableSourceIds(books: UserBook[]): string[] {
+  return [...new Set(books.flatMap(sourceIds))];
+}
+export function hasLocalMedia(book: UserBook, records: Map<string, PortableMediaRecord>) {
+  return { file: sourceIds(book).some(key => records.get(key)?.file), cover: dataImage.test(book.coverUrl || '') ||
+    sourceIds(book).some(key => Boolean(records.get(key)?.coverBlob) || dataImage.test(records.get(key)?.cover || '')) };
+}
+export async function makePortableBackup(catalog: PortableCatalog, rawMedia: Map<string, PortableMediaRecord>, onMissingCover?: (book: UserBook) => void): Promise<Blob> {
+  const zip = new JSZip();
+  const assets: BookAssets[] = [];
+  let bytes=0;
+  const meta = cleanCatalog(catalog);
+  for (const [index, book] of catalog.books.entries()) {
+    const keys=sourceIds(book);
+    const file=keys.map(key=>rawMedia.get(key)?.file).find(v=>v);
+    const data=[...keys.map(key=>rawMedia.get(key)?.cover),book.coverUrl].find(v=>typeof v==='string' && dataImage.test(v));
+    const entry: BookAssets={id:book.id};
+    if (file) {
+      if (file.blob.size > PORTABLE_LIMITS.file) throw new Error('Bir e-kitap 96 MB sınırını aşıyor. Özgün dosyayı ayrıca kopyalayın.');
+      const path='files/'+index+'.'+file.fileType;
+      entry.file={path,name:str(file.fileName,300)&&file.fileName?file.fileName:'e-kitap.'+file.fileType,type:file.fileType};
+      bytes+=file.blob.size;
+      if (bytes>PORTABLE_LIMITS.archive) throw tooLarge();
+      const buffer=await file.blob.arrayBuffer();
+      if(!bookFileMatches(new Uint8Array(buffer),file.fileType)) throw new Error('Bir e-kitabın biçimi tanınamadı; özgün dosyayı ayrıca saklayın.');
+      zip.file(path,buffer);
+    }
+    const cover=data?.match(dataImage);
+    const storedBlob=keys.map(key=>rawMedia.get(key)?.coverBlob).find(Boolean);
+    if (cover || storedBlob) {
+      if (cover && cover[2].length > Math.ceil(PORTABLE_LIMITS.cover/3)*4 || storedBlob && storedBlob.size > PORTABLE_LIMITS.cover) throw new Error('Bir kapak 8 MB sınırını aşıyor.');
+      const mime=(cover ? cover[1] : storedBlob!.type) as CoverEntry['mime'];
+      let raw: Uint8Array<ArrayBuffer> | undefined;
+      try { raw=cover ? Uint8Array.from(atob(cover[2]), c=>c.charCodeAt(0)) : new Uint8Array(await storedBlob!.arrayBuffer()); }
+      catch { /* Some bundled legacy cover strings were already incomplete. */ }
+      if (!raw || !pngOrImage(raw,mime)) {
+        onMissingCover?.(book);
+        if (entry.file) assets.push(entry);
+        continue;
+      }
+      const path='covers/'+index+'.'+fileExt(mime);
+      entry.cover={path,mime};
+      bytes+=raw.byteLength;
+      if (bytes>PORTABLE_LIMITS.archive) throw tooLarge();
+      zip.file(path,raw);
+    }
+    if (entry.file || entry.cover) assets.push(entry);
+  }
+  const manifest=JSON.stringify({format:'dijital-kutuphanem-portable',version:1,catalog:meta,assets});
+  const size=new TextEncoder().encode(manifest).byteLength;
+  if (size>PORTABLE_LIMITS.manifest) throw new Error('Kitaplık kayıtları 16 MB sınırını aşıyor. ZIP oluşturulmadı.');
+  if (bytes+size>PORTABLE_LIMITS.archive) throw tooLarge();
+  zip.file(manifestPath,manifest);
+  const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+  if (blob.size>PORTABLE_LIMITS.archive) throw tooLarge();
+  return blob;
+}
+
+// Accept only the non-compressed ZIPs exported by this tool. Validate the
+// central directory before letting JSZip allocate/read entry data.
+function safeDirectory(buffer: ArrayBuffer): Map<string, number> {
+  const v=new DataView(buffer);
+  const e=v.byteLength-22;
+  if (e<0 || v.getUint32(e,true)!==0x06054b50 || v.getUint32(e+4,true)!==0 || v.getUint16(e+20,true)!==0) throw bad();
+  const entries=v.getUint16(e+10,true), start=v.getUint32(e+16,true);
+  if (!entries||entries>PORTABLE_LIMITS.entries||entries!==v.getUint16(e+8,true)||start+v.getUint32(e+12,true)!==e) throw bad();
+  const map=new Map<string, number>();
+  const decode=new TextDecoder('utf-8',{fatal:true});
+  let pos=start, sum=0;
+  const regions:[number,number][]=[];
+  for(let i=0;i<entries;i++){
+    if(pos+46>e||v.getUint32(pos,true)!==0x02014b50||v.getUint16(pos+8,true)&0x9||v.getUint16(pos+10,true)!==0) throw bad();
+    const packed=v.getUint32(pos+20,true), size=v.getUint32(pos+24,true), n=v.getUint16(pos+28,true);
+    const extra=v.getUint16(pos+30,true), comment=v.getUint16(pos+32,true), local=v.getUint32(pos+42,true);
+    if(n>120||pos+46+n+extra+comment>e||packed!==size||local+30>start) throw bad();
+    const path=decode.decode(new Uint8Array(buffer,pos+46,n));
+    if(map.has(path)||!(/^(?:(?:files|covers)\/)?$/.test(path)||path===manifestPath||/^files\/\d+\.(?:pdf|epub)$/.test(path)||/^covers\/\d+\.(?:png|jpg|webp|gif)$/.test(path))) throw bad();
+    if(path===manifestPath&&size>PORTABLE_LIMITS.manifest||path.startsWith('files/')&&size>PORTABLE_LIMITS.file||path.startsWith('covers/')&&size>PORTABLE_LIMITS.cover) throw bad();
+    if(v.getUint32(local,true)!==0x04034b50||v.getUint16(local+6,true)&0x9||v.getUint16(local+8,true)!==0||
+        v.getUint32(local+18,true)!==size||v.getUint32(local+22,true)!==size||v.getUint16(local+26,true)!==n) throw bad();
+    const end=local+30+n+v.getUint16(local+28,true)+size;
+    if(end>start||decode.decode(new Uint8Array(buffer,local+30,n))!==path) throw bad();
+    regions.push([local,end]);
+    sum+=size;
+    if(sum>PORTABLE_LIMITS.archive) throw bad();
+    map.set(path,size);
+    pos+=46+n+extra+comment;
+  }
+  regions.sort((a,b)=>a[0]-b[0]);
+  if(pos!==e||regions[0][0]!==0||regions[regions.length-1][1]!==start||regions.some((r,i)=>i>0&&r[0]!==regions[i-1][1])) throw bad();
+  return map;
+}
+
+export async function preparePortableBackup(file: Blob): Promise<PreparedBackup> {
+  if(file.size>PORTABLE_LIMITS.archive) throw bad();
+  const bytes=await file.arrayBuffer();
+  const bounds=safeDirectory(bytes);
+  const zip=await JSZip.loadAsync(bytes,{checkCRC32:true});
+  const manifest=zip.file(manifestPath);
+  if(!manifest) throw bad();
+  let raw: unknown;
+  try { raw=JSON.parse(await manifest.async('string')); } catch { throw bad(); }
+  if (!obj(raw)||raw.format!=='dijital-kutuphanem-portable'||raw.version!==1||!Array.isArray(raw.assets)) throw bad();
+  const catalog=cleanCatalog(raw.catalog);
+  const books=new Set(catalog.books.map(b=>b.id));
+  const media=new Map<string, PortableMediaRecord>();
+  const used=new Set([manifestPath,'files/','covers/']);
+  for(const entry of raw.assets){
+    if(!obj(entry)||!books.has(entry.id)||media.has(entry.id)||(!entry.file&&!entry.cover)) throw bad();
+    const result:PortableMediaRecord={bookId:entry.id};
+    if(entry.file){
+      const {path,name,type}=entry.file;
+      if(!['pdf','epub'].includes(type)||!str(name,300)||!name||!str(path,120)||!path.startsWith('files/')||!path.endsWith('.'+type)||used.has(path)||!bounds.get(path)) throw bad();
+      used.add(path);
+      const rawFile=await zip.file(path)?.async('uint8array');
+      if(!rawFile || !bookFileMatches(rawFile,type)) throw bad();
+      result.file={blob:new Blob([new Uint8Array(rawFile)],{type:type==='pdf'?'application/pdf':'application/epub+zip'}),fileName:name,fileType:type};
+    }
+    if(entry.cover){
+      const {path,mime}=entry.cover;
+      if(!str(path,120)||!str(mime,40)||!path.startsWith('covers/')||!path.endsWith('.'+fileExt(mime))||used.has(path)||!bounds.get(path)) throw bad();
+      used.add(path);
+      const rawCover=await zip.file(path)?.async('base64');
+      if(!rawCover||!pngOrImage(Uint8Array.from(atob(rawCover.slice(0,16)),c=>c.charCodeAt(0)),mime)) throw bad();
+      result.cover='data:'+mime+';base64,'+rawCover;
+    }
+    media.set(entry.id,result);
+  }
+  if([...bounds.keys()].some(path=>!used.has(path))) throw bad();
+  return {catalog,media};
+}

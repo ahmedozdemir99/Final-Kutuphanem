@@ -1,3 +1,4 @@
+import { ownerApiFetch } from '../lib/ownerApiFetch';
 import React, { useState, useRef, useEffect } from 'react';
 import { X, Download, Share2, Sparkles, Check, Palette, Quote as QuoteIcon, BookOpen, Type, Sun, Moon, Sparkle, CheckCircle2 } from 'lucide-react';
 import { UserBook, Quotation } from '../types';
@@ -110,6 +111,8 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
 
   useEffect(() => {
     let isCancelled = false;
+    const controller = new AbortController();
+    let objectUrl: string | undefined;
 
     async function loadCover() {
       if (!isOpen) {
@@ -139,11 +142,24 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
         return;
       }
 
-      const isDataUri = book.coverUrl.startsWith('data:');
+      // External covers require an authorized same-origin fetch.
       const isExternal = book.coverUrl.startsWith('http://') || book.coverUrl.startsWith('https://');
-      const targetSrc = isExternal 
-        ? `/api/proxy-image?url=${encodeURIComponent(book.coverUrl)}` 
-        : book.coverUrl;
+      let targetSrc = book.coverUrl;
+      if (isExternal) {
+        try {
+          const response = await ownerApiFetch(`/api/proxy-image?url=${encodeURIComponent(book.coverUrl)}`, {
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error('Kapak alınamadı.');
+          const cover = await response.blob();
+          if (isCancelled) return;
+          objectUrl = URL.createObjectURL(cover);
+          targetSrc = objectUrl;
+        } catch {
+          if (!isCancelled) setLoadedCoverImg(null);
+          return;
+        }
+      }
 
       const img = new Image();
       img.crossOrigin = 'anonymous';
@@ -162,6 +178,8 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
 
     return () => {
       isCancelled = true;
+      controller.abort();
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [isOpen, book.id, book.coverUrl]);
 

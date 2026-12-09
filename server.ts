@@ -4,6 +4,9 @@ import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import fs from 'fs';
 import path from 'path';
 import webpush from 'web-push';
+import { tmpdir } from 'node:os';
+import { mountPushRoutes } from './src/server/pushNotifications.mjs';
+import { requireLibraryOwner } from './server/ownerOnly.ts';
 import { askRobiBrain } from './src/utils/robiBrain.ts';
 import { generateRobiChat, normalizeRobiMode } from './src/utils/robiChat.ts';
 
@@ -12,48 +15,42 @@ const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || 'BB91Tt47oG2rr99hCjR0-n
 const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || 'YYzK4YS7qFTurd6jZdFy49QNznecyzOduk7YeXlAIhs';
 const VAPID_EMAIL = 'mailto:ahmedkadiri99@gmail.com';
 
+let pushReady = false;
 try {
   webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
+  pushReady = true;
 } catch (vapidErr) {
   console.warn('VAPID setup warning:', vapidErr);
 }
 
 // Subscriptions storage file
-const SUBSCRIPTIONS_FILE = path.join(process.cwd(), 'push_subscriptions.json');
 
-interface StoredPushSub {
-  endpoint: string;
-  subscription: webpush.PushSubscription;
-  reminderTimes: string[];
-  lastNotifiedSlot?: string;
-  updatedAt: string;
-}
-
-let pushSubscriptions: StoredPushSub[] = [];
-
-function loadPushSubscriptions() {
-  try {
-    if (fs.existsSync(SUBSCRIPTIONS_FILE)) {
-      const data = fs.readFileSync(SUBSCRIPTIONS_FILE, 'utf-8');
-      pushSubscriptions = JSON.parse(data);
-    }
-  } catch (err) {
-    pushSubscriptions = [];
-  }
-}
-
-function savePushSubscriptions() {
-  try {
-    fs.writeFileSync(SUBSCRIPTIONS_FILE, JSON.stringify(pushSubscriptions, null, 2), 'utf-8');
-  } catch (err) {
-    console.warn('Push subscriptions write error:', err);
-  }
-}
-
-loadPushSubscriptions();
 
 async function startServer() {
   const app = express();
+  // Generic liveness and the legacy native-widget demo contain no account
+  // data. Every other API requires the verified library owner before parsing.
+  app.get('/api/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ status: 'ok' });
+  });
+  // Native Android Widget Data Endpoint
+  app.get('/api/widget-data', (req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    res.json({
+      bookPercent: 82,
+      todayPages: 33,
+      dailyTarget: 40,
+      hatimPercent: 23,
+      currentHizb: 14,
+      ilimPercent: 4.2,
+      completedBooks: 6,
+      curriculumTotal: 1920,
+      updatedAt: new Date().toISOString()
+    });
+  });
+
+  app.use('/api', requireLibraryOwner);
   app.use(express.json({ limit: '10mb' }));
 
   // Helper to dynamically get GoogleGenAI client with latest environment variables
@@ -69,25 +66,10 @@ async function startServer() {
     });
   }
 
-  app.get('/api/health', (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
+  // Readiness checks must never generate content or use quota.
+  app.get('/api/test-gemini', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     res.json({ status: 'ok', hasApiKey: !!(process.env.GEMINI_API_KEY || '') });
-  });
-
-  app.get('/api/test-gemini', async (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    const key = process.env.GEMINI_API_KEY || '';
-    const ai = getGenAI();
-    const results: any[] = [];
-    for (const m of ['gemini-4-hydrogen', 'gemini-3.1-flash-lite']) {
-      try {
-        const r = await ai.models.generateContent({ model: m, contents: 'Merhaba, bana 1 cümle ile Gazaliyi anlat.' });
-        results.push({ model: m, status: 'ok', text: r.text });
-      } catch (err: any) {
-        results.push({ model: m, status: 'error', code: err?.status, message: err?.message });
-      }
-    }
-    res.json({ keyLength: key.length, results });
   });
 
   // CORS-Safe Image Proxy for Story Card HTML5 Canvas rendering & PDF covers
@@ -232,105 +214,25 @@ async function startServer() {
   });
 
   // VAPID Public Key endpoint for client subscription
-  app.get('/api/push-public-key', (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    res.json({ publicKey: VAPID_PUBLIC_KEY });
+  // Keep private subscription records out of publicly served directories.
+  // AI Studio instances may sleep or restart; this store is instance-local.
+  const pushStore = path.join(tmpdir(), 'dk-private-push-reminders-v2.json');
+  let initialRows: unknown[] = [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(pushStore, 'utf8'));
+    if (Array.isArray(parsed)) initialRows = parsed;
+  } catch {}
+  const push = mountPushRoutes(app, {
+    publicKey: pushReady ? VAPID_PUBLIC_KEY : '',
+    initialRows,
+    persist: (rows) => {
+      fs.writeFileSync(pushStore + '.tmp', JSON.stringify(rows), { mode: 0o600 });
+      fs.renameSync(pushStore + '.tmp', pushStore);
+    },
+    send: (subscription, payload, options) => webpush.sendNotification(subscription, payload, options),
   });
-
-  // Save/Update Web Push Subscription with preferred reminder times and user timezone
-  app.post('/api/save-subscription', (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    const { subscription, reminderTimes, timeZone } = req.body;
-    if (!subscription || !subscription.endpoint) {
-      return res.status(400).json({ error: 'Geçersiz abonelik bilgisi.' });
-    }
-
-    const existingIndex = pushSubscriptions.findIndex(s => s.endpoint.trim() === subscription.endpoint.trim());
-    const validTimes = Array.isArray(reminderTimes) && reminderTimes.length > 0 
-      ? reminderTimes 
-      : ['08:30', '14:00', '21:30'];
-
-    const updatedRecord: StoredPushSub = {
-      endpoint: subscription.endpoint.trim(),
-      subscription,
-      reminderTimes: validTimes,
-      updatedAt: new Date().toISOString()
-    };
-
-    if (existingIndex >= 0) {
-      pushSubscriptions[existingIndex] = {
-        ...pushSubscriptions[existingIndex],
-        ...updatedRecord
-      };
-    } else {
-      pushSubscriptions.push(updatedRecord);
-    }
-
-    savePushSubscriptions();
-    console.log(`[Push Subscription Saved] Total registered devices: ${pushSubscriptions.length}, Reminder times:`, validTimes);
-    res.json({ success: true, totalSubscribers: pushSubscriptions.length });
-  });
-
-  // Immediate Test Push Notification from Server to Device (Delivers even when app is closed)
-  app.post('/api/send-test-push', async (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    const { subscription } = req.body;
-    const targetSubs: webpush.PushSubscription[] = [];
-
-    if (subscription && subscription.endpoint) {
-      targetSubs.push(subscription);
-    } else if (pushSubscriptions.length > 0) {
-      pushSubscriptions.forEach(s => targetSubs.push(s.subscription));
-    }
-
-    if (targetSubs.length === 0) {
-      return res.status(400).json({ error: 'Kayıtlı telefon/cihaz aboneliği bulunamadı. Lütfen önce bildirim iznini onaylayın.' });
-    }
-
-    const payload = JSON.stringify({
-      title: '📖 Dijital Kütüphanem: Okuma Vakti',
-      body: 'Harika! Telefonunuz ve uygulama kapalıyken bile bu bildirim doğrudan kilit ekranınıza ulaşır.',
-      url: '/?tab=today',
-      tag: `test-push-${Date.now()}`
-    });
-
-    const pushOptions = {
-      TTL: 86400,
-      urgency: 'high' as const
-    };
-
-    let sentCount = 0;
-    const errors: string[] = [];
-
-    for (const sub of targetSubs) {
-      try {
-        await webpush.sendNotification(sub, payload, pushOptions);
-        sentCount++;
-      } catch (pushErr: any) {
-        console.warn('Test push send error:', pushErr?.statusCode || pushErr?.message);
-        errors.push(pushErr?.message || 'Push delivery failed');
-      }
-    }
-
-    console.log(`[Test Push Sent] Successfully dispatched to ${sentCount}/${targetSubs.length} device(s)`);
-    res.json({ success: sentCount > 0, sentCount, errors: errors.length > 0 ? errors : undefined });
-  });
-
-  // Native Android Widget Data Endpoint
-  app.get('/api/widget-data', (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    res.json({
-      bookPercent: 82,
-      todayPages: 33,
-      dailyTarget: 40,
-      hatimPercent: 23,
-      currentHizb: 14,
-      ilimPercent: 4.2,
-      completedBooks: 6,
-      curriculumTotal: 1920,
-      updatedAt: new Date().toISOString()
-    });
-  });
+  // Do not serve the legacy file, even if it exists in a prior deployment.
+  app.all('/push_subscriptions.json', (_req, res) => res.sendStatus(404));
 
   // Intelligent Dynamic Brain Engine: Uses RAG context & encyclopedic knowledge base
   function generateDynamicRobiFallback(message: string, context: any, denseContext?: string, history?: any[]): string {
@@ -612,6 +514,7 @@ Lütfen bu aşamaya dair derinlikli, edebi ve felsefi bir "Bölüm & İlerleme A
       }
 
       return res.json({
+        isFallback: true,
         sectionTitle: `"${title}" — Sayfa ${currentPage} Felsefi & Edebi Tahlili`,
         keyThemes: [category || "Edebi Derinlik", "İnsan ve Zaman", "Felsefi Tefekkür"],
         literaryAnalysis: `"${title}" eserinin ${currentPage}. sayfadaki bu aşaması, ${author}'ın üslubundaki edebi katmanları ve felsefi arka planı görünür kılar. Yazar bu bölümde karakterlerin içsel derinliklerini ve dönemin zihniyet çatışmalarını incelikle açığa çıkarmaktadır.\n\nEserin bu evresi, okurun kendi hayat tecrübeleriyle metin arasında hikmetli bir düşünce köprüsü inşa eder.`,
@@ -624,6 +527,7 @@ Lütfen bu aşamaya dair derinlikli, edebi ve felsefi bir "Bölüm & İlerleme A
       });
     } catch (err) {
       return res.json({
+        isFallback: true,
         sectionTitle: "Bölüm & İlerleme Analizi",
         keyThemes: ["Edebi Derinlik", "Zaman ve Varlık", "Anlam Arayışı"],
         literaryAnalysis: "Eserin bu bölümü, okurun metinle kurduğu zihinsel diyaloğu derinleştiren felsefi bir dönüm noktasıdır.",
@@ -665,70 +569,6 @@ Lütfen bu aşamaya dair derinlikli, edebi ve felsefi bir "Bölüm & İlerleme A
     });
   }
 
-  // 24/7 Cloud Background Reminder Scheduler
-  // Triggers Web Push to user devices at their scheduled time, even when phone screen and app are completely closed!
-  const reminderTimer = setInterval(async () => {
-    try {
-      if (pushSubscriptions.length === 0) return;
-
-      const now = new Date();
-      let modified = false;
-
-      // Current time in Turkey (Europe/Istanbul)
-      const trDateStr = now.toLocaleString('en-US', { timeZone: 'Europe/Istanbul' });
-      const istanbulDate = new Date(trDateStr);
-      const trHours = String(istanbulDate.getHours()).padStart(2, '0');
-      const trMinutes = String(istanbulDate.getMinutes()).padStart(2, '0');
-      const trCurrentTime = `${trHours}:${trMinutes}`;
-
-      const year = istanbulDate.getFullYear();
-      const month = String(istanbulDate.getMonth() + 1).padStart(2, '0');
-      const day = String(istanbulDate.getDate()).padStart(2, '0');
-      const currentSlot = `${year}-${month}-${day}_${trCurrentTime}`;
-
-      for (let i = pushSubscriptions.length - 1; i >= 0; i--) {
-        const item = pushSubscriptions[i];
-        if (!item.reminderTimes || !Array.isArray(item.reminderTimes) || item.reminderTimes.length === 0) continue;
-
-        if (item.reminderTimes.includes(trCurrentTime)) {
-          if (item.lastNotifiedSlot !== currentSlot) {
-            item.lastNotifiedSlot = currentSlot;
-            modified = true;
-
-            const payload = JSON.stringify({
-              title: '📖 Dijital Kütüphanem: Okuma Vakti',
-              body: `Günün tefekkür ve sayfa hedefini tamamlama vakti (${trCurrentTime})! Eserinizi açın.`,
-              url: '/?tab=today',
-              tag: `reminder-${currentSlot}`
-            });
-
-            const pushOptions = {
-              TTL: 86400,
-              urgency: 'high' as const
-            };
-
-            try {
-              await webpush.sendNotification(item.subscription, payload, pushOptions);
-              console.log(`[Scheduled Push Sent] Dispatched to ${item.endpoint.substring(0, 35)}... at ${trCurrentTime}`);
-            } catch (err: any) {
-              console.warn('[Scheduled Push Failed]:', err?.statusCode || err?.message);
-              if (err?.statusCode === 410 || err?.statusCode === 404) {
-                pushSubscriptions.splice(i, 1);
-                modified = true;
-              }
-            }
-          }
-        }
-      }
-
-      if (modified) {
-        savePushSubscriptions();
-      }
-    } catch (schedErr) {
-      console.warn('Background reminder check warning:', schedErr);
-    }
-  }, 30000);
-
   // Open HTTP port immediately so Cloud Run startup health checks pass without waiting for Vite
   let viteMiddleware: any = null;
   if (!hasDist) {
@@ -768,7 +608,7 @@ Lütfen bu aşamaya dair derinlikli, edebi ve felsefi bir "Bölüm & İlerleme A
   }
 
   const shutdown = () => {
-    clearInterval(reminderTimer);
+    push.stop();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 2000).unref();
   };

@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { ownerApiFetch } from '../lib/ownerApiFetch';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Sparkles, BookOpen, Lightbulb, Compass, RefreshCw, Bookmark } from 'lucide-react';
 import { UserBook } from '../types';
 
@@ -14,6 +15,7 @@ interface AnalysisData {
   literaryAnalysis: string;
   reflectionQuestion: string;
   recommendedParallelReads: string[];
+  isFallback?: boolean;
 }
 
 export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
@@ -23,16 +25,23 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
 }) => {
   const [loading, setLoading] = useState<boolean>(true);
   const [analysis, setAnalysis] = useState<AnalysisData | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const activeRequest = useRef<AbortController | null>(null);
+
+  function cancelAnalysis() {
+    const pending = activeRequest.current;
+    activeRequest.current = null;
+    pending?.abort();
+  }
 
   const fetchAnalysis = async (forceRefresh = false) => {
-    const cacheKey = `mto_analysis_${book.id}_${book.currentPage || 1}`;
+    cancelAnalysis();
+    const cacheKey = `mto_analysis_v2_${book.id}_${book.currentPage || 1}`;
     if (!forceRefresh) {
       try {
         const cached = sessionStorage.getItem(cacheKey);
         if (cached) {
           const parsed = JSON.parse(cached);
-          if (parsed && parsed.sectionTitle) {
+          if (parsed?.sectionTitle && parsed.literaryAnalysis && parsed.isFallback !== true) {
             setAnalysis(parsed);
             setLoading(false);
             return;
@@ -44,12 +53,13 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
     }
 
     setLoading(true);
-    setErrorMsg(null);
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 20000);
+    activeRequest.current = controller;
+    // The server can try two models for up to 25 seconds each.
+    const timeoutId = setTimeout(() => controller.abort(), 60000);
 
     try {
-      const res = await fetch('/api/chapter-analysis', {
+      const res = await ownerApiFetch('/api/chapter-analysis', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         signal: controller.signal,
@@ -63,25 +73,28 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
           userNotes: book.userNotes || ''
         })
       });
-      clearTimeout(timeoutId);
-
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }
 
       const data = await res.json();
-      if (data && data.sectionTitle && data.literaryAnalysis) {
+      if (activeRequest.current !== controller) return;
+      if (data && typeof data.sectionTitle === 'string' && typeof data.literaryAnalysis === 'string' &&
+        Array.isArray(data.keyThemes) && Array.isArray(data.recommendedParallelReads)) {
         setAnalysis(data);
-        try {
-          sessionStorage.setItem(cacheKey, JSON.stringify(data));
-        } catch {}
+        if (data.isFallback !== true) {
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify(data));
+          } catch {}
+        }
       } else {
         throw new Error('Geçersiz Tahlil Yanıtı');
       }
-    } catch (err) {
-      clearTimeout(timeoutId);
+    } catch {
+      if (activeRequest.current !== controller) return;
       const progPercent = Math.round(((book.currentPage || 1) / Math.max(1, book.totalPages || 200)) * 100);
       const fallbackData: AnalysisData = {
+        isFallback: true,
         sectionTitle: `"${book.title}" — Sayfa ${book.currentPage || 1} Felsefi Tahlili`,
         keyThemes: [book.category || 'Edebiyat', 'Zaman & Anlam', 'İnsan & Tefekkür'],
         literaryAnalysis: `"${book.title}" adlı eserin ${book.currentPage || 1}. sayfadaki bu aşaması, ${book.author || 'yazar'}'ın anlatı dilinde derin bir felsefi aks oluşturur. Okuma serüveninizin %${progPercent}'lik bu evresinde yazar, karakterlerin içsel derinliklerini ve toplumsal/zamansal katmanları açığa çıkarmaktadır.\n\nEserin bu bölümü, bireysel tefekkürle okurun kendi hayat tecrübeleri arasında canlı bir köprü inşa eder.`,
@@ -93,18 +106,20 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
         ]
       };
       setAnalysis(fallbackData);
-      try {
-        sessionStorage.setItem(cacheKey, JSON.stringify(fallbackData));
-      } catch {}
     } finally {
-      setLoading(false);
+      clearTimeout(timeoutId);
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
     if (isOpen) {
-      fetchAnalysis();
+      void fetchAnalysis();
     }
+    return cancelAnalysis;
   }, [isOpen, book.id, book.currentPage]);
 
   if (!isOpen) return null;
@@ -147,12 +162,13 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
               Eserin üslubu, felsefi arka planı ve bu bölümdeki edebi katmanlar inceleniyor.
             </p>
           </div>
-        ) : errorMsg ? (
-          <div className="p-4 rounded-2xl bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs text-center border border-rose-500/20">
-            {errorMsg}
-          </div>
         ) : analysis ? (
           <div className="space-y-5 text-xs">
+            {analysis.isFallback && (
+              <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-amber-900 dark:text-amber-200">
+                Yapay zekâ yanıtı alınamadı. Aşağıdaki metin genel bir okuma notudur; kitaba özel bir analiz değildir.
+              </p>
+            )}
             {/* Section Title */}
             <div className="p-4 rounded-2xl bg-[#742C3C]/10 border border-[#742C3C]/20 text-[#742C3C] dark:text-[#B79A63]">
               <span className="text-[10px] font-bold uppercase tracking-wider block mb-1">

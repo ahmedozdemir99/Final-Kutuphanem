@@ -3,8 +3,11 @@
 // Notification Click Handler: Focus or open app
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const requested = new URL(event.notification.data?.url || '/', self.location.origin);
-  const targetUrl = requested.origin === self.location.origin ? requested.href : self.location.origin;
+  let targetUrl = self.location.origin;
+  try {
+    const requested = new URL(event.notification.data?.url || '/', self.location.origin);
+    if (requested.origin === self.location.origin) targetUrl = requested.href;
+  } catch { /* malformed payloads fall back to the app root */ }
 
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
@@ -35,6 +38,7 @@ self.addEventListener('push', (event) => {
     }
   }
 
+  if (!data || typeof data !== 'object') data = {};
   const title = data.title || '📖 Dijital Kütüphanem: Okuma Vakti';
   const options = {
     body: data.body || 'Bugünkü sayfa hedefinizi tamamlamak için harika bir vakit!',
@@ -74,6 +78,6 @@ self.addEventListener('message', (event) => {
       }
     };
 
-    self.registration.showNotification(title || '📖 Dijital Kütüphanem', notificationOptions);
+    event.waitUntil(self.registration.showNotification(title || '📖 Dijital Kütüphanem', notificationOptions));
   }
 });
