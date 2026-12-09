@@ -24,6 +24,7 @@ interface Message {
   text: string;
   ragSummary?: string[];
   sourceUrls?: string[];
+  isFallback?: boolean;
   createdAt?: string;
 }
 
@@ -530,6 +531,7 @@ export const ChatView: React.FC = () => {
         text: replyText,
         ragSummary: activeSources.length > 0 ? activeSources : undefined,
         sourceUrls: Array.isArray(data.sourceUrls) && data.sourceUrls.length > 0 ? data.sourceUrls : undefined,
+        ...(data.isFallback === true ? { isFallback: true } : {}),
         createdAt: new Date().toISOString()
       };
       
@@ -1041,6 +1043,12 @@ export const ChatView: React.FC = () => {
                     )}
                   </button>
                 </div>
+              )}
+
+              {msg.role === 'model' && msg.isFallback === true && (
+                <p className="mb-2 rounded-lg bg-amber-500/10 px-2.5 py-1.5 font-sans text-[11px] font-medium text-amber-900 dark:text-amber-200">
+                  Yedek yanıt · Bu mesaj canlı yapay zekâ yanıtı değildir.
+                </p>
               )}
 
               <div className="whitespace-pre-line">

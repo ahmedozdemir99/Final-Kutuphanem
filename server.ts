@@ -69,25 +69,10 @@ async function startServer() {
     });
   }
 
-  app.get('/api/health', (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
+  // Readiness checks must never generate content or use quota.
+  app.get(['/api/health', '/api/test-gemini'], (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
     res.json({ status: 'ok', hasApiKey: !!(process.env.GEMINI_API_KEY || '') });
-  });
-
-  app.get('/api/test-gemini', async (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    const key = process.env.GEMINI_API_KEY || '';
-    const ai = getGenAI();
-    const results: any[] = [];
-    for (const m of ['gemini-4-hydrogen', 'gemini-3.1-flash-lite']) {
-      try {
-        const r = await ai.models.generateContent({ model: m, contents: 'Merhaba, bana 1 cümle ile Gazaliyi anlat.' });
-        results.push({ model: m, status: 'ok', text: r.text });
-      } catch (err: any) {
-        results.push({ model: m, status: 'error', code: err?.status, message: err?.message });
-      }
-    }
-    res.json({ keyLength: key.length, results });
   });
 
   // CORS-Safe Image Proxy for Story Card HTML5 Canvas rendering & PDF covers
