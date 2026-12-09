@@ -1,3 +1,4 @@
+import { PortableBackupPanel } from './PortableBackupPanel';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -669,9 +670,9 @@ export const ProfileView: React.FC = () => {
             </div>
             <div>
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
-                2. Yerel JSON Yedekleme ve Firestore Bulut Aktarımı
+                2. Yedekleme ve Geri Yükleme
               </h2>
-              <p className="text-xs text-slate-500">Doğrulamalı JSON aktarımı, kitap bilgileri için Firestore eşitlemesi ve yedek yükleme. PDF ve EPUB dosyalarını ayrıca saklayın.</p>
+              <p className="text-xs text-slate-500">Dosyalar dahil cihaz yedeği, JSON aktarımı ve kitap bilgileri için Google bulut yedeği.</p>
             </div>
           </div>
           {openSection === 'sync' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
@@ -679,6 +680,7 @@ export const ProfileView: React.FC = () => {
 
         {openSection === 'sync' && (
           <div className="p-6 pt-0 border-t border-black/5 dark:border-white/5 space-y-6 animate-in fade-in duration-200">
+            <PortableBackupPanel />
             {/* Cloud Status */}
             <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-3 pt-4">
               <div className="flex flex-wrap justify-between items-center gap-2">
@@ -721,7 +723,7 @@ export const ProfileView: React.FC = () => {
                   : 'Kitap bilgilerini, sayfa ilerlemelerini ve alıntıları buluta yedeklemek için Google hesabınızı bağlayabilirsiniz.'}
               </p>
               <p className="text-xs text-slate-500 leading-relaxed">
-                PDF ve EPUB dosyaları ile yüklediğiniz kapak görselleri bu tarayıcıda saklanır; Google bulut yedeğine dahil edilmez. Tarayıcı site verilerini silmeden veya cihaz değiştirmeden önce özgün dosyaları ayrıca saklayın.
+                PDF ve EPUB dosyaları ile yüklediğiniz kapak görselleri bu tarayıcıda saklanır; Google bulut yedeğine dahil edilmez. Tarayıcı site verilerini silmeden veya cihaz değiştirmeden önce yukarıdaki dosyalar dahil ZIP yedeğini indirip güvenli bir yerde saklayın.
               </p>
 
               <div className="pt-1 space-y-2.5">
