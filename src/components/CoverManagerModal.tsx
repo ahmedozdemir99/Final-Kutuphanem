@@ -79,8 +79,8 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
       const res = await findSmartCoverForBook(book, true);
       
       if (res && res.coverUrl) {
-        updateBookCover(book.id, res.coverUrl, res.source, res.confidence);
-        foundCounter++;
+        if (await updateBookCover(book.id, res.coverUrl, res.source, res.confidence)) foundCounter++;
+        else missingCounter++;
       } else {
         missingCounter++;
       }
@@ -96,11 +96,11 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
         const dataUrl = event.target?.result as string;
         if (dataUrl) {
-          updateBookCover(bookId, dataUrl, 'user', 100);
-          setEditingBook(null);
+          if (await updateBookCover(bookId, dataUrl, 'user', 100)) setEditingBook(null);
+          else window.alert('Kapak bu cihazda kaydedilemedi. Tarayıcıda boş depolama alanı olduğundan emin olun.');
         }
       };
       reader.readAsDataURL(file);
@@ -399,6 +399,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                             setTimeout(() => setPdfAttachSuccess(null), 3500);
                           } catch (err) {
                             console.error('PDF attach failed:', err);
+                            window.alert('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.');
                           }
                         }
                       }}

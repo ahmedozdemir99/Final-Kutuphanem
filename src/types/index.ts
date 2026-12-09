@@ -31,6 +31,7 @@ export interface UserBook {
   fileType?: 'pdf' | 'epub' | 'text';
   fileName?: string;
   fileData?: string; // Base64 or local cached blob string
+  localMediaIds?: string[]; // Prior local IDs retained when duplicate book metadata is merged
   createdAt: string;
   updatedAt: string;
 }

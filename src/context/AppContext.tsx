@@ -5,7 +5,8 @@ import { BookReview, BookStatus, MainTab, Quotation, ReadingSession, UserBook, U
 import { DEFAULT_USER_BOOKS, DEFAULT_BOOK_COVERS, MAIN_CATEGORIES, inferCategoryForBook } from '../data/catalogData';
 import { PERMANENT_BOOKS } from '../data/permanentBooks';
 import { auth, db, loginWithGoogle, handleFirestoreError, OperationType, ensureFirestoreNetwork, writeFirestoreUserSnapshotRest, readFirestoreUserSnapshotRest } from '../lib/firebase';
-import { saveBookFileToIDB, getBookFileFromIDB, saveCoverToIDB, getCoverFromIDB, saveAppDataToIDB, getAppDataFromIDB, deleteBookDataFromIDB, requestPersistentStorage } from '../lib/indexedDb';
+import { saveBookFileToIDB, saveCoverToIDB, saveAppDataToIDB, getAppDataFromIDB, deleteBookDataFromIDB, requestPersistentStorage } from '../lib/indexedDb';
+import { coverPriority, mergeMediaIds, portableFileUrl, readLocalBookFile, restoreLocalBookMedia } from '../lib/bookMedia';
 import { validateBackupJSON, ValidationResult } from '../lib/jsonValidator';
 import { AVAILABLE_BADGES } from '../data/badgeData';
 import { compressImageDataUrl } from '../utils/imageUtils';
@@ -65,7 +66,7 @@ interface AppContextType {
   deleteBookFromLibrary: (bookId: string) => void;
   logReadingSession: (bookId: string, pagesRead: number) => void;
   attachBookFile: (bookId: string, fileBlob: File) => Promise<string>;
-  updateBookCover: (bookId: string, newCoverUrl: string, source?: string, confidence?: number) => void;
+  updateBookCover: (bookId: string, newCoverUrl: string, source?: string, confidence?: number) => Promise<boolean>;
   updateBookTags: (bookId: string, tags: string[]) => void;
 
   // Archive Handlers
@@ -104,22 +105,26 @@ export const normalizeBookKey = (str: string) => {
     .trim();
 };
 
+const bookMergeKey = (book: UserBook) =>
+  `${normalizeBookKey(book.title)}___${normalizeBookKey(book.author)}${book.isMultiVolume ? `_cilt${book.volumeNumber || 1}` : ''}`;
+
 export const mergePermanentBooksWithExisting = (existingBooks: UserBook[]): UserBook[] => {
   const map = new Map<string, UserBook>();
 
   // 1. Seed with permanent 504 books
   PERMANENT_BOOKS.forEach(pb => {
-    const key = `${normalizeBookKey(pb.title)}___${normalizeBookKey(pb.author)}`;
+    const key = bookMergeKey(pb);
     map.set(key, { ...pb });
   });
 
   // 2. Overlay existing books (preserving user's custom progress, notes, ratings, covers, pdfs)
   existingBooks.forEach(eb => {
-    const key = `${normalizeBookKey(eb.title)}___${normalizeBookKey(eb.author)}`;
+    const key = bookMergeKey(eb);
     if (!map.has(key)) {
-      map.set(key, eb);
+      map.set(key, { ...eb });
     } else {
       const target = map.get(key)!;
+      target.localMediaIds = mergeMediaIds(target, eb);
       if ((eb.currentPage || 0) > (target.currentPage || 0)) {
         target.currentPage = eb.currentPage;
       }
@@ -141,10 +146,11 @@ export const mergePermanentBooksWithExisting = (existingBooks: UserBook[]): User
         target.fileName = eb.fileName;
         target.fileType = eb.fileType;
       }
-      if (eb.coverUrl && !eb.coverUrl.includes('placeholder') && eb.coverUrl.length > 20) {
-        if (!target.coverUrl || target.coverUrl.length < 20 || eb.coverUrl.startsWith('data:')) {
-          target.coverUrl = eb.coverUrl;
-        }
+      if (coverPriority(eb.coverUrl) > coverPriority(target.coverUrl) ||
+          (coverPriority(eb.coverUrl) > 1 && eb.coverSource === 'user')) {
+        target.coverUrl = eb.coverUrl;
+        target.coverSource = eb.coverSource;
+        target.coverMatchScore = eb.coverMatchScore;
       }
       if (Array.isArray(eb.tags) && eb.tags.length > 0) {
         target.tags = Array.from(new Set([...(target.tags || []), ...eb.tags]));
@@ -193,54 +199,32 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [storagePersisted, setStoragePersisted] = useState<boolean>(false);
   const hasCheckedCloudRestoreRef = useRef<string | null>(null);
 
-  // Helper for safe LocalStorage operations without unhandled QuotaExceededError exceptions.
-  // Never store base64 data:image strings inside localStorage (5MB limit); keep them solely in IndexedDB.
+  // IndexedDB is the primary snapshot. localStorage is a compact fallback and
+  // its small quota must not prevent the IndexedDB snapshot from being saved.
   const safeLocalStorageSet = (key: string, value: any) => {
-    try {
-      let payload = value;
-      if (key === 'dk_user_books' && Array.isArray(value)) {
-        payload = value.map((b: any) => {
-          if (!b || typeof b !== 'object') return b;
-          const copy = { ...b };
-          delete copy.fileData;
-          delete copy.fileStorageUrl;
-          if (typeof copy.coverUrl === 'string' && copy.coverUrl.startsWith('data:')) {
-            copy.coverUrl = '';
-            if (!copy.coverSource) copy.coverSource = 'embedded';
-          }
-          return copy;
-        });
+    const isBooks = key === 'dk_user_books' && Array.isArray(value);
+    const persistentValue = isBooks
+      ? value.map((book: UserBook) => book && typeof book === 'object'
+        ? { ...book, fileStorageUrl: portableFileUrl(book.fileStorageUrl) } : book)
+      : value;
+    void saveAppDataToIDB(key, persistentValue);
 
-        // Ensure every book's cover is permanently stored in IDB covers store intact
-        value.forEach((b: any) => {
-          if (b?.id && b?.coverUrl && typeof b.coverUrl === 'string' && b.coverUrl.trim() !== '') {
-            saveCoverToIDB(b.id, b.coverUrl).catch(() => {});
-          }
-        });
+    const compactBooks = (shorten: boolean) => persistentValue.map((book: UserBook) => {
+      if (!book || typeof book !== 'object') return book;
+      const { fileData, ...copy } = book;
+      if (copy.coverUrl?.startsWith('data:')) {
+        copy.coverUrl = '';
+        copy.coverSource ||= 'embedded';
       }
-      localStorage.setItem(key, JSON.stringify(payload));
-      // In IndexedDB we save the full value completely intact with all covers
-      saveAppDataToIDB(key, value);
+      if (shorten && copy.description) copy.description = copy.description.slice(0, 200);
+      return copy;
+    });
+    try {
+      localStorage.setItem(key, JSON.stringify(isBooks ? compactBooks(false) : persistentValue));
     } catch {
-      // LocalStorage quota fallback: store ultra-compact metadata in localStorage and full data in IndexedDB
-      try {
-        if (key === 'dk_user_books' && Array.isArray(value)) {
-          const minimal = value.map((b: any) => {
-            const copy = { ...b };
-            delete copy.fileData;
-            delete copy.fileStorageUrl;
-            if (typeof copy.description === 'string' && copy.description.length > 200) {
-              copy.description = copy.description.slice(0, 200);
-            }
-            if (typeof copy.coverUrl === 'string' && copy.coverUrl.startsWith('data:')) {
-              copy.coverUrl = '';
-            }
-            return copy;
-          });
-          localStorage.setItem(key, JSON.stringify(minimal));
-        }
-        saveAppDataToIDB(key, value);
-      } catch {}
+      if (isBooks) {
+        try { localStorage.setItem(key, JSON.stringify(compactBooks(true))); } catch {}
+      }
     }
   };
 
@@ -554,7 +538,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
     
     try {
-      const idbFile = await getBookFileFromIDB(latestBook.id);
+      const idbFile = await readLocalBookFile(latestBook);
       if (idbFile) {
         const updated: UserBook = {
           ...bookWithPage,
@@ -649,28 +633,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const combinedSources = [...idbBooks, ...localBooks];
         const baseBooksToEnrich = mergePermanentBooksWithExisting(combinedSources);
 
-        const enriched = await Promise.all(
-          baseBooksToEnrich.map(async (book: UserBook) => {
-            let cover = book.coverUrl;
-            if (!cover || cover.trim() === '' || cover.includes('placeholder')) {
-              const idbCover = await getCoverFromIDB(book.id);
-              if (idbCover && idbCover.trim() !== '') {
-                cover = idbCover;
-              }
-            }
-            if (cover && !cover.includes('placeholder')) {
-              saveCoverToIDB(book.id, cover).catch(() => {});
-            }
-            const idbFile = await getBookFileFromIDB(book.id);
-            return {
-              ...book,
-              coverUrl: cover || DEFAULT_BOOK_COVERS[book.category] || DEFAULT_BOOK_COVERS["Edebiyat"],
-              fileStorageUrl: idbFile?.objectUrl || book.fileStorageUrl,
-              fileName: idbFile?.fileName || book.fileName,
-              fileType: idbFile?.fileType || book.fileType
-            };
-          })
-        );
+        const enriched = await Promise.all(baseBooksToEnrich.map(async book => {
+          const restored = await restoreLocalBookMedia(book);
+          return { ...restored, coverUrl: restored.coverUrl || DEFAULT_BOOK_COVERS[book.category] || DEFAULT_BOOK_COVERS['Edebiyat'] };
+        }));
         setUserBooks(enriched);
         safeLocalStorageSet('dk_user_books', enriched);
         if (Array.isArray(savedSessions)) setReadingSessions(savedSessions);
@@ -724,12 +690,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, [userBooks, readingSessions, isHydrated]);
 
-  // Automatic one-time deduplication upon hydration
-  useEffect(() => {
-    if (isHydrated && userBooks.length > 1) {
-      deduplicateBooks();
-    }
-  }, [isHydrated]);
+  // Hydration has already merged records without deleting their local media.
 
 
   // Firebase Auth listener: track real Google accounts cleanly and auto-restore cloud snapshot ONLY when local storage was wiped or on Google login
@@ -869,8 +830,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
-    if (finalCoverUrl && !finalCoverUrl.includes('placeholder')) {
-      saveCoverToIDB(bookId, finalCoverUrl).catch(e => console.warn(e));
+    if (coverPriority(finalCoverUrl) > 0) {
+      try {
+        await saveCoverToIDB(bookId, finalCoverUrl);
+      } catch (err) {
+        console.warn('Kapak kaydedilemedi:', err);
+        return false;
+      }
     }
 
     setUserBooks(prev => prev.map(b => {
@@ -887,11 +853,16 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
       return b;
     }));
+    return true;
   };
 
   const attachBookFile = async (bookId: string, fileBlob: File): Promise<string> => {
-    const fileType = fileBlob.name.endsWith('.epub') ? 'epub' : 'pdf';
-    const objectUrl = await saveBookFileToIDB(bookId, fileBlob, fileBlob.name, fileType as 'pdf' | 'epub');
+    if (!/\.(?:pdf|epub)$/i.test(fileBlob.name) || fileBlob.size === 0) {
+      throw new Error('Boş olmayan bir PDF veya EPUB seçin.');
+    }
+    void requestPersistentStorage().then(setStoragePersisted);
+    const fileType = /\.epub$/i.test(fileBlob.name) ? 'epub' : 'pdf';
+    const objectUrl = await saveBookFileToIDB(bookId, fileBlob, fileBlob.name, fileType);
     
     setUserBooks(prev => prev.map(b => {
       if (b.id === bookId) {
@@ -1080,7 +1051,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const mergeAndDeduplicateBooksList = (list1: UserBook[], list2?: UserBook[]): UserBook[] => {
     const combined = [...(list1 || []), ...(list2 || [])];
     const seen = new Map<string, UserBook>();
-    const toDeleteIds: string[] = [];
 
     const normalizeKey = (str?: string) => {
       if (!str) return '';
@@ -1120,6 +1090,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         const winner = bookScore > existScore ? { ...book } : { ...existing };
         const loser = bookScore > existScore ? existing : book;
+        winner.localMediaIds = mergeMediaIds(winner, loser);
 
         // Merge page progress & metadata seamlessly
         winner.currentPage = Math.max(winner.currentPage || 0, loser.currentPage || 0);
@@ -1159,9 +1130,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         winner.tags = Array.from(new Set([...(winner.tags || []), ...(loser.tags || [])]));
 
-        if (loser.id && loser.id !== winner.id) {
-          toDeleteIds.push(loser.id);
-        }
         seen.set(key, winner);
       }
     }
@@ -1171,7 +1139,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const deduplicateBooks = (): number => {
     let removedCount = 0;
-    const toDeleteIds: string[] = [];
 
     const normalizeKey = (str: string) => {
       return (str || '')
@@ -1215,6 +1182,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
           const winner = bookScore > existScore ? { ...book } : { ...existing };
           const loser = bookScore > existScore ? existing : book;
+          winner.localMediaIds = mergeMediaIds(winner, loser);
 
           // Merge valuable data from loser into winner
           winner.currentPage = Math.max(winner.currentPage || 0, loser.currentPage || 0);
@@ -1246,28 +1214,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
           winner.tags = Array.from(new Set([...(winner.tags || []), ...(loser.tags || [])]));
 
-          toDeleteIds.push(loser.id);
           seen.set(key, winner);
         }
       }
 
       const deduplicated = Array.from(seen.values());
-      // Ensure all deduplicated covers are stored safely in IndexedDB
-      deduplicated.forEach((b: UserBook) => {
-        if (b.id && b.coverUrl && !b.coverUrl.includes('placeholder')) {
-          saveCoverToIDB(b.id, b.coverUrl).catch(() => {});
-        }
-      });
-      safeLocalStorageSet('dk_user_books', deduplicated);
-      saveAppDataToIDB('dk_user_books', deduplicated);
       return deduplicated;
     });
-
-    if (toDeleteIds.length > 0) {
-      toDeleteIds.forEach(id => {
-        deleteBookDataFromIDB(id).catch(() => {});
-      });
-    }
 
     return removedCount;
   };
@@ -1443,7 +1396,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       version: '1.0.0',
       exportedAt: new Date().toISOString(),
       userProfile,
-      userBooks,
+      userBooks: userBooks.map(book => ({ ...book, fileStorageUrl: portableFileUrl(book.fileStorageUrl) })),
       readingSessions,
       reviews,
       quotations,
@@ -1518,9 +1471,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             totalVolumes: Number(b.totalVolumes) || 1,
             userRating: Number(b.userRating || b.rating) || 0,
             userNotes: b.userNotes || b.notes || '',
-            fileStorageUrl: b.fileStorageUrl || b.pdfUrl || '',
+            fileStorageUrl: portableFileUrl(b.fileStorageUrl || b.pdfUrl),
             fileName: b.fileName || b.pdfName || '',
-            fileType: (b.fileStorageUrl || b.pdfUrl || b.fileName || b.pdfName) ? 'pdf' : undefined,
+            fileType: b.fileType === 'epub' ? 'epub' : (b.fileStorageUrl || b.pdfUrl || b.fileName || b.pdfName) ? 'pdf' : undefined,
+            localMediaIds: Array.isArray(b.localMediaIds) ? b.localMediaIds.filter((id: unknown) => typeof id === 'string') : [],
             createdAt: b.createdAt || new Date().toISOString(),
             updatedAt: new Date().toISOString()
           } as UserBook;
@@ -1528,25 +1482,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
         bookCount = normalizedBooks.length;
 
-        // Persist all imported book covers directly into IndexedDB so they never disappear
-        normalizedBooks.forEach((book: UserBook) => {
-          if (book.id && book.coverUrl && !book.coverUrl.includes('placeholder')) {
-            saveCoverToIDB(book.id, book.coverUrl).catch(() => {});
-          }
-        });
-
         // Merge with existing books preserving user progress without mutating state in place
         const permanentMap = new Map<string, UserBook>();
         userBooks.forEach(eb => {
-          const k = `${normalizeBookKey(eb.title)}___${normalizeBookKey(eb.author)}`;
+          const k = bookMergeKey(eb);
           permanentMap.set(k, { ...eb });
         });
         normalizedBooks.forEach((nb: UserBook) => {
-          const k = `${normalizeBookKey(nb.title)}___${normalizeBookKey(nb.author)}`;
+          const k = bookMergeKey(nb);
           if (!permanentMap.has(k)) {
             permanentMap.set(k, nb);
           } else {
             const target = { ...permanentMap.get(k)! };
+            target.localMediaIds = mergeMediaIds(target, nb);
             if (nb.currentPage > target.currentPage) target.currentPage = nb.currentPage;
             if (nb.totalPages > target.totalPages) target.totalPages = nb.totalPages;
             if (nb.status && nb.status !== 'want_to_read') target.status = nb.status;
@@ -1570,7 +1518,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           }
         });
 
-        const mergedBooks = mergeAndDeduplicateBooksList(Array.from(permanentMap.values()));
+        const mergedBooks = await Promise.all(mergeAndDeduplicateBooksList(Array.from(permanentMap.values())).map(restoreLocalBookMedia));
         importedBooksForSync = mergedBooks;
         setUserBooks(mergedBooks);
         safeLocalStorageSet('dk_user_books', mergedBooks);
@@ -1677,7 +1625,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const permanentDefaults = new Map<string, UserBook>();
     PERMANENT_BOOKS.forEach(pb => {
-      permanentDefaults.set(`${normalizeBookKey(pb.title)}___${normalizeBookKey(pb.author)}`, pb);
+      permanentDefaults.set(bookMergeKey(pb), pb);
     });
 
     const modifiedOrCustomBooks = mergeAndDeduplicateBooksList(srcBooks)
@@ -1698,6 +1646,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const copy: any = { ...b, userId: uid };
         delete copy.fileData;
         delete copy.fileStorageUrl;
+        delete copy.localMediaIds;
         // Strip raw base64 covers to guarantee snapshot stays well under Firestore 1MB limit
         if (typeof copy.coverUrl === 'string' && copy.coverUrl.startsWith('data:')) {
           copy.coverUrl = '';
@@ -1997,7 +1946,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       let restoredCount = 0;
       if (Array.isArray(data.customBooks)) {
-        const merged = mergeAndDeduplicateBooksList(userBooks, data.customBooks);
+        const merged = await Promise.all(mergeAndDeduplicateBooksList(userBooks, data.customBooks).map(restoreLocalBookMedia));
         setUserBooks(merged);
         safeLocalStorageSet('dk_user_books', merged);
         restoredCount = data.customBooks.length;

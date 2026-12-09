@@ -3,8 +3,10 @@ const FILES_STORE = 'bookFiles';
 const COVERS_STORE = 'bookCovers';
 const DB_VERSION = 3;
 
+let database: Promise<IDBDatabase> | undefined;
 function openDB(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
+  if (database) return database;
+  const opening = new Promise<IDBDatabase>((resolve, reject) => {
     const request = indexedDB.open(DB_NAME, DB_VERSION);
     request.onupgradeneeded = (event: IDBVersionChangeEvent) => {
       const db = request.result;
@@ -18,35 +20,33 @@ function openDB(): Promise<IDBDatabase> {
         db.createObjectStore('dataBackup');
       }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      const reset = () => { if (database === opening) database = undefined; };
+      db.onclose = reset;
+      db.onversionchange = () => { db.close(); reset(); };
+      resolve(db);
+    };
     request.onerror = () => reject(request.error);
+  });
+  database = opening;
+  opening.catch(() => { if (database === opening) database = undefined; });
+  return opening;
+}
+
+function writeRecord(db: IDBDatabase, store: string, key: string, data: unknown): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const tx = db.transaction(store, 'readwrite');
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error ?? new Error('Yerel kayıt işlemi tamamlanmadı.'));
+    tx.objectStore(store).put(data, key);
   });
 }
 
 export async function saveBookFileToIDB(bookId: string, fileBlob: Blob | File, fileName: string, fileType: 'pdf' | 'epub'): Promise<string> {
-  try {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(FILES_STORE, 'readwrite');
-      const store = transaction.objectStore(FILES_STORE);
-      const record = {
-        bookId,
-        blob: fileBlob,
-        fileName,
-        fileType,
-        updatedAt: new Date().toISOString()
-      };
-      const req = store.put(record, bookId);
-      req.onsuccess = () => {
-        const objectUrl = URL.createObjectURL(fileBlob);
-        resolve(objectUrl);
-      };
-      req.onerror = () => reject(req.error);
-    });
-  } catch (err) {
-    console.error("IndexedDB Save File Error:", err);
-    return URL.createObjectURL(fileBlob);
-  }
+  const db = await openDB();
+  await writeRecord(db, FILES_STORE, bookId, { bookId, blob: fileBlob, fileName, fileType, updatedAt: new Date().toISOString() });
+  return URL.createObjectURL(fileBlob);
 }
 
 export async function getBookFileFromIDB(bookId: string): Promise<{ objectUrl: string; fileName: string; fileType: 'pdf' | 'epub' } | null> {
@@ -77,36 +77,15 @@ export async function getBookFileFromIDB(bookId: string): Promise<{ objectUrl: s
 }
 
 export async function saveCoverToIDB(bookId: string, coverData: string | Blob): Promise<string> {
-  try {
-    let persistentData: string;
-    if (coverData instanceof Blob) {
-      persistentData = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(coverData);
-      });
-    } else {
-      persistentData = coverData;
-    }
-
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction(COVERS_STORE, 'readwrite');
-      const store = transaction.objectStore(COVERS_STORE);
-      const record = {
-        bookId,
-        data: persistentData,
-        updatedAt: new Date().toISOString()
-      };
-      const req = store.put(record, bookId);
-      req.onsuccess = () => resolve(persistentData);
-      req.onerror = () => reject(req.error);
-    });
-  } catch (err) {
-    console.error("IndexedDB Save Cover Error:", err);
-    return typeof coverData === 'string' ? coverData : '';
-  }
+  const data = typeof coverData === 'string' ? coverData : await new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result as string);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(coverData);
+  });
+  const db = await openDB();
+  await writeRecord(db, COVERS_STORE, bookId, { bookId, data, updatedAt: new Date().toISOString() });
+  return data;
 }
 
 export async function getCoverFromIDB(bookId: string): Promise<string | null> {
@@ -143,13 +122,7 @@ export async function getCoverFromIDB(bookId: string): Promise<string | null> {
 export async function saveAppDataToIDB(key: string, data: any): Promise<void> {
   try {
     const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const transaction = db.transaction('dataBackup', 'readwrite');
-      const store = transaction.objectStore('dataBackup');
-      const req = store.put(data, key);
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
+    await writeRecord(db, 'dataBackup', key, data);
   } catch (err) {
     console.error("IndexedDB Save App Data Error:", err);
   }
