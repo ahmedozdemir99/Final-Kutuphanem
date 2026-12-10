@@ -7,7 +7,7 @@ import { preparePortableBackup } from '../lib/portableBackup';
 
 export function CloudPortableBackupPanel() {
   const {
-    syncAllDataToCloud,
+    backupMetadataToCloud,
     restoreFromCloud,
     restorePortableBackup,
     cloudSyncStatus,
@@ -30,7 +30,7 @@ export function CloudPortableBackupPanel() {
     setError('');
     setNote('');
     try {
-      const res = await syncAllDataToCloud(undefined, true);
+      const res = await backupMetadataToCloud();
       if (res.success) {
         setNote(res.message);
       } else {

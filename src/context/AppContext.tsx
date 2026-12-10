@@ -1,3 +1,4 @@
+import { MANUAL_CLOUD_BACKUP_LIMIT_MESSAGE, measureManualCloudBackup } from '../lib/manualCloudBackup';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, getDocFromServer, setDoc, deleteDoc } from 'firebase/firestore';
@@ -87,6 +88,7 @@ interface AppContextType {
   restorePortableBackup: (backup: PreparedBackup) => Promise<{booksAdded: number; filesAdded: number; coversAdded: number; mediaKept: number}>;
   importUserDataJSON: (jsonString: string, onProgress?: (progress: number) => void) => Promise<{ success: boolean; validation?: ValidationResult; message: string }>;
   syncAllDataToCloud: (onProgress?: (progress: number) => void, forceSync?: boolean) => Promise<{ success: boolean; message: string }>;
+  backupMetadataToCloud: () => Promise<{ success: boolean; message: string }>;
   restoreFromCloud: (uidOverride?: string) => Promise<{ success: boolean; message: string; restoredBooks?: number }>;
   storagePersisted: boolean;
   deduplicateBooks: () => number;
@@ -1745,7 +1747,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       vocabulary?: VocabularyItem[];
       quranProgress?: QuranProgress;
       userProfile?: UserProfile;
-    }
+    },
+    preserveMetadata = false
   ) => {
     const srcBooks = override?.userBooks ?? userBooks;
     const srcSessions = override?.readingSessions ?? readingSessions;
@@ -1783,7 +1786,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (typeof copy.coverUrl === 'string' && copy.coverUrl.startsWith('data:')) {
           copy.coverUrl = '';
         }
-        if (typeof copy.description === 'string' && copy.description.length > 260) {
+        if (!preserveMetadata && typeof copy.description === 'string' && copy.description.length > 260) {
           copy.description = copy.description.slice(0, 260);
         }
         return copy;
@@ -1798,7 +1801,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       updatedAt: new Date().toISOString(),
       userProfile: cleanForFirestore(srcProfile),
       quranProgress: cleanForFirestore(srcQuran),
-      readingSessions: cleanForFirestore(srcSessions.slice(0, 400)),
+      readingSessions: cleanForFirestore(preserveMetadata ? srcSessions : srcSessions.slice(0, 400)),
       reviews: cleanForFirestore(srcReviews),
       quotations: cleanForFirestore(srcQuotes),
       vocabulary: cleanForFirestore(srcVocab),
@@ -1817,7 +1820,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       vocabulary?: VocabularyItem[];
       quranProgress?: QuranProgress;
       userProfile?: UserProfile;
-    }
+    },
+    options?: { rejectOversize: true }
   ): Promise<{ success: boolean; message: string }> => {
     const nowCheck = Date.now();
     // Stale lock guard: if a previous sync got stuck for >22s, allow recovery cleanly
@@ -1874,29 +1878,33 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let progressTicker: ReturnType<typeof setInterval> | null = null;
 
     try {
+      const manualSnapshot = options?.rejectOversize ? buildCompactCloudSnapshot(uid, overrideData, true) : null;
+      const manualSize = manualSnapshot ? measureManualCloudBackup(manualSnapshot) : null;
+      if (manualSize && !manualSize.fits) {
+        setCloudSyncStatus('error');
+        updateProgress(0, 'Bulut yedeği boyut sınırını aştı');
+        return { success: false, message: MANUAL_CLOUD_BACKUP_LIMIT_MESSAGE };
+      }
+
       // Ensure Firestore network wasn't disabled by an earlier quota error
       await ensureFirestoreNetwork();
       updateProgress(28, 'Kütüphane ve arşiv paketleniyor...');
 
-      let snapshot = buildCompactCloudSnapshot(uid, overrideData);
-      let serialized = JSON.stringify(snapshot);
-      let byteSize = getUtf8ByteSize(serialized);
+      const snapshot = manualSnapshot ?? buildCompactCloudSnapshot(uid, overrideData);
+      let byteSize = manualSize?.byteSize ?? getUtf8ByteSize(JSON.stringify(snapshot));
 
       // Progressive compaction to strictly respect Firestore's 1 MiB document ceiling
-      if (byteSize > 850000 && Array.isArray(snapshot.customBooks)) {
+      if (!manualSnapshot && byteSize > 850000 && Array.isArray(snapshot.customBooks)) {
         snapshot.customBooks = snapshot.customBooks.map((b: any) => ({ ...b, description: '' }));
-        serialized = JSON.stringify(snapshot);
-        byteSize = getUtf8ByteSize(serialized);
+        byteSize = getUtf8ByteSize(JSON.stringify(snapshot));
       }
-      if (byteSize > 850000 && Array.isArray(snapshot.readingSessions)) {
+      if (!manualSnapshot && byteSize > 850000 && Array.isArray(snapshot.readingSessions)) {
         snapshot.readingSessions = snapshot.readingSessions.slice(0, 200);
-        serialized = JSON.stringify(snapshot);
-        byteSize = getUtf8ByteSize(serialized);
+        byteSize = getUtf8ByteSize(JSON.stringify(snapshot));
       }
-      if (byteSize > 850000 && Array.isArray(snapshot.customBooks)) {
+      if (!manualSnapshot && byteSize > 850000 && Array.isArray(snapshot.customBooks)) {
         snapshot.customBooks = snapshot.customBooks.map((b: any) => ({ ...b, coverUrl: '' }));
-        serialized = JSON.stringify(snapshot);
-        byteSize = getUtf8ByteSize(serialized);
+        byteSize = getUtf8ByteSize(JSON.stringify(snapshot));
       }
 
       const payloadKB = Math.max(1, Math.round(byteSize / 1024));
@@ -2221,6 +2229,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         restorePortableBackup,
         importUserDataJSON,
         syncAllDataToCloud,
+        backupMetadataToCloud: () => syncAllDataToCloud(undefined, true, undefined, { rejectOversize: true }),
         restoreFromCloud,
         storagePersisted,
         verifyDataIntegrity,
