@@ -15,6 +15,7 @@ import { AVAILABLE_BADGES } from '../data/badgeData';
 import { compressImageDataUrl } from '../utils/imageUtils';
 
 interface AppContextType {
+  isHydrated: boolean;
   activeTab: MainTab;
   setActiveTab: (tab: MainTab) => void;
   exploreSubTab: 'curriculum' | 'quran' | 'catalog' | 'poets';
@@ -2166,6 +2167,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return (
     <AppContext.Provider
       value={{
+        isHydrated,
         activeTab,
         setActiveTab,
         exploreSubTab,

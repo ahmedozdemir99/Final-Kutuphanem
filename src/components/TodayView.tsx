@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { 
   BookOpen, Target, Calendar as CalendarIcon, Award, TrendingUp, Flame, 
   ChevronRight, Plus, Play, Edit3, CheckCircle2, Layers, Compass, RefreshCw, Star, Sparkles,
@@ -10,6 +10,7 @@ import { BookCoverImage } from './BookCoverImage';
 import { SmartBookRecommendations } from './SmartBookRecommendations';
 import { getWisdomDateLabel } from '../data/dailyWisdomData';
 import { useDailyWisdom } from '../data/useDailyWisdom';
+import { pickDailyReading } from '../lib/dailyReading';
 
 interface FeaturedAuthor {
   id: string;
@@ -227,6 +228,7 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
 export const TodayView: React.FC = () => {
   const { 
     userBooks, 
+    isHydrated,
     userProfile, 
     readingSessions, 
     updateBookProgress, 
@@ -300,7 +302,28 @@ export const TodayView: React.FC = () => {
     }
   };
 
-  // Currently reading books
+  const readingShelfRef = useRef<HTMLDivElement>(null);
+  const handledDailyReading = useRef(false);
+  const [dailyReadingEntry, setDailyReadingEntry] = useState(() => window.location.hash === '#gunun-okumasi');
+  useEffect(() => {
+    const syncHash = () => setDailyReadingEntry(window.location.hash === '#gunun-okumasi');
+    window.addEventListener('hashchange', syncHash);
+    return () => window.removeEventListener('hashchange', syncHash);
+  }, []);
+  useEffect(() => {
+    if (!dailyReadingEntry) {
+      handledDailyReading.current = false;
+      return;
+    }
+    if (!isHydrated || handledDailyReading.current) return;
+    handledDailyReading.current = true;
+    const book = pickDailyReading(userBooks, readingSessions);
+    if (book) setSelectedBookForDetail(book);
+    else {
+      readingShelfRef.current?.scrollIntoView({ block: 'start' });
+      readingShelfRef.current?.focus({ preventScroll: true });
+    }
+  }, [dailyReadingEntry, isHydrated, userBooks, readingSessions, setSelectedBookForDetail]);
   const activeBooks = userBooks.filter(b => b.status === 'reading');
 
   // Calculate Today's Reading Stats from sessions
@@ -549,11 +572,11 @@ export const TodayView: React.FC = () => {
         </div>
 
         {/* Currently Reading Books Carousel / Grid */}
-        <div className="lg:col-span-2 bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 shadow-md border border-black/5 dark:border-white/5 flex flex-col justify-between">
+        <div ref={readingShelfRef} id="gunun-okumasi" tabIndex={-1} className="scroll-mt-28 lg:col-span-2 bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 shadow-md border border-black/5 dark:border-white/5 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63] flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-[#B79A63]" />
-              <span>Şu An Okuduklarım ({activeBooks.length})</span>
+              <span>{dailyReadingEntry ? 'Günün Okuması' : 'Şu An Okuduklarım'} ({activeBooks.length})</span>
             </h3>
             <button 
               onClick={() => setActiveTab('library')}
