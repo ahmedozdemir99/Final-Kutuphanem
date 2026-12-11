@@ -226,12 +226,12 @@ export function buildVectorRAGContext(input: RAGSearchInput): RAGSearchResult {
     .map(([cat]) => cat)
     .join(', ');
 
-  // Construct Dense RAG Prompt Context STRICTLY WITHOUT reading progress, page counts, or forced citations
+  // Construct Dense RAG Prompt Context STRICTLY WITHOUT reading progress, page counts, forced citations, or vocative opening triggers
   const densePromptContext = `
-=== OKUR PROFİLİ (İSTEĞE BAĞLI ARKA PLAN) ===
-Hitap Edilecek Okur Adı: ${displayName}
+=== OKUR ARKA PLANI (SADECE BAĞLAM) ===
+Kütüphane Sahibi: ${displayName}
 Öne Çıkan İlgi Alanları: ${interestAreas || 'Felsefe, Edebiyat, Tarih, Tasavvuf, Şiir'}
-(HATIRLATMA: Okurun hangi kitapları şu an okuduğunu, sayfa sayılarını veya okuma yüzdelerini ASLA söyleme. Kitap veya şiir atfı zorunlu değildir; yalnızca konu gerçekten gerektiriyorsa doğal biçimde yararlan, aksi hâlde doğrudan fikre, entelektüel derinliğe ve edebi üsluba odaklan.)
+(HATIRLATMA: Okurun hangi kitapları şu an okuduğunu, sayfa sayılarını veya okuma yüzdelerini ASLA söyleme. Cevaba okurun adıyla ya da soruyu tekrarlayıp "en kadim/en çetin soru" gibi klişelerle BAŞLAMA; doğrudan fikrin özünden aç. Kitap veya şiir atfı zorunlu değildir; yalnızca konu gerçekten gerektiriyorsa yararlan.)
 
 --- İLGİLİ KATALOG VE DÜNYA KLASİKLERİ ---
 ${topBooks.length > 0 ? topBooks.join('\n') : 'Tüm edebiyat, felsefe ve ilim klasikleri açıktır.'}

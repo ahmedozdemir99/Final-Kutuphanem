@@ -523,11 +523,11 @@ Belirli bir tema, duygu veya şair üzerinden sana yeni şiirler ve paralel kita
     .map(h => h.text || h.parts?.[0]?.text || '')
     .filter(Boolean);
 
-  const memoryBridge = lastUserTopics.length > 1
-    ? `Önceki konuşmalarımızda şekillenen düşünce çizgisiyle birleştiğinde, "${rawMsg}" meselesi yalnızca yüzeyde kalan bir bilgi sorusu değil; insanın varlık, anlam ve sorumluluk idrakini yoklayan esaslı bir tefekkür kapısıdır.`
-    : `"${rawMsg}" sorusu ilk bakışta tek bir noktaya işaret ediyor gibi görünse de, köküne inildiğinde insanın kendisiyle, zamanla ve hakikatle kurduğu bağın tam kalbine dokunur.`;
+  const openingLead = lastUserTopics.length > 1
+    ? `Düşünce çoğu kez görünür olanın ardındaki ince gerilimi fark etmekle başlar; önceki muhabbetimizin iziyle birlikte "${rawMsg}" meselesi de insanın varlık, niyet ve anlam sorumluluğunu doğrudan yoklar.`
+    : `Hakiki bir kavrayış, kavramın görünen kabuğunu aralayıp ardındaki insani tecrübeyi ve gerilimi sabırla yoklamayı gerektirir. "${rawMsg}" etrafında şekillenen bu mesele de tam olarak insanın kendisiyle, zamanla ve hakikatle kurduğu bağın kalbine dokunur.`;
 
-  return `${userName}, ${memoryBridge} İnsan zihni çoğu kez hazır tanımların ve hızla tüketilen yargıların konforuna sığınmak ister; oysa sahici bir kavrayış, kavramın görünen kabuğunu aralayıp ardındaki gerilimi, niyeti ve insanî tecrübeyi sabırla yoklamayı gerektirir.
+  return `${openingLead} Zihin çoğu zaman hazır tanımların ve hızla tüketilen yargıların konforuna sığınmak ister; oysa sahici idrak, kolay cevapları değil meselenin kökündeki çetin soruyu taşıyabilme cesaretini ister.
 
 Bir meseleyi derinleştiren asıl unsur, dışarıdan eklenen süslü ifadeler değil; fikrin kendi iç tutarlılığı, ruhu dönüştüren samimiyeti ve günlük hayatın somut kararlarına sirayet edebilen diriliğidir. Bu açıdan bakıldığında, üzerinde durduğun bu başlık hem içsel bir muhasebe hem de berrak bir akıl yürütme için verimli bir zemin sunar.
 
