@@ -110,18 +110,20 @@ export async function generateRobiChat(ai: GoogleGenAI | undefined, input: RobiC
   else contents.push({ role: 'user', parts: latestParts });
 
   const models = mode === 'balanced'
-    ? ['gemini-3.1-flash-lite', 'gemini-4-hydrogen']
-    : ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+    ? ['gemini-3.5-flash-lite', 'gemini-4-hydrogen']
+    : ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
 
   if (ai) {
     for (const model of models) {
-      const tools = hasExplicitUrls
-        ? [{ urlContext: {} }]
-        : [{ googleSearch: {} }];
+      const useTools = mode === 'source'
+        ? (hasExplicitUrls ? [{ urlContext: {} }] : [{ googleSearch: {} }])
+        : undefined;
 
       const thinkingConfig = model === 'gemini-4-hydrogen'
         ? { thinkingLevel: mode === 'balanced' ? ThinkingLevel.LOW : ThinkingLevel.MEDIUM }
         : undefined;
+
+      const timeoutMs = model === 'gemini-4-hydrogen' ? 12000 : 22000;
 
       try {
         const response = await ai.models.generateContent({
@@ -129,9 +131,9 @@ export async function generateRobiChat(ai: GoogleGenAI | undefined, input: RobiC
           contents,
           config: {
             systemInstruction: `${SYSTEM_INSTRUCTION}\n\n${MODE_INSTRUCTIONS[mode]}`,
-            httpOptions: { timeout: 35000, retryOptions: { attempts: 1 } },
+            httpOptions: { timeout: timeoutMs, retryOptions: { attempts: 1 } },
             ...(thinkingConfig ? { thinkingConfig } : {}),
-            tools: tools as any,
+            ...(useTools ? { tools: useTools as any } : {}),
           },
         });
 
@@ -158,32 +160,31 @@ export async function generateRobiChat(ai: GoogleGenAI | undefined, input: RobiC
           if (verified.length > 0) return { reply, model, isFallback: false, sourceUrls: verified };
           return { reply, model, isFallback: false };
         }
-      } catch (searchToolError: any) {
+      } catch (err: any) {
         if (hasExplicitUrls) continue;
-        // On 504/deadline timeout for this model, move directly to the next faster model instead of repeating a timed-out call
-        if (isDeadlineOrTimeoutError(searchToolError)) {
-          continue;
-        }
 
-        try {
-          const directThinkingConfig = model === 'gemini-4-hydrogen'
-            ? { thinkingLevel: ThinkingLevel.LOW }
-            : undefined;
-          const directResponse = await ai.models.generateContent({
-            model,
-            contents,
-            config: {
-              systemInstruction: `${SYSTEM_INSTRUCTION}\n\n${MODE_INSTRUCTIONS[mode]}`,
-              httpOptions: { timeout: 25000, retryOptions: { attempts: 1 } },
-              ...(directThinkingConfig ? { thinkingConfig: directThinkingConfig } : {}),
-            },
-          });
-          const directReply = directResponse.text?.trim();
-          if (directReply) {
-            return { reply: directReply, model, isFallback: false };
+        // If googleSearch tool in 'source' mode hit 429/timeout/error, retry once without tools on this model (unless timed out, then try next faster model immediately)
+        if (useTools && !isDeadlineOrTimeoutError(err)) {
+          try {
+            const directThinkingConfig = model === 'gemini-4-hydrogen'
+              ? { thinkingLevel: ThinkingLevel.LOW }
+              : undefined;
+            const directResponse = await ai.models.generateContent({
+              model,
+              contents,
+              config: {
+                systemInstruction: `${SYSTEM_INSTRUCTION}\n\n${MODE_INSTRUCTIONS[mode]}`,
+                httpOptions: { timeout: 22000, retryOptions: { attempts: 1 } },
+                ...(directThinkingConfig ? { thinkingConfig: directThinkingConfig } : {}),
+              },
+            });
+            const directReply = directResponse.text?.trim();
+            if (directReply) {
+              return { reply: directReply, model, isFallback: false };
+            }
+          } catch {
+            // Move cleanly to next model
           }
-        } catch {
-          // Move cleanly to next model or encyclopedic brain fallback
         }
       }
     }

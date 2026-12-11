@@ -327,23 +327,24 @@ Yanıtını MUTLAKA sadece aşağıdaki JSON formatında ver (ekstra açıklama 
   ]
 }`;
 
-      const modelsToTry = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+      const modelsToTry = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
       let resultText = '';
       let lastErr = null;
       const currentAi = getGenAI();
 
       for (const m of modelsToTry) {
         try {
+          const perModelTimeout = m === 'gemini-4-hydrogen' ? 12000 : 20000;
           const apiCall = currentAi.models.generateContent({
             model: m,
             contents: prompt,
             config: {
               responseMimeType: "application/json",
-              httpOptions: { timeout: 25000, retryOptions: { attempts: 1 } },
+              httpOptions: { timeout: perModelTimeout, retryOptions: { attempts: 1 } },
               ...(m === 'gemini-4-hydrogen' ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {})
             }
           });
-          const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 25000));
+          const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), perModelTimeout));
           const resp = await Promise.race([apiCall, timeoutPromise]);
           if (resp && (resp as any).text) {
             resultText = (resp as any).text;
@@ -480,23 +481,24 @@ Lütfen bu aşamaya dair derinlikli, edebi ve felsefi bir "Bölüm & İlerleme A
   "recommendedParallelReads": ["Paralel Eser 1 (Yazar)", "Paralel Eser 2 (Yazar)"]
 }`;
 
-      const modelsToTry = ['gemini-4-hydrogen', 'gemini-3.1-flash-lite'];
+      const modelsToTry = ['gemini-4-hydrogen', 'gemini-3.5-flash-lite'];
       let resultText = '';
       const currentAi = getGenAI();
 
       for (const m of modelsToTry) {
         try {
+          const perModelTimeout = m === 'gemini-4-hydrogen' ? 12000 : 20000;
           const apiCall = currentAi.models.generateContent({
             model: m,
             contents: prompt,
             config: {
               responseMimeType: "application/json",
-              httpOptions: { timeout: 25000, retryOptions: { attempts: 1 } },
+              httpOptions: { timeout: perModelTimeout, retryOptions: { attempts: 1 } },
               ...(m === 'gemini-4-hydrogen' ? { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } } : {})
             }
           });
           
-          const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), 25000));
+          const timeoutPromise = new Promise<null>((resolve) => setTimeout(() => resolve(null), perModelTimeout));
           const resp = await Promise.race([apiCall, timeoutPromise]);
 
           if (resp && (resp as any).text) {
