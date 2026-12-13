@@ -22,6 +22,36 @@ import { MainTab } from './types';
 import { OwnerGate } from './components/OwnerGate';
 
 
+const sections = [
+  { id: 'today', label: 'Bugün', icon: Flame },
+  { id: 'library', label: 'Kütüphanem', icon: BookOpen },
+  { id: 'explore', label: 'Keşfet', icon: Compass },
+  { id: 'archive', label: 'Arşiv', icon: Archive },
+  { id: 'stats', label: 'İstatistik', icon: TrendingUp },
+  { id: 'chat', label: 'Robi', icon: MessageSquare },
+  { id: 'profile', label: 'Profil', icon: User },
+] satisfies Array<{ id: MainTab; label: string; icon: typeof Flame }>;
+
+function SectionNavigation({ current, select, mobile = false }: {
+  current: MainTab; select: (id: MainTab) => void; mobile?: boolean;
+}) {
+  return (
+    <nav aria-label={mobile ? 'Alt gezinme' : 'Ana gezinme'} className={mobile ? 'dk-mobile-nav' : 'dk-desktop-nav'}>
+      <div className="dk-nav-links">
+        {sections.map(({ id, label, icon: Icon }) => (
+          <button key={id} type="button" onClick={() => select(id)}
+            aria-label={id === 'chat' ? 'Robi, yapay zekâ asistanı' : label}
+            aria-current={id === current ? 'page' : undefined}
+            className="dk-nav-link">
+            <Icon aria-hidden="true" />
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+    </nav>
+  );
+}
+
 function MainAppContent() {
   const isWidgetMode = window.location.search.includes('widget') || 
                        window.location.hash.includes('widget') || 
@@ -54,7 +84,7 @@ function MainAppContent() {
   const [isAddMenuOpen, setIsAddMenuOpen] = React.useState(false);
 
   return (
-    <div className="min-h-screen bg-[#F8F5EF] dark:bg-[#141414] text-slate-800 dark:text-slate-100 flex flex-col selection:bg-[#742C3C] selection:text-white pb-24">
+    <div className="dk-editorial min-h-dvh flex flex-col selection:bg-[#742C3C] selection:text-white">
       
       {/* Non-overlapping Badge Toast (Positioned safely below header, never covering buttons) */}
       <AnimatePresence>
@@ -89,71 +119,27 @@ function MainAppContent() {
       </AnimatePresence>
 
       {/* Top Navigation Header Contract */}
-      <header className="sticky top-0 z-40 bg-[#F8F5EF]/95 dark:bg-[#141414]/95 backdrop-blur-md border-b border-black/5 dark:border-white/5 transition-colors shadow-sm">
-        <div className="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-3">
+      <header className="dk-topbar sticky top-0 z-40">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-2.5 py-2 sm:gap-3 sm:px-4">
           {/* Brand Title */}
-          <div 
+          <button type="button" aria-label="Dijital Kütüphanem, Bugün sayfası"
             onClick={() => setActiveTab('today')}
-            className="flex items-center gap-2 cursor-pointer group shrink-0"
+            className="dk-brand min-w-0 flex items-center gap-1.5 rounded-lg text-left sm:gap-2"
           >
             <img
               src="/icon-192.png"
-              alt="Dijital Kütüphanem"
-              className="w-7 h-7 md:w-8 md:h-8 rounded-lg shadow-sm shrink-0 object-cover"
+              alt=""
+              className="size-7 shrink-0 rounded-lg object-cover sm:size-8"
             />
-            <span className="font-serif-title font-bold text-base md:text-xl tracking-tight text-[#742C3C] dark:text-[#B79A63] whitespace-nowrap">
+            <span className="truncate font-serif-title text-[1.02rem] font-bold leading-tight tracking-tight sm:text-xl">
               Dijital Kütüphanem
             </span>
-          </div>
+          </button>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-5 text-xs font-semibold text-slate-600 dark:text-slate-300">
-            <button 
-              onClick={() => setActiveTab('today')}
-              className={`hover:text-[#742C3C] dark:hover:text-[#B79A63] transition-colors whitespace-nowrap ${activeTab === 'today' ? 'text-[#742C3C] dark:text-[#B79A63] font-bold border-b-2 border-[#742C3C] dark:border-[#B79A63] pb-1' : ''}`}
-            >
-              Bugün
-            </button>
-            <button 
-              onClick={() => setActiveTab('library')}
-              className={`hover:text-[#742C3C] dark:hover:text-[#B79A63] transition-colors whitespace-nowrap ${activeTab === 'library' ? 'text-[#742C3C] dark:text-[#B79A63] font-bold border-b-2 border-[#742C3C] dark:border-[#B79A63] pb-1' : ''}`}
-            >
-              Kütüphanem
-            </button>
-            <button 
-              onClick={() => setActiveTab('explore')}
-              className={`hover:text-[#742C3C] dark:hover:text-[#B79A63] transition-colors whitespace-nowrap ${activeTab === 'explore' ? 'text-[#742C3C] dark:text-[#B79A63] font-bold border-b-2 border-[#742C3C] dark:border-[#B79A63] pb-1' : ''}`}
-            >
-              Keşfet
-            </button>
-            <button 
-              onClick={() => setActiveTab('archive')}
-              className={`hover:text-[#742C3C] dark:hover:text-[#B79A63] transition-colors whitespace-nowrap ${activeTab === 'archive' ? 'text-[#742C3C] dark:text-[#B79A63] font-bold border-b-2 border-[#742C3C] dark:border-[#B79A63] pb-1' : ''}`}
-            >
-              Arşiv
-            </button>
-            <button 
-              onClick={() => setActiveTab('stats')}
-              className={`hover:text-[#742C3C] dark:hover:text-[#B79A63] transition-colors whitespace-nowrap ${activeTab === 'stats' ? 'text-[#742C3C] dark:text-[#B79A63] font-bold border-b-2 border-[#742C3C] dark:border-[#B79A63] pb-1' : ''}`}
-            >
-              İstatistikler
-            </button>
-            <button 
-              onClick={() => setActiveTab('chat')}
-              className={`hover:text-[#742C3C] dark:hover:text-[#B79A63] transition-colors whitespace-nowrap ${activeTab === 'chat' ? 'text-[#742C3C] dark:text-[#B79A63] font-bold border-b-2 border-[#742C3C] dark:border-[#B79A63] pb-1' : ''}`}
-            >
-              Okuma Arkadaşı 🤖
-            </button>
-            <button 
-              onClick={() => setActiveTab('profile')}
-              className={`hover:text-[#742C3C] dark:hover:text-[#B79A63] transition-colors whitespace-nowrap ${activeTab === 'profile' ? 'text-[#742C3C] dark:text-[#B79A63] font-bold border-b-2 border-[#742C3C] dark:border-[#B79A63] pb-1' : ''}`}
-            >
-              Profil
-            </button>
-          </nav>
+          <SectionNavigation current={activeTab} select={setActiveTab} />
 
           {/* Right Header Action Controls */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <PWAInstallButton />
 
             <button
@@ -170,7 +156,7 @@ function MainAppContent() {
             <div className="relative">
               <button
                 onClick={() => setIsAddMenuOpen(!isAddMenuOpen)}
-                className="px-3.5 py-2 rounded-xl bg-[#742C3C] text-white text-xs font-bold shadow-sm hover:bg-[#5D2330] transition-all flex items-center gap-1.5 active:scale-95 border border-[#B79A63]/30"
+                className="min-h-10 px-2 sm:px-3.5 rounded-xl bg-[#742C3C] text-white text-xs font-bold shadow-sm hover:bg-[#5D2330] transition-all flex items-center gap-1.5 active:scale-95 border border-[#B79A63]/30"
                 title="İçerik Ekle Menüsü"
               >
                 <Plus className="w-4 h-4 text-[#B79A63] shrink-0" />
@@ -194,25 +180,25 @@ function MainAppContent() {
 
                     <button
                       onClick={() => { setIsAddQuoteModalOpen(true); setIsAddMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-amber-500/10 hover:text-amber-600 transition-colors flex items-center gap-2 text-slate-800 dark:text-slate-200"
+                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/8 dark:hover:bg-[#DABC8D]/10 hover:text-[#742C3C] dark:hover:text-[#E6CA9C] transition-colors flex items-center gap-2 text-slate-800 dark:text-slate-200"
                     >
-                      <QuoteIcon className="w-4 h-4 text-amber-600 shrink-0" />
+                      <QuoteIcon className="w-4 h-4 text-[#742C3C] dark:text-[#DABC8D] shrink-0" />
                       <span>💬 Yeni Alıntı Ekle</span>
                     </button>
 
                     <button
                       onClick={() => { setIsAddPoemModalOpen(true); setIsAddMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-purple-500/10 hover:text-purple-600 transition-colors flex items-center gap-2 text-slate-800 dark:text-slate-200"
+                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/8 dark:hover:bg-[#DABC8D]/10 hover:text-[#742C3C] dark:hover:text-[#E6CA9C] transition-colors flex items-center gap-2 text-slate-800 dark:text-slate-200"
                     >
-                      <FileText className="w-4 h-4 text-purple-600 shrink-0" />
+                      <FileText className="w-4 h-4 text-[#742C3C] dark:text-[#DABC8D] shrink-0" />
                       <span>✍️ Yeni Şiir Ekle</span>
                     </button>
 
                     <button
                       onClick={() => { setIsAddReviewModalOpen(true); setIsAddMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-indigo-500/10 hover:text-indigo-600 transition-colors flex items-center gap-2 text-slate-800 dark:text-slate-200"
+                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/8 dark:hover:bg-[#DABC8D]/10 hover:text-[#742C3C] dark:hover:text-[#E6CA9C] transition-colors flex items-center gap-2 text-slate-800 dark:text-slate-200"
                     >
-                      <Star className="w-4 h-4 text-indigo-600 shrink-0" />
+                      <Star className="w-4 h-4 text-[#742C3C] dark:text-[#DABC8D] shrink-0" />
                       <span>⭐ Yeni İnceleme Ekle</span>
                     </button>
                   </div>
@@ -224,7 +210,7 @@ function MainAppContent() {
       </header>
 
       {/* Main View Container */}
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 pt-4">
+      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 pt-4 sm:px-5 sm:pt-6">
         {activeTab === 'today' && <TodayView />}
         {activeTab === 'library' && <LibraryView />}
         {activeTab === 'explore' && <ExploreView />}
@@ -259,94 +245,7 @@ function MainAppContent() {
       {/* Offline Status Notice */}
       <OfflineIndicator />
 
-      {/* Fixed Bottom Mobile Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-lg border-t border-black/10 dark:border-white/10 px-2 py-2 safe-area-bottom shadow-2xl">
-        <div className="max-w-md mx-auto flex items-center justify-around">
-          <button
-            onClick={() => setActiveTab('today')}
-            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all ${
-              activeTab === 'today' 
-                ? 'text-[#742C3C] dark:text-[#B79A63] font-bold scale-105' 
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <Flame className={`w-5 h-5 ${activeTab === 'today' ? 'fill-current' : ''}`} />
-            <span className="text-[10px] font-medium">Bugün</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('library')}
-            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all ${
-              activeTab === 'library' 
-                ? 'text-[#742C3C] dark:text-[#B79A63] font-bold scale-105' 
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <BookOpen className={`w-5 h-5 ${activeTab === 'library' ? 'fill-current' : ''}`} />
-            <span className="text-[10px] font-medium">Kütüphanem</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('explore')}
-            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all ${
-              activeTab === 'explore' 
-                ? 'text-[#742C3C] dark:text-[#B79A63] font-bold scale-105' 
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <Compass className={`w-5 h-5 ${activeTab === 'explore' ? 'fill-current' : ''}`} />
-            <span className="text-[10px] font-medium">Keşfet</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('archive')}
-            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all ${
-              activeTab === 'archive' 
-                ? 'text-[#742C3C] dark:text-[#B79A63] font-bold scale-105' 
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <Archive className={`w-5 h-5 ${activeTab === 'archive' ? 'fill-current' : ''}`} />
-            <span className="text-[10px] font-medium">Arşiv</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('stats')}
-            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all ${
-              activeTab === 'stats' 
-                ? 'text-[#742C3C] dark:text-[#B79A63] font-bold scale-105' 
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <TrendingUp className={`w-5 h-5 ${activeTab === 'stats' ? 'fill-current' : ''}`} />
-            <span className="text-[10px] font-medium">İstatistik</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('chat')}
-            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all ${
-              activeTab === 'chat' 
-                ? 'text-[#742C3C] dark:text-[#B79A63] font-bold scale-105' 
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <MessageSquare className={`w-5 h-5 ${activeTab === 'chat' ? 'fill-current' : ''}`} />
-            <span className="text-[10px] font-medium">Yapay Zeka</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('profile')}
-            className={`flex flex-col items-center gap-1 px-3 py-1.5 rounded-2xl transition-all ${
-              activeTab === 'profile' 
-                ? 'text-[#742C3C] dark:text-[#B79A63] font-bold scale-105' 
-                : 'text-slate-500 dark:text-slate-400 hover:text-slate-900'
-            }`}
-          >
-            <User className={`w-5 h-5 ${activeTab === 'profile' ? 'fill-current' : ''}`} />
-            <span className="text-[10px] font-medium">Profil</span>
-          </button>
-        </div>
-      </nav>
+      <SectionNavigation current={activeTab} select={setActiveTab} mobile />
     </div>
   );
 }

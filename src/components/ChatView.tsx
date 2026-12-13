@@ -604,24 +604,24 @@ export const ChatView: React.FC = () => {
   ];
 
   return (
-    <div className="space-y-4 pb-28 md:pb-20 max-w-4xl mx-auto flex flex-col min-h-[calc(100vh-140px)] animate-in fade-in duration-300">
+    <div className="min-w-0 space-y-3 pb-5 max-w-4xl mx-auto flex flex-col min-h-[calc(100dvh-140px)]">
       {/* Header Banner with Animated Robi Squirrel Badge & Voice Chat Controls */}
-      <div className="bg-gradient-to-r from-[#742C3C] via-[#602332] to-[#4B1E2B] text-white rounded-3xl p-4 md:p-5 shadow-xl relative overflow-hidden shrink-0 border border-[#B79A63]/30">
-        <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-[#B79A63]/25 to-transparent pointer-events-none" />
+      <div className="dk-robi-hero text-white rounded-[1.35rem] p-4 md:p-6 relative overflow-hidden shrink-0">
+        <div className="absolute right-0 top-0 h-px w-full bg-[#DABC8D]/40 pointer-events-none" />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-[#B79A63] text-slate-950 font-bold flex items-center justify-center text-2xl shadow-xl shrink-0 animate-bounce duration-1000 border-2 border-white/20">
+            <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-[#E4C49A] text-slate-950 font-bold flex items-center justify-center text-2xl shrink-0 border border-white/30">
               🐿️
             </div>
             <div className="space-y-0.5">
               <div className="flex items-center gap-2 text-[10px] md:text-xs font-semibold uppercase tracking-widest text-amber-300">
-                <Sparkles className="w-3.5 h-3.5 fill-current animate-spin" />
+                <Sparkles className="w-3.5 h-3.5 fill-current" />
                 <span>Robi · Bilge Sincap & Sesli Asistan</span>
               </div>
-              <h1 className="text-base md:text-lg font-serif-title font-bold flex items-center gap-2">
+              <h1 className="text-xl md:text-2xl font-serif-title font-bold leading-tight flex items-center gap-2">
                 <span>Robi ile Eller Serbest İlim Hasbihali</span>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                <span className="w-2 h-2 rounded-full bg-[#DABC8D] shrink-0" />
               </h1>
               <p className="text-[11px] text-white/80">
                 12 Kategori, 1920 Eserlik Müfredat, 256 Şiir ve Sesli Diyalog.
@@ -730,7 +730,7 @@ export const ChatView: React.FC = () => {
               onClick={() => setChatMode('deep')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                 chatMode === 'deep'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
+                  ? 'bg-[#E4C49A] text-[#372127] shadow-sm'
                   : 'bg-white/10 text-white/80 hover:bg-white/20'
               }`}
             >
@@ -741,7 +741,7 @@ export const ChatView: React.FC = () => {
               onClick={() => setChatMode('balanced')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                 chatMode === 'balanced'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
+                  ? 'bg-[#E4C49A] text-[#372127] shadow-sm'
                   : 'bg-white/10 text-white/80 hover:bg-white/20'
               }`}
             >
@@ -752,7 +752,7 @@ export const ChatView: React.FC = () => {
               onClick={() => setChatMode('source')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                 chatMode === 'source'
-                  ? 'bg-amber-400 text-slate-950 shadow-sm'
+                  ? 'bg-[#E4C49A] text-[#372127] shadow-sm'
                   : 'bg-white/10 text-white/80 hover:bg-white/20'
               }`}
               title="Mesajdaki web bağlantısını doğrudan inceler"
@@ -995,7 +995,7 @@ export const ChatView: React.FC = () => {
       </div>
 
       {/* Chat Messages Container */}
-      <div className="flex-1 bg-white dark:bg-[#1E1E1E] rounded-3xl p-4 md:p-6 shadow-md border border-black/5 dark:border-white/5 overflow-y-auto space-y-4 scrollbar-thin">
+      <div className="dk-paper min-w-0 flex-1 rounded-[1.35rem] p-3 sm:p-5 overflow-y-auto space-y-4 scrollbar-thin">
         {messages.map((msg, idx) => (
           <div 
             key={idx}
@@ -1004,15 +1004,15 @@ export const ChatView: React.FC = () => {
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-bold shrink-0 shadow-md ${
               msg.role === 'user' 
                 ? 'bg-[#742C3C] text-white' 
-                : 'bg-gradient-to-br from-amber-500 to-[#B79A63] text-slate-950 border border-white/20'
+                : 'bg-[#E4C49A] text-slate-950 border border-white/20'
             }`}>
               {msg.role === 'user' ? <User className="w-4 h-4" /> : '🐿️'}
             </div>
 
-            <div className={`max-w-[85%] p-4 rounded-2xl text-xs md:text-sm leading-relaxed shadow-xs transition-all relative group ${
+            <div className={`min-w-0 max-w-[85%] break-words p-3 sm:p-4 rounded-2xl text-xs md:text-sm leading-relaxed shadow-xs transition-all relative group ${
               msg.role === 'user'
                 ? 'bg-[#742C3C] text-white rounded-tr-none shadow-rose-950/20'
-                : 'bg-[#F8F5EF] dark:bg-[#141414] text-slate-800 dark:text-slate-200 rounded-tl-none border border-black/5 dark:border-white/5 font-serif'
+                : 'bg-[#F5EBDB] dark:bg-[#322528] text-slate-800 dark:text-slate-200 rounded-tl-none border border-black/5 dark:border-white/5 font-serif'
             }`}>
               {/* Message Header with Read Aloud Button for Robi */}
               {msg.role === 'model' && (
@@ -1100,7 +1100,7 @@ export const ChatView: React.FC = () => {
 
         {isLoading && (
           <div className="flex gap-3 items-center animate-pulse">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-[#B79A63] text-slate-950 flex items-center justify-center text-base shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-[#E4C49A] text-slate-950 flex items-center justify-center text-base shadow-md">
               🐿️
             </div>
             <div className="p-3.5 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] text-xs text-slate-500 italic flex items-center gap-2">
@@ -1119,7 +1119,7 @@ export const ChatView: React.FC = () => {
           <button
             key={idx}
             onClick={() => handleSendMessage(prompt)}
-            className="px-3.5 py-2 rounded-xl bg-white dark:bg-[#1E1E1E] hover:bg-[#742C3C] hover:text-white dark:hover:bg-[#742C3C] text-slate-700 dark:text-slate-300 border border-black/10 dark:border-white/10 text-xs font-semibold whitespace-nowrap shadow-xs transition-all shrink-0 active:scale-95"
+            className="px-3.5 py-2 rounded-xl bg-[#FAF3E7] dark:bg-[#2A2021] hover:bg-[#742C3C] hover:text-white dark:hover:bg-[#742C3C] text-slate-700 dark:text-slate-300 border border-black/10 dark:border-white/10 text-xs font-semibold whitespace-nowrap shadow-xs transition-all shrink-0 active:scale-95"
           >
             {prompt}
           </button>
@@ -1129,7 +1129,7 @@ export const ChatView: React.FC = () => {
       {/* Input Form with Web Speech Microphone & Voice Action */}
       <form 
         onSubmit={e => { e.preventDefault(); handleSendMessage(); }}
-        className={`flex items-center gap-2 bg-white dark:bg-[#1E1E1E] rounded-2xl p-2 shadow-2xl border transition-all shrink-0 sticky bottom-16 md:bottom-2 z-20 ${
+        className={`dk-paper dk-robi-composer flex items-center gap-2 rounded-2xl p-2 border transition-all shrink-0 sticky z-20 ${
           isListening ? 'border-rose-500 ring-4 ring-rose-500/20 bg-rose-50/30 dark:bg-rose-950/10' : 'border-black/10 dark:border-white/10'
         }`}
       >
@@ -1140,7 +1140,7 @@ export const ChatView: React.FC = () => {
           className={`p-2.5 rounded-xl transition-all shadow-md active:scale-90 flex items-center justify-center relative shrink-0 ${
             isListening 
               ? 'bg-rose-600 text-white animate-pulse ring-4 ring-rose-400/50' 
-              : 'bg-amber-500 hover:bg-amber-600 text-slate-950'
+              : 'bg-[#ECD7B7] hover:bg-[#E4C49A] text-[#372127]'
           }`}
           title={isListening ? "Dinlemeyi bitir ve gönder" : "Mikrofonla konuş (Sesli Soru)"}
         >
@@ -1159,7 +1159,7 @@ export const ChatView: React.FC = () => {
           placeholder={isListening ? "Sizi dinliyorum, konuşabilirsiniz... (Bitince otomatik gönderilir)" : "Robi'ye felsefe, 12 kategori, şiir veya okuma planın hakkında sor..."}
           value={inputMessage}
           onChange={e => setInputMessage(e.target.value)}
-          className={`flex-1 px-3 py-2 text-xs md:text-sm bg-transparent focus:outline-none transition-colors ${
+          className={`min-w-0 flex-1 rounded-lg px-2 py-2 text-xs md:text-sm bg-transparent focus-visible:outline focus-visible:outline-[#B79A63] transition-colors ${
             isListening ? 'text-rose-700 dark:text-rose-300 font-medium italic' : 'text-slate-800 dark:text-slate-100'
           }`}
         />

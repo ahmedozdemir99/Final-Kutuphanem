@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   BookOpen, Search, Filter, Grid, List, Plus, Star, BookCheck, Clock, 
-  PauseCircle, BookmarkPlus, Play, Trash2, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, CheckCircle2, ChevronDown 
+  PauseCircle, BookmarkPlus, Play, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, ChevronDown 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BookStatus, UserBook } from '../types';
@@ -23,7 +23,6 @@ export const LibraryView: React.FC = () => {
   const { 
     userBooks, 
     addBookToLibrary, 
-    deleteBookFromLibrary, 
     updateBookStatus,
     updateBookCover,
     updateBookTags,
@@ -36,8 +35,6 @@ export const LibraryView: React.FC = () => {
     setSelectedBookForDetail
   } = useApp();
 
-  const [bookToDelete, setBookToDelete] = useState<UserBook | null>(null);
-  const [deleteSuccessMessage, setDeleteSuccessMessage] = useState<string | null>(null);
 
   const [activeStatusTab, setActiveStatusTab] = useState<BookStatus | 'all'>('all');
   const [viewMode, setViewMode] = useState<'shelf' | 'list'>('shelf');
@@ -297,17 +294,7 @@ export const LibraryView: React.FC = () => {
 
       {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
 
-      {deleteSuccessMessage && (
-        <div className="p-3.5 rounded-2xl bg-emerald-500/15 dark:bg-emerald-950/40 border border-emerald-500/35 flex items-center justify-between gap-3 text-xs font-bold text-emerald-900 dark:text-emerald-200 shadow-sm animate-in fade-in slide-in-from-top-1">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>{deleteSuccessMessage}</span>
-          </div>
-          <button onClick={() => setDeleteSuccessMessage(null)} className="p-1 hover:bg-black/5 dark:hover:bg-white/10 rounded-lg">
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-      )}
+
 
       <section aria-label="Kütüphane filtreleri" className="min-w-0 space-y-2.5">
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 sm:gap-2" aria-label="Okuma durumu">
@@ -397,11 +384,6 @@ export const LibraryView: React.FC = () => {
                       <span className="block h-full bg-[#742C3C] dark:bg-[#B79A63]" style={{ width: `${progress}%` }} />
                     </span>
                   </span>
-                </button>
-                <button type="button" onClick={() => setBookToDelete(book)}
-                  aria-label={`${book.title} – kitabı kaldır`} title="Kitabı kaldır"
-                  className={`absolute right-1 top-1 grid size-11 place-items-center rounded-lg text-white transition-opacity hover:bg-[#742C3C]/90 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100 ${focus}`}>
-                  <span className="grid size-6 place-items-center rounded-full bg-black/70"><Trash2 aria-hidden="true" className="size-3" /></span>
                 </button>
               </li>
             );
@@ -507,13 +489,6 @@ export const LibraryView: React.FC = () => {
                           title="Detaylar"
                         >
                           <Eye className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => setBookToDelete(book)}
-                          className="p-1.5 rounded-lg text-rose-600/80 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
-                          title="Sil"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </td>
                     </tr>
@@ -704,54 +679,7 @@ export const LibraryView: React.FC = () => {
         onClose={() => setShowCoverManager(false)} 
       />
 
-      {/* DELETE CONFIRMATION MODAL */}
-      {bookToDelete && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="bg-[#FAF8F5] dark:bg-[#1C1C1C] rounded-3xl p-6 md:p-8 max-w-sm w-full shadow-2xl border border-rose-500/20 space-y-4 text-center animate-in zoom-in-95 duration-150">
-            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500/15 to-rose-700/20 text-rose-600 dark:text-rose-400 border border-rose-500/20 flex items-center justify-center mx-auto shadow-xs">
-              <Trash2 className="w-5 h-5" />
-            </div>
-            <div className="space-y-1.5">
-              <h3 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
-                Eseri Kütüphaneden Kaldır
-              </h3>
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                <strong className="text-slate-900 dark:text-slate-200">"{bookToDelete.title}"</strong> adlı eser kütüphanenizden kalıcı olarak silinecektir.
-              </p>
-            </div>
-            <div className="flex gap-2.5 pt-2">
-              <button
-                type="button"
-                onClick={() => setBookToDelete(null)}
-                className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-black/5 dark:bg-white/5 text-slate-700 dark:text-slate-300 hover:bg-black/10 transition-colors"
-              >
-                Vazgeç
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  deleteBookFromLibrary(bookToDelete.id);
-                  setDeleteSuccessMessage(`"${bookToDelete.title}" kütüphaneden başarıyla silindi.`);
-                  setBookToDelete(null);
-                  setSelectedBookForDetail(null);
-                  setTimeout(() => setDeleteSuccessMessage(null), 4000);
-                }}
-                className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 text-white shadow-md shadow-rose-900/20 transition-all active:scale-95"
-              >
-                Evet, Sil
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
-      {/* FEEDBACK TOAST NOTIFICATIONS */}
-      {deleteSuccessMessage && (
-        <div className="fixed bottom-6 right-6 z-50 max-w-sm bg-slate-900 dark:bg-slate-800 text-white px-4 py-3 rounded-2xl shadow-2xl border border-emerald-500/40 flex items-center gap-3 animate-in slide-in-from-bottom-5">
-          <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-          <span className="text-xs font-bold">{deleteSuccessMessage}</span>
-        </div>
-      )}
     </div>
   );
 };

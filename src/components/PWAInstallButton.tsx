@@ -29,12 +29,13 @@ export const PWAInstallButton: React.FC = () => {
     <>
       <button
         onClick={handleClick}
-        className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-2xl bg-[#440405] text-white text-xs font-bold hover:bg-[#5c0b0d] transition-all shadow-md active:scale-95 border border-[#C99A49]/40 shrink-0"
+        className="dk-install flex min-h-10 shrink-0 items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold sm:px-3"
+        aria-label="Uygulamayı yükle"
         title="Uygulamayı Cihaza Yükle (PWA)"
       >
         <Download className="w-3.5 h-3.5 text-[#E0B15A] shrink-0" />
         <span className="hidden sm:inline">Uygulamayı Yükle</span>
-        <span className="sm:hidden">Yükle</span>
+        
       </button>
 
       {showInstallGuide && (
@@ -43,7 +44,7 @@ export const PWAInstallButton: React.FC = () => {
           onClick={() => setShowInstallGuide(false)}
         >
           <div
-            className="w-full max-w-sm rounded-3xl bg-white dark:bg-[#1E1E1E] p-6 shadow-2xl border border-black/10 dark:border-white/10 space-y-4"
+            className="dk-paper w-full max-w-sm rounded-[1.35rem] p-6 space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex justify-between items-start gap-3">

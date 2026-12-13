@@ -82,10 +82,10 @@ export function OwnerGate({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <main className="grid min-h-dvh place-items-center bg-[#F8F5EF] p-6 text-slate-800">
-      <section className="w-full max-w-sm rounded-3xl border border-[#B79A63]/30 bg-white p-6 text-center shadow-lg">
+    <main className="dk-editorial grid min-h-dvh place-items-center p-6">
+      <section className="dk-paper w-full max-w-sm rounded-[1.35rem] p-6 text-center">
         <img src="/icon-192.png" alt="" className="mx-auto h-14 w-14 rounded-xl" width={56} height={56} />
-        <h1 className="mt-4 font-serif-title text-2xl font-bold text-[#742C3C]">Dijital Kütüphanem</h1>
+        <h1 className="mt-4 font-serif-title text-3xl leading-tight font-bold text-[#742C3C]">Dijital Kütüphanem</h1>
         <p aria-live="polite" className="mt-3 text-sm leading-relaxed">
           {gate.status === 'loading' ? 'Oturum kontrol ediliyor…'
             : gate.status === 'denied' ? 'Bu Google hesabı kütüphaneye erişemez.'

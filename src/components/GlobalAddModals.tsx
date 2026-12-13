@@ -164,7 +164,7 @@ export const GlobalAddModals: React.FC = () => {
       {/* 1. ADD BOOK GLOBAL MODAL */}
       {isAddBookModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-xl w-full shadow-2xl border border-black/10 dark:border-white/10 my-8 animate-in zoom-in-95 duration-150">
+          <div className="dk-paper rounded-[1.35rem] p-5 md:p-8 max-w-xl w-full shadow-2xl border border-black/10 dark:border-white/10 my-8 animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-black/5 dark:border-white/5">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-[#B79A63]">
@@ -288,7 +288,7 @@ export const GlobalAddModals: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-rose-700 via-rose-800 to-[#4B1E2B] text-white font-bold shadow-md hover:shadow-lg transition-all"
+                  className="flex-1 py-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5D2330] text-white font-bold shadow-md hover:shadow-lg transition-all"
                 >
                   Kitabı Kütüphaneye Ekle
                 </button>
@@ -301,7 +301,7 @@ export const GlobalAddModals: React.FC = () => {
       {/* 2. ADD QUOTE GLOBAL MODAL */}
       {isAddQuoteModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
+          <div className="dk-paper rounded-[1.35rem] p-5 md:p-8 max-w-md w-full shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-black/5 dark:border-white/5">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
@@ -375,7 +375,7 @@ export const GlobalAddModals: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-slate-950 font-bold shadow-md hover:shadow-lg transition-all"
+                  className="flex-1 py-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5D2330] text-white font-bold shadow-md hover:shadow-lg transition-all"
                 >
                   Alıntıyı Arşive Ekle
                 </button>
@@ -388,7 +388,7 @@ export const GlobalAddModals: React.FC = () => {
       {/* 3. ADD REVIEW GLOBAL MODAL */}
       {isAddReviewModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
+          <div className="dk-paper rounded-[1.35rem] p-5 md:p-8 max-w-md w-full shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-black/5 dark:border-white/5">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
@@ -454,7 +454,7 @@ export const GlobalAddModals: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 text-white font-bold shadow-md hover:shadow-lg transition-all"
+                  className="flex-1 py-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5D2330] text-white font-bold shadow-md hover:shadow-lg transition-all"
                 >
                   İncelemeyi Kaydet
                 </button>
@@ -467,7 +467,7 @@ export const GlobalAddModals: React.FC = () => {
       {/* 4. ADD POEM STANDALONE GLOBAL MODAL */}
       {isAddPoemModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
+          <div className="dk-paper rounded-[1.35rem] p-5 md:p-8 max-w-md w-full shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-black/5 dark:border-white/5">
               <div className="flex items-center gap-2.5">
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
@@ -539,7 +539,7 @@ export const GlobalAddModals: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-800 text-white font-bold shadow-md hover:shadow-lg transition-all"
+                  className="flex-1 py-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5D2330] text-white font-bold shadow-md hover:shadow-lg transition-all"
                 >
                   Şiiri Kaydet
                 </button>

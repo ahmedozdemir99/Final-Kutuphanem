@@ -99,7 +99,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
+      <div className="dk-paper rounded-[1.4rem] p-4 sm:p-6 md:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
         
         {/* Header */}
         <div className="flex justify-between items-start mb-4">
@@ -109,17 +109,14 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
             {currentBook.isMultiVolume && <span>· Cilt {currentBook.volumeNumber || 1}</span>}
           </div>
           <div className="flex items-center gap-2">
-            {/* Highly Aesthetic, Elegant 'Eseri Sil' Button */}
             <button
               type="button"
               onClick={() => setShowDeleteConfirm(true)}
-              className="group px-3.5 py-1.5 rounded-full bg-rose-50/80 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-900/50 text-rose-700 dark:text-rose-300 border border-rose-200/80 dark:border-rose-900/60 text-xs font-semibold flex items-center gap-1.5 shadow-xs hover:shadow-sm transition-all active:scale-95 cursor-pointer backdrop-blur-xs"
-              title="Bu Eseri Kütüphaneden Sil"
+              aria-label="Eseri kütüphaneden kaldır"
+              title="Eseri kütüphaneden kaldır"
+              className="grid size-11 shrink-0 place-items-center rounded-xl border border-[#742C3C]/20 bg-[#742C3C]/5 text-[#742C3C] transition-colors hover:bg-rose-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7548] dark:border-[#DABC8D]/30 dark:text-rose-200 dark:hover:bg-rose-950/40"
             >
-              <div className="w-5 h-5 rounded-full bg-rose-200/60 dark:bg-rose-900/60 flex items-center justify-center text-rose-700 dark:text-rose-300 group-hover:scale-110 transition-transform">
-                <Trash2 className="w-3 h-3" />
-              </div>
-              <span className="tracking-tight">Eseri Sil</span>
+              <Trash2 aria-hidden="true" className="size-[18px]" />
             </button>
             <button 
               onClick={onClose}
@@ -162,7 +159,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                 href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${currentBook.title} ${currentBook.author} kitap kapağı`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2 px-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white text-[11px] font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2 px-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5B2331] text-white text-[11px] font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 title="Google Görseller'de Kitap Kapağı Ara"
               >
                 <Search className="w-3.5 h-3.5 text-blue-200 shrink-0" />
@@ -349,7 +346,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
               <button
                 type="button"
                 onClick={() => setShowChapterAnalysisModal(true)}
-                className="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-[#742C3C] via-[#92384C] to-[#4B1E2B] text-white text-xs font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex items-center justify-center gap-2 shadow-md border border-[#B79A63]/40 cursor-pointer active:scale-95"
+                className="w-full py-2.5 px-4 rounded-2xl bg-[#742C3C] hover:bg-[#5B2331] text-white text-xs font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex items-center justify-center gap-2 shadow-md border border-[#B79A63]/40 cursor-pointer active:scale-95"
               >
                 <Sparkles className="w-4 h-4 text-[#B79A63] animate-pulse" />
                 <span>⚡ AI Sayfa & Bölüm Analizi (Entelektüel Tahlil)</span>
@@ -363,13 +360,13 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                   setActiveBookForReader(currentBook);
                   onClose();
                 }}
-                className="w-full min-h-12 py-2 px-1 sm:px-2 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-800 to-[#4B1E2B] text-white text-[11px] font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5 shadow-md border border-rose-500/30 cursor-pointer"
+                className="w-full min-h-12 py-2 px-1 sm:px-2 rounded-2xl bg-[#742C3C] hover:bg-[#5B2331] text-white text-[11px] font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5 shadow-md border border-rose-500/30 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-current text-amber-400 shrink-0" />
                 <span className="text-center leading-tight">Okuyucu</span>
               </button>
 
-              <label className="cursor-pointer w-full min-h-12 py-2 px-1 sm:px-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-[11px] font-bold hover:shadow-lg hover:shadow-emerald-900/30 transition-all flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5 shadow-md border border-emerald-400/30">
+              <label className="cursor-pointer w-full min-h-12 py-2 px-1 sm:px-2 rounded-2xl bg-[#F0E2CA] text-[#4D3030] hover:bg-[#E9D6B4] dark:bg-[#51383A] dark:text-[#F3DFC2] text-[11px] font-bold hover:shadow-lg hover:shadow-emerald-900/30 transition-all flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5 shadow-md border border-emerald-400/30">
                 <Paperclip className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
                 <span className="text-center leading-tight">{currentBook.fileStorageUrl ? 'Dosya Bağlı' : 'PDF/EPUB'}</span>
                 <input 
