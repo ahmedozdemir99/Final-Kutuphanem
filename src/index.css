@@ -301,7 +301,6 @@ html {
 
 
 /* Consistent heights for navigation, filter and heading/toolbar actions. */
-.dk-nav-short { display: none; }
 .dk-header-actions :is(button) {
   min-height: 2.75rem;
 }
@@ -326,8 +325,7 @@ html {
   border-color: rgb(255 255 255 / 16%);
 }
 @media (max-width: 420px) {
-  .dk-mobile-nav .dk-nav-long[data-has-short="true"] { display: none; }
-  .dk-mobile-nav .dk-nav-short { display: inline; }
+  .dk-mobile-nav .dk-nav-links { grid-template-columns: minmax(0, 1fr) minmax(0, 1.36fr) repeat(5, minmax(0, 1fr)); }
   .dk-mobile-nav .dk-nav-link { letter-spacing: -.035em; }
 }
 .dk-header-actions > div > button { min-height: 2.75rem; }

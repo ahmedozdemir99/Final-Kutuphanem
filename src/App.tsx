@@ -45,8 +45,7 @@ function SectionNavigation({ current, select, mobile = false }: {
             data-section={id}
             className="dk-nav-link">
             <Icon aria-hidden="true" />
-            <span className="dk-nav-long" data-has-short={mobile && id === 'library' ? 'true' : undefined}>{label}</span>
-            {mobile && id === 'library' && <span className="dk-nav-short" aria-hidden="true">Kitaplar</span>}
+            <span>{label}</span>
           </button>
         ))}
       </div>

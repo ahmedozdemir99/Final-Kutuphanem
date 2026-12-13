@@ -259,7 +259,7 @@ export const LibraryView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
           <div className="min-w-0">
             <h1 className="font-serif-title text-[1.7rem] font-bold leading-tight tracking-[-0.035em] text-[#6B2735] dark:text-[#F2DDBB] sm:text-4xl">Kütüphanem</h1>
-            <p className="mt-0.5 text-xs tabular-nums text-[#725F55] dark:text-[#C9B8AA]">{userBooks.length.toLocaleString('tr-TR')} eser</p>
+            <p className="mt-0.5 text-xs tabular-nums text-[#725F55] dark:text-[#C9B8AA]">{userBooks.length.toLocaleString('tr-TR')} kitap</p>
           </div>
           <div className="dk-action-row flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Kütüphane işlemleri">
             <button type="button" ref={managementButton} onClick={() => setShowManagement(value => !value)}
@@ -625,7 +625,7 @@ export const LibraryView: React.FC = () => {
                   onChange={e => setNewBook({ ...newBook, isMultiVolume: e.target.checked })}
                   className="rounded border-gray-300 text-[#742C3C] focus:ring-[#742C3C]"
                 />
-                <label htmlFor="isMultiVolume" className="font-medium">Bu eser çok ciltli bir külliyattır</label>
+                <label htmlFor="isMultiVolume" className="font-medium">Bu kitap çok ciltli</label>
               </div>
 
               {newBook.isMultiVolume && (
