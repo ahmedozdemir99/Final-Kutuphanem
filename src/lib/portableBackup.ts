@@ -231,6 +231,7 @@ export async function preparePortableBackup(file: Blob): Promise<PreparedBackup>
 export interface PortableBackupPart {
   blob: Blob;
   missingFiles: number;
+  missingLinkedPdfs: number;
   missingCovers: number;
   last: boolean;
 }
@@ -398,10 +399,12 @@ export function normalizeCatalogForExport(catalog: PortableCatalog): PortableCat
 export async function* makePortableBackupParts(
   rawCatalog: PortableCatalog,
   readMedia: (ids: string[]) => Promise<Map<string, PortableMediaRecord>>,
-  targetBytes = 48 * 1024 * 1024
+  targetBytes = 48 * 1024 * 1024,
+  localLinkedPdfs?: { ids: ReadonlySet<string>; read: (id: string) => Promise<File | null> },
 ): AsyncGenerator<PortableBackupPart> {
   const catalog = normalizeCatalogForExport(rawCatalog);
   const known = new Set(catalog.books.map(book => book.id));
+  const linkedIds = (book: UserBook) => sourceIds(book).filter(key => localLinkedPdfs?.ids.has(key));
   const group = <T extends {bookId: string}>(rows: T[]) => {
     const byId = new Map<string, T[]>();
     const other: T[] = [];
@@ -420,9 +423,10 @@ export async function* makePortableBackupParts(
   let count = 0;
   const output = async (last = false) => {
     let missingCovers = part.books.filter(b => b.coverSource === 'user' && !/^https:\/\//i.test(b.coverUrl || '') && !hasLocalMedia(b, records).cover).length;
-    const missingFiles = part.books.filter(b => (b.fileType === 'pdf' || b.fileType === 'epub') &&
+    const missingLinkedPdfs = part.books.filter(b => linkedIds(b).length && !hasLocalMedia(b, records).file).length;
+    const missingFiles = part.books.filter(b => !linkedIds(b).length && (b.fileType === 'pdf' || b.fileType === 'epub') &&
       !/^https:\/\//i.test(b.fileStorageUrl || '') && !hasLocalMedia(b, records).file).length;
-    return { blob: await makePortableBackup(part, records, () => { missingCovers++; }), missingFiles, missingCovers, last };
+    return { blob: await makePortableBackup(part, records, () => { missingCovers++; }), missingFiles, missingLinkedPdfs, missingCovers, last };
   };
   const reset = () => {
     part = { books: [], sessions: [], reviews: [], quotes: [], words: [] };
@@ -432,6 +436,15 @@ export async function* makePortableBackupParts(
   };
   for (const book of catalog.books) {
     const media = await readMedia(sourceIds(book));
+    if (localLinkedPdfs && !hasLocalMedia(book, media).file) {
+      for (const key of linkedIds(book)) {
+        const pdf = await localLinkedPdfs.read(key);
+        if (!pdf) continue;
+        media.set(book.id, { ...media.get(book.id), bookId: book.id,
+          file: { blob: pdf, fileName: pdf.name, fileType: 'pdf' } });
+        break;
+      }
+    }
     const values = [...media.values()];
     const file = values.find(x => x.file)?.file;
     const cover = [...values.map(x => x.cover), book.coverUrl].find(v => typeof v === 'string' && dataImage.test(v));

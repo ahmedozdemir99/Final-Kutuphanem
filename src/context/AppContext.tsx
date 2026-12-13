@@ -9,6 +9,7 @@ import { DEFAULT_USER_BOOKS, DEFAULT_BOOK_COVERS, MAIN_CATEGORIES, inferCategory
 import { PERMANENT_BOOKS } from '../data/permanentBooks';
 import { auth, db, loginWithGoogle, handleFirestoreError, OperationType, ensureFirestoreNetwork, writeFirestoreUserSnapshotRest, readFirestoreUserSnapshotRest } from '../lib/firebase';
 import { commitPortableRestore, readPortableMedia, type PortableMediaRecord } from '../lib/indexedDb';
+import { getPhonePdfFile, listPhonePdfBookIds } from '../lib/phonePdfFolder';
 import { hasLocalMedia, makePortableBackup, makePortableBackupParts, normalizeCatalogForExport, portableSourceIds, type PortableBackupPart, type PreparedBackup } from '../lib/portableBackup';
 import { saveBookFileToIDB, saveCoverToIDB, saveAppDataToIDB, getAppDataFromIDB, deleteBookDataFromIDB, requestPersistentStorage } from '../lib/indexedDb';
 import { canDecodeLocalCover, coverPriority, mergeMediaIds, portableFileUrl, readLocalBookFile, restoreLocalBookMedia } from '../lib/bookMedia';
@@ -1427,10 +1428,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { blob, missingFiles, missingCovers, missingPersonalCovers, mediaCounts };
   };
 
-  const exportPortableBackupParts = () => {
+  const exportPortableBackupParts = async function* () {
     if (!isHydrated) throw new Error('Kitaplık hazırlanıyor. Biraz sonra tekrar deneyin.');
-    return makePortableBackupParts({ books: userBooks.slice(), sessions: readingSessions.slice(), reviews: reviews.slice(),
-      quotes: quotations.slice(), words: vocabulary.slice() }, readPortableMedia);
+    const catalog = { books: userBooks.slice(), sessions: readingSessions.slice(), reviews: reviews.slice(),
+      quotes: quotations.slice(), words: vocabulary.slice() };
+    yield* makePortableBackupParts(catalog, readPortableMedia, undefined, {
+      ids: await listPhonePdfBookIds(), read: getPhonePdfFile,
+    });
   };
 
   const restorePortableBackup = async (backup: PreparedBackup) => {

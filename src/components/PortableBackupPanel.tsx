@@ -50,6 +50,7 @@ export const PortableBackupPanel = () => {
       const generator = exportPortableBackupParts();
       let partNum = 0;
       let totalMissingFiles = 0;
+      let totalMissingLinkedPdfs = 0;
       let totalMissingCovers = 0;
 
       try {
@@ -58,9 +59,10 @@ export const PortableBackupPanel = () => {
           const step = await generator.next();
           if (step.done) break;
 
-          const { blob, missingFiles, missingCovers, last } = step.value;
+          const { blob, missingFiles, missingLinkedPdfs, missingCovers, last } = step.value;
           partNum++;
           totalMissingFiles += missingFiles;
+          totalMissingLinkedPdfs += missingLinkedPdfs;
           totalMissingCovers += missingCovers;
 
           const fileName = last && partNum === 1
@@ -82,6 +84,7 @@ export const PortableBackupPanel = () => {
           ? 'Tam kütüphane yedeğiniz (.ZIP) cihazınıza indirildi.'
           : `${partNum} parçalık tam kütüphane yedeğiniz (.ZIP) indirildi. Geri yüklerken bu parçaların tamamını sırayla seçebilirsiniz.`,
         totalMissingFiles ? `${totalMissingFiles} kitabın e-kitap dosyası henüz bu cihaza eklenmemiş.` : '',
+        totalMissingLinkedPdfs ? `${totalMissingLinkedPdfs} bağlı PDF okunamadı ve bu yedeğe alınmadı. Klasör erişimini yeniden verip yedeği tekrar alabilirsiniz.` : '',
         totalMissingCovers ? `${totalMissingCovers} özel kapak dosyası okunamadı.` : ''
       ].filter(Boolean).join(' ');
 
@@ -135,7 +138,7 @@ export const PortableBackupPanel = () => {
       </div>
 
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Tüm kitaplar, sayfa ilerlemeleri, notlar, kapaklar ve PDF/EPUB dosyaları tek tıkla cihazınıza indirilir. Geri yükleme .ZIP ve .JSON dosyalarını destekler.
+        Kitaplar, sayfa ilerlemeleri, notlar, kapaklar ve erişilebilen cihazdaki PDF/EPUB dosyaları ZIP yedeğine eklenir. Kitap_pdf klasöründeki bağlı PDF’ler yalnızca bu cihaz yedeğine girer. Geri yükleme .ZIP ve .JSON dosyalarını destekler.
       </p>
 
       <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">

@@ -91,3 +91,26 @@ test('export normalizes legacy/incomplete records without failing and produces v
   assert.notEqual(restored.catalog.quotes[0].id, restored.catalog.quotes[1].id);
 });
 
+
+test('device ZIP includes readable linked phone PDFs, keeps existing files, and counts unreadable links', async () => {
+  const pdf = new File(['%PDF-1.4\nphone-data\n%%EOF'], 'Bağlı Kitap.pdf', { type: 'application/pdf' });
+  const existing = new File(['%PDF-1.4\nexisting-data\n%%EOF'], 'Var Olan.pdf', { type: 'application/pdf' });
+  const books = [makeBook('phone','Bağlı Kitap'), makeBook('existing','Var Olan'), makeBook('missing','İzin Gerekli'), makeBook('plain','Sıradan Kitap')];
+  const linked = new Set(['phone', 'existing', 'missing']);
+  const requested: string[] = [];
+  const read = async (ids: string[]) => new Map(ids.includes('existing') ?
+    [['existing', { bookId: 'existing', file: { blob: existing, fileName: existing.name, fileType: 'pdf' as const } }]] : []);
+  const iter = makePortableBackupParts({ books, ...blank }, read, undefined, {
+    ids: linked, read: async id => { requested.push(id); return id === 'phone' ? pdf : null; },
+  });
+  const first = await iter.next();
+  assert.equal(first.done, false);
+  if (first.done) throw new Error('Expected ZIP part');
+  assert.equal(first.value.missingLinkedPdfs, 1);
+  assert.deepEqual(requested, ['phone','missing']);
+  const restored = await preparePortableBackup(first.value.blob);
+  assert.equal(restored.media.get('phone')?.file?.fileName, pdf.name);
+  assert.deepEqual(await restored.media.get('phone')?.file?.blob.arrayBuffer(), await pdf.arrayBuffer());
+  assert.deepEqual(await restored.media.get('existing')?.file?.blob.arrayBuffer(), await existing.arrayBuffer());
+  assert.equal(restored.media.get('missing')?.file, undefined);
+});
