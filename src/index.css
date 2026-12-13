@@ -235,3 +235,55 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .dk-nav-link { transition: none; }
 }
+
+/* Section colors are accents, never the only cue for navigation. */
+[data-section="today"]   { --dk-section-ink: #884923; --dk-section-wash: #F5E5D9; }
+[data-section="library"] { --dk-section-ink: #742C3C; --dk-section-wash: #F4E3DF; }
+[data-section="explore"] { --dk-section-ink: #17605B; --dk-section-wash: #DCEEE8; }
+[data-section="archive"] { --dk-section-ink: #673C65; --dk-section-wash: #EEE2EC; }
+[data-section="stats"]   { --dk-section-ink: #334E77; --dk-section-wash: #E2E9F4; }
+[data-section="chat"]    { --dk-section-ink: #775016; --dk-section-wash: #F4EACB; }
+[data-section="profile"] { --dk-section-ink: #4D5E32; --dk-section-wash: #E8EBD8; }
+
+.dark [data-section="today"]   { --dk-section-ink: #F4B594; --dk-section-wash: #4C322B; }
+.dark [data-section="library"] { --dk-section-ink: #EFB0BD; --dk-section-wash: #4D303A; }
+.dark [data-section="explore"] { --dk-section-ink: #83D5C2; --dk-section-wash: #263F3B; }
+.dark [data-section="archive"] { --dk-section-ink: #DFB9DA; --dk-section-wash: #473044; }
+.dark [data-section="stats"]   { --dk-section-ink: #A9C5EF; --dk-section-wash: #2B3852; }
+.dark [data-section="chat"]    { --dk-section-ink: #F0D186; --dk-section-wash: #473A23; }
+.dark [data-section="profile"] { --dk-section-ink: #C6D69B; --dk-section-wash: #394232; }
+
+.dk-editorial[data-section] .dk-topbar::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 -1px;
+  height: 2px;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--dk-section-ink) 0%, var(--dk-section-wash) 44%, var(--dk-line) 80%);
+}
+.dk-section-main {
+  border-top: 0;
+  background: linear-gradient(180deg, var(--dk-section-wash), transparent 10rem);
+}
+.dk-section-main h1 { color: var(--dk-section-ink); }
+.dk-section-main .dk-robi-hero h1 { color: #FFF4DF; }
+.dk-editorial .dk-nav-link svg { color: var(--dk-section-ink); }
+.dk-editorial .dk-nav-link:is(:hover, [aria-current="page"]) {
+  color: var(--dk-section-ink);
+  background: var(--dk-section-wash);
+}
+.dk-editorial .dk-nav-link[aria-current="page"] {
+  box-shadow: inset 0 -2px var(--dk-section-ink);
+}
+@media (min-width: 64rem) {
+  .dk-editorial .dk-desktop-nav .dk-nav-link {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+  }
+  .dk-editorial .dk-desktop-nav .dk-nav-link svg {
+    display: block;
+    width: .8rem;
+    height: .8rem;
+  }
+}

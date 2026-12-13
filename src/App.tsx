@@ -42,6 +42,7 @@ function SectionNavigation({ current, select, mobile = false }: {
           <button key={id} type="button" onClick={() => select(id)}
             aria-label={id === 'chat' ? 'Robi, yapay zekâ asistanı' : label}
             aria-current={id === current ? 'page' : undefined}
+            data-section={id}
             className="dk-nav-link">
             <Icon aria-hidden="true" />
             <span>{label}</span>
@@ -84,7 +85,7 @@ function MainAppContent() {
   const [isAddMenuOpen, setIsAddMenuOpen] = React.useState(false);
 
   return (
-    <div className="dk-editorial min-h-dvh flex flex-col selection:bg-[#742C3C] selection:text-white">
+    <div data-section={activeTab} className="dk-editorial min-h-dvh flex flex-col selection:bg-[#742C3C] selection:text-white">
       
       {/* Non-overlapping Badge Toast (Positioned safely below header, never covering buttons) */}
       <AnimatePresence>
@@ -210,7 +211,7 @@ function MainAppContent() {
       </header>
 
       {/* Main View Container */}
-      <main className="mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 pt-4 sm:px-5 sm:pt-6">
+      <main className="dk-section-main mx-auto w-full max-w-6xl min-w-0 flex-1 px-3 pt-4 sm:px-5 sm:pt-6">
         {activeTab === 'today' && <TodayView />}
         {activeTab === 'library' && <LibraryView />}
         {activeTab === 'explore' && <ExploreView />}
