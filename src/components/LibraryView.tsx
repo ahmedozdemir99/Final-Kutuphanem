@@ -8,6 +8,7 @@ import { BookStatus, UserBook } from '../types';
 import { MAIN_CATEGORIES, DEFAULT_BOOK_COVERS } from '../data/catalogData';
 import { CoverManagerModal } from './CoverManagerModal';
 import { BookCoverImage } from './BookCoverImage';
+import { PhonePdfFolderPanel } from './PhonePdfFolderPanel';
 
 export const LibraryView: React.FC = () => {
   const { 
@@ -48,6 +49,7 @@ export const LibraryView: React.FC = () => {
 
   // Modals
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
+  const [showPhonePdfs, setShowPhonePdfs] = useState(false);
   const [showCoverManager, setShowCoverManager] = useState<boolean>(false);
   const [duplicateWarning, setDuplicateWarning] = useState<string>('');
 
@@ -258,6 +260,11 @@ export const LibraryView: React.FC = () => {
             <span>Kapak Paneli</span>
           </button>
 
+          <button type="button" onClick={() => setShowPhonePdfs(v => !v)} aria-expanded={showPhonePdfs}
+            className="h-10 flex items-center gap-1.5 px-3.5 rounded-2xl border border-rose-500/35 text-xs font-bold">
+            <Paperclip className="w-3.5 h-3.5" /> Telefon PDF’leri
+          </button>
+
           <button
             onClick={() => setShowAddModal(true)}
             className="flex-1 sm:flex-initial h-10 flex items-center justify-center gap-1.5 px-4 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-800 to-[#4B1E2B] text-white text-xs font-bold shadow-sm shadow-rose-900/30 transition-all active:scale-95 shrink-0 whitespace-nowrap border border-rose-500/30 cursor-pointer"
@@ -267,6 +274,8 @@ export const LibraryView: React.FC = () => {
           </button>
         </div>
       </div>
+
+      {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
 
       {deleteSuccessMessage && (
         <div className="p-3.5 rounded-2xl bg-emerald-500/15 dark:bg-emerald-950/40 border border-emerald-500/35 flex items-center justify-between gap-3 text-xs font-bold text-emerald-900 dark:text-emerald-200 shadow-sm animate-in fade-in slide-in-from-top-1">

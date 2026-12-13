@@ -119,6 +119,11 @@ export async function getCoverFromIDB(bookId: string): Promise<string | null> {
   }
 }
 
+export async function saveBrowserRecord(key: string, data: unknown): Promise<void> {
+  const db = await openDB();
+  await writeRecord(db, 'dataBackup', key, data);
+}
+
 export async function saveAppDataToIDB(key: string, data: any): Promise<void> {
   try {
     const db = await openDB();

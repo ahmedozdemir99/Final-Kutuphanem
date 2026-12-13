@@ -9,6 +9,7 @@ import { UserBook } from '../types';
 import { PdfViewer } from './PdfViewer';
 import { EpubViewer } from './EpubViewer';
 import { readLocalBookFile } from '../lib/bookMedia';
+import { openPhonePdf } from '../lib/phonePdfFolder';
 import { useApp } from '../context/AppContext';
 import { VOICE_PRESETS, speakVoiceText, stopAllSpeech, VoicePreset } from '../lib/speechEngine';
 
@@ -31,9 +32,12 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   // Auto-restore fresh blob object URL from IndexedDB on mount
   useEffect(() => {
     let isMounted = true;
+    let restoredUrl: string | undefined;
     async function restoreBookFile() {
-      const idbFile = await readLocalBookFile(book);
+      const idbFile = await openPhonePdf(book.id) ?? await readLocalBookFile(book);
+      if (!isMounted && idbFile) { URL.revokeObjectURL(idbFile.objectUrl); return; }
       if (idbFile && isMounted) {
+        restoredUrl = idbFile.objectUrl;
         setActiveBook(prev => ({
           ...prev,
           fileStorageUrl: idbFile.objectUrl,
@@ -43,7 +47,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       }
     }
     restoreBookFile();
-    return () => { isMounted = false; };
+    return () => { isMounted = false; if (restoredUrl) URL.revokeObjectURL(restoredUrl); };
   }, [book.id]);
 
   // Initialize page to the saved page progress (restores exactly where user left off)
