@@ -65,11 +65,11 @@ export const ProfileView: React.FC = () => {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 pb-12 sm:space-y-5" aria-label="Kütüphane profili">
+    <div className="min-w-0 space-y-4 pb-12 sm:space-y-6" aria-label="Kütüphane profili">
       {/* Profile Header */}
-      <div className="rounded-3xl border border-[#A46D57]/20 bg-gradient-to-br from-[#FFF9EF] via-[#F7EDE4] to-[#F2E2DC] p-4 sm:p-7 shadow-sm dark:border-[#B79A63]/25 dark:from-[#302122] dark:via-[#2A1D20] dark:to-[#241B1E] flex flex-col md:flex-row md:justify-between items-stretch md:items-center gap-5">
+      <div className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023] flex flex-col items-stretch gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
-            <div className="size-14 sm:size-20 rounded-2xl bg-[#742C3C] text-[#B79A63] font-serif-title font-bold text-2xl flex items-center justify-center border-4 border-[#B79A63]/30 shadow-xl overflow-hidden shrink-0">
+            <div className="size-12 sm:size-16 rounded-xl bg-[#742C3C] text-[#B79A63] font-serif-title font-bold text-2xl flex items-center justify-center border border-[#B79A63]/35 shadow-sm overflow-hidden shrink-0">
               {currentUser?.photoURL ? (
                 <img src={currentUser.photoURL} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
@@ -100,7 +100,7 @@ export const ProfileView: React.FC = () => {
             </div>
         </div>
 
-        <div className="flex-1 text-center md:text-left space-y-1">
+        <div className="min-w-0 flex-1 text-left space-y-1">
           {isEditingName ? (
             <div className="space-y-2 max-w-xs">
               <input 
@@ -134,8 +134,8 @@ export const ProfileView: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-center md:justify-start gap-2">
-                <h1 className="text-2xl font-serif-title font-bold text-[#742C3C] dark:text-[#B79A63]">
+              <div className="flex min-w-0 flex-wrap items-center gap-2">
+                <h1 className="font-serif-title text-[1.7rem] font-bold leading-tight tracking-[-0.035em] text-[#6B2735] dark:text-[#F2DDBB] sm:text-4xl [overflow-wrap:anywhere]">
                   {currentUser?.displayName || userProfile.displayName}
                 </h1>
                 <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
@@ -157,15 +157,15 @@ export const ProfileView: React.FC = () => {
                   </button>
                 )}
               </div>
-              <p className="text-xs text-slate-500">{currentUser?.email || userProfile.email}</p>
-              <p className="text-[11px] text-slate-400">Kütüphanedeki Toplam Eser: {userBooks.length} Kitap</p>
+              <p className="text-xs text-[#725F55] dark:text-[#C9B8AA] [overflow-wrap:anywhere]">{currentUser?.email || userProfile.email}</p>
+              <p className="text-[11px] text-[#725F55] dark:text-[#C9B8AA]">Kütüphanedeki Toplam Eser: {userBooks.length} Kitap</p>
             </>
           )}
         </div>
 
         <button
           onClick={handleGoogleAuth}
-          className="px-4 py-2.5 rounded-xl bg-[#742C3C] text-white text-xs font-semibold hover:bg-[#4B1E2B] transition-colors flex items-center gap-2 shrink-0 shadow-md"
+          className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] w-full md:w-auto md:shrink-0"
         >
           {isGoogleLinked ? (
             <>
@@ -194,10 +194,10 @@ export const ProfileView: React.FC = () => {
       )}
 
       {/* Accordion 1: Güvenli Çift Yönlü Eşitleme ve Bulut Kalıcılığı */}
-      <div className="overflow-hidden rounded-3xl border border-[#A46D57]/15 bg-[#FFFCF7] shadow-sm dark:border-[#B79A63]/20 dark:bg-[#231D20]">
+      <div className="overflow-hidden rounded-xl border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20]">
         <button
           onClick={() => setOpenSection(openSection === 'sync' ? null : 'sync')} aria-expanded={openSection === 'sync'}
-          className="flex min-h-18 w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#742C3C]/5 dark:hover:bg-white/5 sm:px-6"
+          className="flex min-h-14 w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-[#742C3C]/5 dark:hover:bg-white/5 sm:px-6"
         >
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-[#B79A63]/20 text-[#B79A63]">
@@ -207,14 +207,14 @@ export const ProfileView: React.FC = () => {
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
                 Yedekleme ve Geri Yükleme
               </h2>
-              <p className="text-xs text-slate-500">Ücretsiz cihaz (.ZIP/.JSON) ve Google bulut yedeği.</p>
+              <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">Ücretsiz cihaz (.ZIP/.JSON) ve Google bulut yedeği.</p>
             </div>
           </div>
           {openSection === 'sync' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
         </button>
 
         {openSection === 'sync' && (
-          <div className="space-y-4 border-t border-black/5 p-4 dark:border-white/5 sm:p-6">
+          <div className="space-y-4 border-t border-[#A78254]/20 p-3 dark:border-[#B79A63]/20 sm:p-5">
             <PortableBackupPanel />
             <CloudPortableBackupPanel />
           </div>
@@ -222,10 +222,10 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Accordion 2: Profil Bilgilerim */}
-      <div className="overflow-hidden rounded-3xl border border-[#A46D57]/15 bg-[#FFFCF7] shadow-sm dark:border-[#B79A63]/20 dark:bg-[#231D20]">
+      <div className="overflow-hidden rounded-xl border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20]">
         <button
           onClick={() => setOpenSection(openSection === 'info' ? null : 'info')} aria-expanded={openSection === 'info'}
-          className="flex min-h-18 w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#742C3C]/5 dark:hover:bg-white/5 sm:px-6"
+          className="flex min-h-14 w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-[#742C3C]/5 dark:hover:bg-white/5 sm:px-6"
         >
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63]">
@@ -235,17 +235,17 @@ export const ProfileView: React.FC = () => {
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
                 Profil Bilgilerim ve Okuma Hedeflerim
               </h2>
-              <p className="text-xs text-slate-500">Kişisel hedefleriniz ve profil bilgileriniz.</p>
+              <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">Kişisel hedefleriniz ve profil bilgileriniz.</p>
             </div>
           </div>
           {openSection === 'info' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
         </button>
 
         {openSection === 'info' && (
-          <div className="p-6 pt-0 border-t border-black/5 dark:border-white/5 space-y-6 animate-in fade-in duration-200">
+          <div className="px-3 pb-3 border-t border-[#A78254]/20 dark:border-[#B79A63]/20 sm:px-5 sm:pb-5 space-y-6 animate-in fade-in duration-200">
             {/* Goal form */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
-              <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] space-y-2">
+              <div className="min-w-0 p-3 rounded-xl bg-[#F3E8DB] dark:bg-[#33262A] space-y-2">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Toplam Günlük Hedef (Sayfa)
                 </label>
@@ -255,11 +255,11 @@ export const ProfileView: React.FC = () => {
                   max={500}
                   value={userProfile.dailyTargetPages}
                   onChange={e => setUserProfile({ ...userProfile, dailyTargetPages: parseInt(e.target.value, 10) || 40 })}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 font-bold text-center"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] font-bold text-center"
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] space-y-2">
+              <div className="min-w-0 p-3 rounded-xl bg-[#F3E8DB] dark:bg-[#33262A] space-y-2">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Tek Ciltli Eser Hedefi
                 </label>
@@ -268,11 +268,11 @@ export const ProfileView: React.FC = () => {
                   min={5}
                   value={userProfile.singleVolumeTargetPages}
                   onChange={e => setUserProfile({ ...userProfile, singleVolumeTargetPages: parseInt(e.target.value, 10) || 20 })}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 font-bold text-center"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] font-bold text-center"
                 />
               </div>
 
-              <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] space-y-2">
+              <div className="min-w-0 p-3 rounded-xl bg-[#F3E8DB] dark:bg-[#33262A] space-y-2">
                 <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                   Çok Ciltli Eser Hedefi
                 </label>
@@ -281,7 +281,7 @@ export const ProfileView: React.FC = () => {
                   min={5}
                   value={userProfile.multiVolumeTargetPages}
                   onChange={e => setUserProfile({ ...userProfile, multiVolumeTargetPages: parseInt(e.target.value, 10) || 20 })}
-                  className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 font-bold text-center"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] font-bold text-center"
                 />
               </div>
             </div>
@@ -290,13 +290,13 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Badges Section */}
-      <div className="overflow-hidden rounded-3xl border border-[#A46D57]/15 bg-[#FFFCF7] shadow-sm dark:border-[#B79A63]/20 dark:bg-[#231D20]">
-        <div className="p-6">
+      <div className="overflow-hidden rounded-xl border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20]">
+        <div className="p-3 sm:p-5">
           <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100 mb-4">
             🏆 Kazandığınız Rozetler
           </h2>
           {userProfile.badges && userProfile.badges.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-4 md:grid-cols-4">
               {userProfile.badges.map(badgeId => {
                 const badge = AVAILABLE_BADGES.find(b => b.id === badgeId);
                 if (!badge) return null;
@@ -304,17 +304,17 @@ export const ProfileView: React.FC = () => {
                   <motion.div 
                     key={badge.id}
                     whileHover={{ scale: 1.05 }}
-                    className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-[#B79A63]/30 flex flex-col items-center text-center gap-2"
+                    className="min-w-0 p-3 rounded-xl bg-[#F3E8DB] dark:bg-[#33262A] border border-[#B79A63]/30 flex flex-col items-center text-center gap-2"
                   >
                     <span className="text-3xl">{badge.icon}</span>
                     <p className="text-xs font-bold text-slate-700 dark:text-slate-200">{badge.name}</p>
-                    <p className="text-[10px] text-slate-500">{badge.description}</p>
+                    <p className="text-[10px] text-[#725F55] dark:text-[#C9B8AA]">{badge.description}</p>
                   </motion.div>
                 );
               })}
             </div>
           ) : (
-            <p className="text-xs text-slate-500 italic">Henüz rozet kazanmadınız. Okumaya devam edin!</p>
+            <p className="text-xs text-[#725F55] dark:text-[#C9B8AA] italic">Henüz rozet kazanmadınız. Okumaya devam edin!</p>
           )}
         </div>
       </div>

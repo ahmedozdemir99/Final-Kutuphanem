@@ -303,68 +303,68 @@ export const ArchiveView: React.FC = () => {
   );
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
       {/* Header Banner - Responsive Layout Fix */}
-      <div className="bg-gradient-to-r from-[#742C3C] via-[#4B1E2B] to-[#141414] text-white rounded-3xl p-6 md:p-8 shadow-xl">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023]">
+        <div className="grid min-w-0 gap-3 sm:gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#B79A63] mb-1">
-              <Archive className="w-4 h-4 text-[#B79A63]" />
+            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-[#775942] dark:text-[#D2B78E] mb-1">
+              <Archive className="w-4 h-4 text-current" />
               <span>Kişisel Bilgi Hazinesi</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-serif-title font-bold">
+            <h1 className="font-serif-title text-[1.7rem] font-bold leading-tight tracking-[-0.035em] text-[#6B2735] dark:text-[#F2DDBB] sm:text-4xl">
               Arşiv: İnceleme, Alıntı ve Kelimeler
             </h1>
-            <p className="text-xs md:text-sm opacity-80 mt-1 max-w-xl">
+            <p className="mt-1 max-w-xl text-xs sm:text-sm text-[#725F55] dark:text-[#C9B8AA]">
               Okuduğunuz eserlerden süzülen fikirler, altı çizilen ilham verici mısralar ve öğrendiğiniz yeni kelimeler.
             </p>
           </div>
 
           {/* Sub Navigation Segmented Control - Fixed Mobile Grid Layout */}
-          <div className="grid grid-cols-3 sm:flex items-center gap-1.5 p-1.5 bg-white/10 backdrop-blur-md rounded-2xl w-full sm:w-auto shrink-0">
+          <div className="grid min-w-0 grid-cols-3 items-stretch gap-1 rounded-xl border border-[#A78254]/25 bg-white/50 p-1 sm:w-fit sm:min-w-[22rem] dark:border-[#B79A63]/25 dark:bg-black/20">
             <button
               onClick={() => setArchiveSubTab('quotes')}
-              className={`px-2 py-2 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 transition-all ${
+              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
                 archiveSubTab === 'quotes'
-                  ? 'bg-[#B79A63] text-slate-900 shadow-md scale-102'
-                  : 'text-white hover:bg-white/10'
+                  ? 'bg-[#6B2735] text-white'
+                  : 'text-[#6B2735] hover:bg-[#742C3C]/5 dark:text-[#F2DDBB] dark:hover:bg-white/5'
               }`}
             >
               <QuoteIcon className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Alıntılar ({quotations.length})</span>
+              <span className="min-w-0 tabular-nums [overflow-wrap:anywhere]">Alıntılar ({quotations.length})</span>
             </button>
 
             <button
               onClick={() => setArchiveSubTab('reviews')}
-              className={`px-2 py-2 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 transition-all ${
+              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
                 archiveSubTab === 'reviews'
-                  ? 'bg-[#B79A63] text-slate-900 shadow-md scale-102'
-                  : 'text-white hover:bg-white/10'
+                  ? 'bg-[#6B2735] text-white'
+                  : 'text-[#6B2735] hover:bg-[#742C3C]/5 dark:text-[#F2DDBB] dark:hover:bg-white/5'
               }`}
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">İnceleme ({reviews.length})</span>
+              <span className="min-w-0 tabular-nums [overflow-wrap:anywhere]">İnceleme ({reviews.length})</span>
             </button>
 
             <button
               onClick={() => setArchiveSubTab('vocabulary')}
-              className={`px-2 py-2 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1 transition-all ${
+              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
                 archiveSubTab === 'vocabulary'
-                  ? 'bg-[#B79A63] text-slate-900 shadow-md scale-102'
-                  : 'text-white hover:bg-white/10'
+                  ? 'bg-[#6B2735] text-white'
+                  : 'text-[#6B2735] hover:bg-[#742C3C]/5 dark:text-[#F2DDBB] dark:hover:bg-white/5'
               }`}
             >
               <BookMarked className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">Kelime ({vocabulary.length})</span>
+              <span className="min-w-0 tabular-nums [overflow-wrap:anywhere]">Kelime ({vocabulary.length})</span>
             </button>
           </div>
         </div>
       </div>
 
       {/* Control & Search Bar - Responsive Fix */}
-      <div className="bg-white dark:bg-[#1E1E1E] rounded-2xl p-4 shadow-sm border border-black/5 dark:border-white/5 flex flex-col md:flex-row gap-3 justify-between items-center">
-        <div className="w-full md:w-96 relative">
-          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+      <div className="border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] grid min-w-0 gap-2 rounded-xl p-2 sm:grid-cols-[1fr_auto] sm:items-center sm:p-3">
+        <div className="relative w-full min-w-0">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#725F55] dark:text-[#C9B8AA]" />
           <input 
             type="text"
             placeholder={
@@ -373,17 +373,17 @@ export const ArchiveView: React.FC = () => {
             }
             value={searchQuery}
             onChange={e => setSearchQuery(e.target.value)}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 dark:border-white/5 text-xs focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
+            className="rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] min-h-11 w-full pl-10 pr-3 text-base sm:text-sm"
           />
         </div>
 
-        <div className="flex flex-wrap sm:flex-nowrap gap-2 w-full md:w-auto">
+        <div className="flex min-w-0 flex-wrap gap-2">
           {archiveSubTab === 'quotes' && (
             <button
               onClick={() => setShowAddQuoteModal(true)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-800 to-[#4B1E2B] text-white text-xs font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex items-center justify-center gap-1.5 shadow-md active:scale-95 border border-rose-500/30"
+              className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] w-full sm:w-auto"
             >
-              <Plus className="w-4 h-4 text-amber-400" />
+              <Plus className="w-4 h-4 text-[#F0D6A4]" />
               <span>Yeni Alıntı Ekle</span>
             </button>
           )}
@@ -391,9 +391,9 @@ export const ArchiveView: React.FC = () => {
           {archiveSubTab === 'reviews' && (
             <button
               onClick={() => setShowAddReviewModal(true)}
-              className="w-full sm:w-auto px-4 py-2.5 rounded-2xl bg-gradient-to-r from-indigo-600 via-indigo-700 to-indigo-800 text-white text-xs font-bold hover:shadow-lg hover:shadow-indigo-900/30 transition-all flex items-center justify-center gap-1.5 shadow-md active:scale-95 border border-indigo-400/30"
+              className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] w-full sm:w-auto"
             >
-              <Plus className="w-4 h-4 text-indigo-200" />
+              <Plus className="w-4 h-4 text-[#F0D6A4]" />
               <span>İnceleme Yaz</span>
             </button>
           )}
@@ -402,7 +402,7 @@ export const ArchiveView: React.FC = () => {
             <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setShowFlashcardModal(true)}
-                className="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-slate-950 text-xs font-bold hover:shadow-lg hover:shadow-amber-500/20 transition-all flex items-center justify-center gap-1.5 shadow-md active:scale-95 border border-amber-400/40"
+                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#A78254]/30 bg-[#FCF6EC] px-3 py-2 text-center text-xs font-semibold text-[#6B2735] hover:bg-[#EEE0CD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/25 dark:bg-[#2A2023] dark:text-[#F2DDBB] dark:hover:bg-[#3B2B30] w-full sm:w-auto"
               >
                 <RotateCw className="w-4 h-4 shrink-0" />
                 <span>Kartlarla Tekrar</span>
@@ -410,9 +410,9 @@ export const ArchiveView: React.FC = () => {
 
               <button
                 onClick={() => setShowAddWordModal(true)}
-                className="px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-teal-800 text-white text-xs font-bold hover:shadow-lg hover:shadow-emerald-900/30 transition-all flex items-center justify-center gap-1.5 shadow-md active:scale-95 border border-emerald-400/30"
+                className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] w-full sm:w-auto"
               >
-                <Plus className="w-4 h-4 text-emerald-200 shrink-0" />
+                <Plus className="w-4 h-4 text-[#F0D6A4] shrink-0" />
                 <span>Kelime Ekle</span>
               </button>
             </div>
@@ -424,7 +424,7 @@ export const ArchiveView: React.FC = () => {
       {archiveSubTab === 'quotes' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {filteredQuotes.length === 0 ? (
-            <div className="col-span-2 bg-white dark:bg-[#1E1E1E] rounded-3xl p-12 text-center text-slate-500 border border-black/5">
+            <div className="col-span-full bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-12 text-center text-[#725F55] dark:text-[#C9B8AA] border border-black/5">
               <QuoteIcon className="w-12 h-12 stroke-1 mx-auto text-slate-300 dark:text-slate-700 mb-3" />
               <p className="text-sm">Henüz kaydedilmiş bir alıntı bulunmuyor.</p>
             </div>
@@ -432,7 +432,7 @@ export const ArchiveView: React.FC = () => {
             filteredQuotes.map(q => (
               <div 
                 key={q.id}
-                className="bg-white dark:bg-[#1E1E1E] rounded-2xl p-5 md:p-6 shadow-md border border-black/5 dark:border-white/5 flex flex-col justify-between space-y-4 hover:shadow-lg transition-all"
+                className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-5 md:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-4 hover:border-[#A78254]/45 transition-colors"
               >
                 <div className="space-y-3">
                   <div className="flex justify-between items-start">
@@ -440,7 +440,7 @@ export const ArchiveView: React.FC = () => {
                       <h4 className="font-serif-title font-bold text-sm text-[#742C3C] dark:text-[#B79A63]">
                         {q.bookTitle}
                       </h4>
-                      <p className="text-xs text-slate-500">{q.author} {q.pageNumber && `· Sayfa ${q.pageNumber}`}</p>
+                      <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">{q.author} {q.pageNumber && `· Sayfa ${q.pageNumber}`}</p>
                     </div>
 
                     <button
@@ -457,14 +457,14 @@ export const ArchiveView: React.FC = () => {
                   </blockquote>
 
                   {q.userNote && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 bg-[#F8F5EF] dark:bg-[#141414] p-2.5 rounded-xl border border-black/5">
+                    <p className="text-xs text-[#725F55] dark:text-[#C9B8AA] bg-[#F3E8DB] dark:bg-[#33262A] p-2.5 rounded-xl border border-black/5">
                       <strong>Notunuz:</strong> {q.userNote}
                     </p>
                   )}
                 </div>
 
                 <div className="flex justify-between items-center pt-3 border-t border-black/5 dark:border-white/5">
-                  <span className="text-[10px] text-slate-400">
+                  <span className="text-[10px] text-[#725F55] dark:text-[#C9B8AA]">
                     {new Date(q.createdAt).toLocaleDateString('tr-TR')}
                   </span>
 
@@ -486,7 +486,7 @@ export const ArchiveView: React.FC = () => {
       {archiveSubTab === 'reviews' && (
         <div className="space-y-4">
           {filteredReviews.length === 0 ? (
-            <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-12 text-center text-slate-500 border border-black/5">
+            <div className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-12 text-center text-[#725F55] dark:text-[#C9B8AA] border border-black/5">
               <FileText className="w-12 h-12 stroke-1 mx-auto text-slate-300 dark:text-slate-700 mb-3" />
               <p className="text-sm">Henüz bir kitap incelemesi yazılmamış.</p>
             </div>
@@ -494,14 +494,14 @@ export const ArchiveView: React.FC = () => {
             filteredReviews.map(r => (
               <div 
                 key={r.id}
-                className="bg-white dark:bg-[#1E1E1E] rounded-2xl p-6 shadow-md border border-black/5 dark:border-white/5 space-y-3"
+                className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-3"
               >
                 <div className="flex justify-between items-start">
                   <div>
                     <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63]">
                       {r.bookTitle}
                     </h3>
-                    <p className="text-xs text-slate-500">{r.author}</p>
+                    <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">{r.author}</p>
                   </div>
 
                   <div className="flex items-center gap-1 bg-amber-500/10 text-amber-600 px-2.5 py-1 rounded-full text-xs font-bold">
@@ -514,7 +514,7 @@ export const ArchiveView: React.FC = () => {
                   {r.content}
                 </p>
 
-                <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-black/5">
+                <div className="flex justify-between items-center text-[10px] text-[#725F55] dark:text-[#C9B8AA] pt-2 border-t border-black/5">
                   <span>Tarih: {new Date(r.createdAt).toLocaleDateString('tr-TR')}</span>
                   <button onClick={() => deleteReview(r.id)} className="text-rose-500 hover:underline">
                     İncelemeyi Sil
@@ -530,7 +530,7 @@ export const ArchiveView: React.FC = () => {
       {archiveSubTab === 'vocabulary' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {filteredWords.length === 0 ? (
-            <div className="col-span-3 bg-white dark:bg-[#1E1E1E] rounded-3xl p-12 text-center text-slate-500 border border-black/5">
+            <div className="col-span-full bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-12 text-center text-[#725F55] dark:text-[#C9B8AA] border border-black/5">
               <BookMarked className="w-12 h-12 stroke-1 mx-auto text-slate-300 dark:text-slate-700 mb-3" />
               <p className="text-sm">Henüz kelime defterinize eklenmiş kelime yok.</p>
             </div>
@@ -538,7 +538,7 @@ export const ArchiveView: React.FC = () => {
             filteredWords.map(v => (
               <div 
                 key={v.id}
-                className="bg-white dark:bg-[#1E1E1E] rounded-2xl p-5 shadow-sm border border-black/5 dark:border-white/5 flex flex-col justify-between space-y-3"
+                className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-5 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-3"
               >
                 <div>
                   <div className="flex justify-between items-start mb-1">
@@ -560,13 +560,13 @@ export const ArchiveView: React.FC = () => {
                   </p>
 
                   {v.exampleSentence && (
-                    <p className="text-xs text-slate-500 italic mt-2 bg-[#F8F5EF] dark:bg-[#141414] p-2 rounded-lg">
+                    <p className="text-xs text-[#725F55] dark:text-[#C9B8AA] italic mt-2 bg-[#F3E8DB] dark:bg-[#33262A] p-2 rounded-lg">
                       "{v.exampleSentence}"
                     </p>
                   )}
                 </div>
 
-                <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 border-t border-black/5">
+                <div className="flex justify-between items-center text-[10px] text-[#725F55] dark:text-[#C9B8AA] pt-2 border-t border-black/5">
                   <span>{v.sourceBookTitle || 'Genel Okuma'}</span>
                   <button onClick={() => deleteVocabularyItem(v.id)} className="text-rose-500 hover:underline">
                     Sil
@@ -581,7 +581,7 @@ export const ArchiveView: React.FC = () => {
       {/* SHAREABLE QUOTE POSTER GENERATOR MODAL (With Theme & Corner Selection) */}
       {selectedQuoteForCard && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-xl w-full shadow-2xl border border-black/10 dark:border-white/10 my-8">
+          <div className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-6 md:p-8 max-w-xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-xl border border-black/10 dark:border-white/10 my-8">
             <div className="flex justify-between items-center mb-4 pb-2 border-b border-black/10 dark:border-white/10">
               <div className="flex items-center gap-2">
                 <Sparkles className="w-5 h-5 text-[#B79A63]" />
@@ -597,7 +597,7 @@ export const ArchiveView: React.FC = () => {
             {/* Poster Controls */}
             <div className="space-y-3 mb-4">
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#725F55] dark:text-[#C9B8AA] mb-1.5 flex items-center gap-1">
                   <Palette className="w-3.5 h-3.5 text-[#B79A63]" />
                   <span>Poster Teması:</span>
                 </label>
@@ -630,7 +630,7 @@ export const ArchiveView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5 flex items-center gap-1">
+                <label className="text-xs font-semibold uppercase tracking-wider text-[#725F55] dark:text-[#C9B8AA] mb-1.5 flex items-center gap-1">
                   <Square className="w-3.5 h-3.5 text-[#B79A63]" />
                   <span>Köşe Şekli:</span>
                 </label>
@@ -674,7 +674,7 @@ export const ArchiveView: React.FC = () => {
                 disabled={downloadingQuote}
                 className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#742C3C] hover:bg-[#4B1E2B] text-white flex items-center justify-center gap-1.5 shadow-md active:scale-95"
               >
-                <Download className="w-4 h-4 text-[#B79A63]" />
+                <Download className="w-4 h-4 text-current" />
                 <span>{downloadingQuote ? 'Hazırlanıyor...' : 'PNG Olarak İndir (HD)'}</span>
               </button>
             </div>
@@ -685,7 +685,7 @@ export const ArchiveView: React.FC = () => {
       {/* FLASHCARD REVIEW MODAL */}
       {showFlashcardModal && vocabulary.length > 0 && (
         <div className="fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-md w-full shadow-2xl border border-black/10">
+          <div className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-6 md:p-8 max-w-md w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-xl border border-black/10">
             <div className="flex justify-between items-center mb-4">
               <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63]">
                 Kelime Kartları ile Tekrar ({flashcardIndex + 1} / {vocabulary.length})
@@ -698,9 +698,9 @@ export const ArchiveView: React.FC = () => {
             {/* Card view */}
             <div 
               onClick={() => setShowFlashcardMeaning(!showFlashcardMeaning)}
-              className="bg-[#F8F5EF] dark:bg-[#141414] rounded-2xl p-8 min-h-[200px] flex flex-col items-center justify-center text-center cursor-pointer border-2 border-[#742C3C]/20 hover:border-[#742C3C] transition-all shadow-md my-4"
+              className="bg-[#F3E8DB] dark:bg-[#33262A] rounded-2xl p-8 min-h-[200px] flex flex-col items-center justify-center text-center cursor-pointer border-2 border-[#742C3C]/20 hover:border-[#742C3C] transition-all shadow-md my-4"
             >
-              <span className="text-xs text-slate-400 mb-2">Dokunarak Anlamı Göster/Gizle</span>
+              <span className="text-xs text-[#725F55] dark:text-[#C9B8AA] mb-2">Dokunarak Anlamı Göster/Gizle</span>
               <h3 className="font-serif-title font-bold text-2xl text-[#742C3C] dark:text-[#B79A63] mb-3">
                 {vocabulary[flashcardIndex].word}
               </h3>
@@ -710,7 +710,7 @@ export const ArchiveView: React.FC = () => {
                   {vocabulary[flashcardIndex].meaning}
                 </p>
               ) : (
-                <p className="text-xs text-slate-400 italic">Anlamı görmek için tıklayın</p>
+                <p className="text-xs text-[#725F55] dark:text-[#C9B8AA] italic">Anlamı görmek için tıklayın</p>
               )}
             </div>
 
@@ -751,7 +751,7 @@ export const ArchiveView: React.FC = () => {
       {/* ADD REVIEW MODAL */}
       {showAddReviewModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 max-w-md w-full shadow-2xl">
+          <div className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-6 max-w-md w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-xl">
             <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63] mb-4">
               Kitap İncelemesi Yaz
             </h3>
@@ -761,7 +761,7 @@ export const ArchiveView: React.FC = () => {
                 <select
                   value={newReview.bookId}
                   onChange={e => setNewReview({ ...newReview, bookId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC]"
                 >
                   {userBooks.map(b => (
                     <option key={b.id} value={b.id}>{b.title} - {b.author}</option>
@@ -774,7 +774,7 @@ export const ArchiveView: React.FC = () => {
                 <select
                   value={newReview.rating}
                   onChange={e => setNewReview({ ...newReview, rating: parseInt(e.target.value, 10) || 5 })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 font-bold"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] font-bold"
                 >
                   <option value={5}>5 Yıldız (Mükemmel)</option>
                   <option value={4}>4 Yıldız (Çok İyi)</option>
@@ -792,13 +792,13 @@ export const ArchiveView: React.FC = () => {
                   placeholder="Eserle ilgili tahlil ve görüşleriniz..."
                   value={newReview.content}
                   onChange={e => setNewReview({ ...newReview, content: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 focus:outline-none"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] focus:outline-none"
                 />
               </div>
 
               <div className="flex gap-2">
-                <button type="button" onClick={() => setShowAddReviewModal(false)} className="flex-1 py-2.5 rounded-xl bg-gray-200">İptal</button>
-                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-[#742C3C] text-white font-semibold">Kaydet</button>
+                <button type="button" onClick={() => setShowAddReviewModal(false)} className="flex-1 inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#A78254]/30 bg-[#FCF6EC] px-3 py-2 text-center text-xs font-semibold text-[#6B2735] hover:bg-[#EEE0CD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/25 dark:bg-[#2A2023] dark:text-[#F2DDBB] dark:hover:bg-[#3B2B30]">İptal</button>
+                <button type="submit" className="flex-1 inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254]">Kaydet</button>
               </div>
             </form>
           </div>
@@ -808,7 +808,7 @@ export const ArchiveView: React.FC = () => {
       {/* ADD QUOTE MODAL */}
       {showAddQuoteModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 max-w-md w-full shadow-2xl">
+          <div className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-6 max-w-md w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-xl">
             <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63] mb-4">
               Yeni Alıntı Kaydet
             </h3>
@@ -818,7 +818,7 @@ export const ArchiveView: React.FC = () => {
                 <select
                   value={newQuote.bookId}
                   onChange={e => setNewQuote({ ...newQuote, bookId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC]"
                 >
                   {userBooks.map(b => (
                     <option key={b.id} value={b.id}>{b.title} - {b.author}</option>
@@ -834,7 +834,7 @@ export const ArchiveView: React.FC = () => {
                   placeholder="Alıntıladığınız metin..."
                   value={newQuote.quoteText}
                   onChange={e => setNewQuote({ ...newQuote, quoteText: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 focus:outline-none"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] focus:outline-none"
                 />
               </div>
 
@@ -845,7 +845,7 @@ export const ArchiveView: React.FC = () => {
                     type="number"
                     value={newQuote.pageNumber}
                     onChange={e => setNewQuote({ ...newQuote, pageNumber: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10"
+                    className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC]"
                   />
                 </div>
                 <div>
@@ -855,14 +855,14 @@ export const ArchiveView: React.FC = () => {
                     placeholder="İsteğe bağlı not..."
                     value={newQuote.userNote}
                     onChange={e => setNewQuote({ ...newQuote, userNote: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10"
+                    className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC]"
                   />
                 </div>
               </div>
 
               <div className="flex gap-2">
-                <button type="button" onClick={() => setShowAddQuoteModal(false)} className="flex-1 py-2.5 rounded-xl bg-gray-200">İptal</button>
-                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-[#742C3C] text-white font-semibold">Kaydet</button>
+                <button type="button" onClick={() => setShowAddQuoteModal(false)} className="flex-1 inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#A78254]/30 bg-[#FCF6EC] px-3 py-2 text-center text-xs font-semibold text-[#6B2735] hover:bg-[#EEE0CD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/25 dark:bg-[#2A2023] dark:text-[#F2DDBB] dark:hover:bg-[#3B2B30]">İptal</button>
+                <button type="submit" className="flex-1 inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254]">Kaydet</button>
               </div>
             </form>
           </div>
@@ -872,7 +872,7 @@ export const ArchiveView: React.FC = () => {
       {/* ADD WORD MODAL */}
       {showAddWordModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 max-w-md w-full shadow-2xl">
+          <div className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-6 max-w-md w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-xl">
             <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63] mb-4">
               Kelime Defterine Ekle
             </h3>
@@ -885,7 +885,7 @@ export const ArchiveView: React.FC = () => {
                   placeholder="Kelime..."
                   value={newWord.word}
                   onChange={e => setNewWord({ ...newWord, word: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 font-bold"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] font-bold"
                 />
               </div>
 
@@ -897,7 +897,7 @@ export const ArchiveView: React.FC = () => {
                   placeholder="Kelimenin anlamı..."
                   value={newWord.meaning}
                   onChange={e => setNewWord({ ...newWord, meaning: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10 focus:outline-none"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC] focus:outline-none"
                 />
               </div>
 
@@ -908,13 +908,13 @@ export const ArchiveView: React.FC = () => {
                   placeholder="Kullanım örneği..."
                   value={newWord.exampleSentence}
                   onChange={e => setNewWord({ ...newWord, exampleSentence: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-black/10"
+                  className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#2D2425] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/30 dark:bg-black/20 dark:text-[#F4E7DC]"
                 />
               </div>
 
               <div className="flex gap-2">
-                <button type="button" onClick={() => setShowAddWordModal(false)} className="flex-1 py-2.5 rounded-xl bg-gray-200">İptal</button>
-                <button type="submit" className="flex-1 py-2.5 rounded-xl bg-[#742C3C] text-white font-semibold">Kaydet</button>
+                <button type="button" onClick={() => setShowAddWordModal(false)} className="flex-1 inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#A78254]/30 bg-[#FCF6EC] px-3 py-2 text-center text-xs font-semibold text-[#6B2735] hover:bg-[#EEE0CD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/25 dark:bg-[#2A2023] dark:text-[#F2DDBB] dark:hover:bg-[#3B2B30]">İptal</button>
+                <button type="submit" className="flex-1 inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254]">Kaydet</button>
               </div>
             </form>
           </div>
