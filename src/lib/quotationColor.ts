@@ -1,16 +1,18 @@
 import type { CSSProperties } from 'react';
 import type { Quotation } from '../types';
 
-type QuoteSource = Pick<Quotation, 'bookId' | 'bookTitle' | 'author'>;
+type QuoteSource = Partial<Pick<Quotation, 'id' | 'bookId' | 'bookTitle' | 'author'>>;
 const genericIds = new Set(['', 'general', 'poet-archive']);
 
-const normalizeSource = (text: string) => text.normalize('NFKC')
-  .toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const normalizeSource = (text: unknown) => typeof text === 'string' ? text.normalize('NFKC')
+  .toLocaleLowerCase('tr-TR').replace(/[^\p{L}\p{N}]+/gu, ' ').trim() : '';
 
 /** A purely visual tint: linked books retain their color across renames/filters. */
 export function quotationColor(quote: QuoteSource): CSSProperties {
-  const id = quote.bookId.trim();
-  const key = genericIds.has(id) ? JSON.stringify([normalizeSource(quote.bookTitle), normalizeSource(quote.author)]) : id;
+  const id = typeof quote.bookId === 'string' ? quote.bookId.trim() : '';
+  const title = normalizeSource(quote.bookTitle);
+  const author = normalizeSource(quote.author);
+  const key = !genericIds.has(id) ? id : title || author ? JSON.stringify([title, author]) : String(quote.id ?? 'unlinked');
   let hash = 0x811c9dc5;
   for (const character of key) {
     hash = Math.imul(hash ^ character.codePointAt(0)!, 0x01000193);
