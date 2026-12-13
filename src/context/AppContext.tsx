@@ -10,7 +10,7 @@ import { auth, db, loginWithGoogle, handleFirestoreError, OperationType, ensureF
 import { commitPortableRestore, readPortableMedia, type PortableMediaRecord } from '../lib/indexedDb';
 import { hasLocalMedia, makePortableBackup, makePortableBackupParts, normalizeCatalogForExport, portableSourceIds, type PortableBackupPart, type PreparedBackup } from '../lib/portableBackup';
 import { saveBookFileToIDB, saveCoverToIDB, saveAppDataToIDB, getAppDataFromIDB, deleteBookDataFromIDB, requestPersistentStorage } from '../lib/indexedDb';
-import { coverPriority, mergeMediaIds, portableFileUrl, readLocalBookFile, restoreLocalBookMedia } from '../lib/bookMedia';
+import { canDecodeLocalCover, coverPriority, mergeMediaIds, portableFileUrl, readLocalBookFile, restoreLocalBookMedia } from '../lib/bookMedia';
 import { validateBackupJSON, ValidationResult } from '../lib/jsonValidator';
 import { AVAILABLE_BADGES } from '../data/badgeData';
 import { compressImageDataUrl } from '../utils/imageUtils';
@@ -1482,9 +1482,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           else { added.file = item.file; stats.filesAdded++; }
         }
         if (item?.cover) {
-          if (before.cover) stats.mediaKept++;
-          else {
+          const localIds = portableSourceIds([target]);
+          const candidates = [...new Set([
+            target.coverUrl?.startsWith('data:image/') ? target.coverUrl : undefined,
+            ...localIds.flatMap(id => {
+              const local = media.get(id);
+              return [local?.cover, local?.coverBlob];
+            })
+          ].filter((value): value is string | Blob => !!value &&
+            (typeof value !== 'string' || value.startsWith('data:image/'))))];
+          const usable = (await Promise.all(candidates.map(canDecodeLocalCover))).some(Boolean);
+          const current = media.get(target.id);
+          if (usable || current?.coverBlob) stats.mediaKept++;
+          else if (await canDecodeLocalCover(item.cover)) {
             added.cover = item.cover;
+            added.replaceBrokenCover = current?.cover?.startsWith('data:image/') ? current.cover : undefined;
+            target.coverUrl = item.cover;
             target.coverSource = backupBook.coverSource === 'user' ? 'user' : 'embedded';
             stats.coversAdded++;
           }

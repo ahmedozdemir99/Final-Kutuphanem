@@ -53,3 +53,26 @@ export async function restoreLocalBookMedia(book: UserBook): Promise<UserBook> {
     fileType: file?.fileType ?? book.fileType
   };
 }
+
+// Archive restore only replaces data images the browser explicitly rejects.
+// Network images and undecided decodes are not treated as corrupt.
+export async function canDecodeLocalCover(value: string | Blob): Promise<boolean> {
+  if (typeof value === 'string' && !value.startsWith('data:image/')) return true;
+  const url = typeof value === 'string' ? value : URL.createObjectURL(value);
+  const image = new Image();
+  try {
+    return await new Promise<boolean>(resolve => {
+      const timeout = setTimeout(() => finish(true), 2500);
+      const finish = (ok: boolean) => {
+        clearTimeout(timeout);
+        image.onload = image.onerror = null;
+        resolve(ok);
+      };
+      image.onload = () => finish(image.naturalWidth > 1 && image.naturalHeight > 1);
+      image.onerror = () => finish(false);
+      image.src = url;
+    });
+  } finally {
+    if (typeof value !== 'string') URL.revokeObjectURL(url);
+  }
+}

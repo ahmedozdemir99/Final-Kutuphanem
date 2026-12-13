@@ -210,6 +210,7 @@ export interface PortableMediaRecord {
   file?: { blob: Blob; fileName: string; fileType: 'pdf' | 'epub' };
   cover?: string;
   coverBlob?: Blob;
+  replaceBrokenCover?: string;
 }
 
 // Reads raw attachments without converting them into temporary object URLs.
@@ -280,7 +281,9 @@ export async function commitPortableRestore(
           coverCheck.onsuccess = () => {
             const existing = coverCheck.result?.data;
             const hasExistingCover = existing instanceof Blob || (typeof existing === 'string' && existing.startsWith('data:image/'));
-            if (!hasExistingCover) {
+            const matchesRejected = typeof existing === 'string' && item.replaceBrokenCover === existing;
+            if (!hasExistingCover || matchesRejected) {
+              if (matchesRejected) data.put(existing, 'dk_cover_before_repair:' + item.bookId);
               covers.put({ bookId: item.bookId, data: coverPayload, updatedAt }, item.bookId);
             }
           };
