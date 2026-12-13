@@ -276,7 +276,7 @@ html {
   border-top: 0;
   background: linear-gradient(180deg, var(--dk-section-wash), transparent 10rem);
 }
-.dk-section-main h1 { color: var(--dk-section-ink); }
+.dk-section-main .dk-color-hero h1 { color: var(--dk-section-ink); }
 .dk-section-main .dk-robi-hero h1 { color: #FFF4DF; }
 .dk-editorial .dk-nav-link svg { color: var(--dk-section-ink); }
 .dk-editorial .dk-nav-link:is(:hover, [aria-current="page"]) {
@@ -479,3 +479,5 @@ html {
 .dk-today-wisdom { --today-card-bg: #FAEBD2; --today-card-chip: #EFD4AA; }
 .dk-today-quran { --today-card-bg: #E2F1DF; --today-card-chip: #C7E3C9; }
 .dk-robi-hero { background: linear-gradient(120deg, #652B37 13%, #743A3F 66%, #5D3444 100%); }
+
+.dk-quran-hero h1 { color: #FFF8E8; }

@@ -325,19 +325,19 @@ export const QuranSection: React.FC = () => {
       />
 
       {/* Header Banner - Emerald & Gold Theme */}
-      <div className="bg-gradient-to-r from-[#044B35] via-[#0D5C46] to-[#044B35] text-white p-6 md:p-8 rounded-3xl shadow-xl border border-[#D4AF37]/30 space-y-4 relative overflow-hidden">
+      <div className="dk-quran-hero bg-gradient-to-r from-[#044B35] via-[#0D5C46] to-[#044B35] text-white p-6 md:p-8 rounded-3xl shadow-xl border border-[#D4AF37]/30 space-y-4 relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
+          <div className="min-w-0 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="px-3 py-1 rounded-full bg-[#D4AF37] text-slate-900 font-bold text-xs shadow-md">
                 Kur'an-ı Kerim & Diyanet Meali
               </span>
-              <span className="text-xs text-[#D4AF37] font-semibold">114 Sûre • 604 Sayfa • Diyanet Tefsiri</span>
+              <span className="text-xs text-[#FFF0BE] font-semibold">114 Sûre • 604 Sayfa • Diyanet Tefsiri</span>
             </div>
-            <h1 className="text-2xl md:text-3xl font-serif-title font-bold text-white flex items-center gap-3">
+            <h1 className="text-2xl leading-snug md:text-3xl font-serif-title font-bold text-[#FFF8E8]">
               <span>Kur'an-ı Kerim Okuma ve Hatim Portalı</span>
             </h1>
-            <p className="text-xs text-white/80 max-w-xl">
+            <p className="text-sm leading-relaxed text-[#E7F4E9] max-w-xl">
               Geleneksel altın tezhipli mushaf sayfa görünümü, Diyanet Kur'an Yolu meali ve tefsiri, 5 farklı karî dinleme seçeneği.
             </p>
           </div>
