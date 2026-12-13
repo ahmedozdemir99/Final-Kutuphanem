@@ -701,7 +701,7 @@ export const ExploreView: React.FC = () => {
                   <span>Edebiyat ve Şiir Arşivi ({totalPoemsCount} Şiir & {fullPoetryCollection.length} Şair)</span>
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                  Klasik Divan, Tasavvuf, Milli Edebiyat, İkinci Yeni ve Dünya edebiyatından 256 seçme şiir. Şiirleri okuyabilir, PNG poster olarak indirebilirsiniz.
+                  Klasik divan, tasavvuf, millî edebiyat, İkinci Yeni ve dünya edebiyatından {totalPoemsCount} şiir. Şiirleri okuyabilir, kopyalayabilir ve alıntılarına ekleyebilirsin.
                 </p>
               </div>
             </div>
