@@ -618,15 +618,15 @@ export const TodayView: React.FC = () => {
                         />
                       </div>
 
-                      <div className="flex items-center gap-2 pt-1">
+                      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-stretch gap-1.5 pt-1">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             setActiveBookForReader(book);
                           }}
-                          className="px-2.5 py-1 rounded-md bg-[#742C3C] text-white text-[11px] font-semibold hover:bg-[#4B1E2B] transition-colors flex items-center gap-1"
+                          className="min-h-11 min-w-0 px-1.5 py-1.5 rounded-lg bg-[#742C3C] text-white text-[11px] font-semibold hover:bg-[#4B1E2B] transition-colors flex items-center justify-center gap-1 text-center leading-tight"
                         >
-                          <Play className="w-3 h-3 fill-current" />
+                          <Play className="w-3 h-3 shrink-0 fill-current" />
                           <span>Okumaya Devam</span>
                         </button>
 
@@ -635,9 +635,9 @@ export const TodayView: React.FC = () => {
                             e.stopPropagation();
                             handleOpenPageUpdateModal(book);
                           }}
-                          className="px-2.5 py-1 rounded-md border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center gap-1 text-slate-700 dark:text-slate-300"
+                          className="min-h-11 min-w-0 px-1.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center justify-center gap-1 text-center leading-tight text-slate-700 dark:text-slate-300"
                         >
-                          <Edit3 className="w-3 h-3" />
+                          <Edit3 className="w-3 h-3 shrink-0" />
                           <span>Sayfa</span>
                         </button>
                       </div>

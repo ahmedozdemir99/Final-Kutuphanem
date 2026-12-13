@@ -10,6 +10,8 @@ import { CoverManagerModal } from './CoverManagerModal';
 import { BookCoverImage } from './BookCoverImage';
 import { PhonePdfFolderPanel } from './PhonePdfFolderPanel';
 
+const toolbarButton = 'inline-flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-2 text-center text-[11px] font-bold leading-tight transition sm:min-h-11 sm:flex-row sm:gap-1.5 sm:px-3';
+
 export const LibraryView: React.FC = () => {
   const { 
     userBooks, 
@@ -250,26 +252,27 @@ export const LibraryView: React.FC = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
-          <button
+        <div className="grid w-full grid-cols-3 items-stretch gap-2 sm:w-auto sm:shrink-0" aria-label="Kütüphane işlemleri">
+          <button type="button"
             onClick={() => setShowCoverManager(true)}
-            className="flex-1 sm:flex-initial h-10 flex items-center justify-center gap-1.5 px-3.5 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 text-slate-950 text-xs font-bold shadow-sm shadow-amber-500/20 transition-all active:scale-95 shrink-0 whitespace-nowrap cursor-pointer"
+            className={`${toolbarButton} border-amber-500/40 bg-amber-100 text-amber-950 hover:bg-amber-200 dark:bg-amber-900/40 dark:text-amber-100`}
             title="Kapak ve PDF Yönetim Robotu"
           >
-            <ImageIcon className="w-3.5 h-3.5 text-slate-950" />
+            <ImageIcon className="size-4 shrink-0" />
             <span>Kapak Paneli</span>
           </button>
 
           <button type="button" onClick={() => setShowPhonePdfs(v => !v)} aria-expanded={showPhonePdfs}
-            className="h-10 flex items-center gap-1.5 px-3.5 rounded-2xl border border-rose-500/35 text-xs font-bold">
-            <Paperclip className="w-3.5 h-3.5" /> Telefon PDF’leri
+            className={`${toolbarButton} border-rose-400/40 bg-white/65 text-[#742C3C] hover:bg-rose-50 dark:bg-black/20 dark:text-rose-100`}>
+            <Paperclip className="size-4 shrink-0" />
+            <span>Telefon PDF’leri</span>
           </button>
 
-          <button
+          <button type="button"
             onClick={() => setShowAddModal(true)}
-            className="flex-1 sm:flex-initial h-10 flex items-center justify-center gap-1.5 px-4 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-800 to-[#4B1E2B] text-white text-xs font-bold shadow-sm shadow-rose-900/30 transition-all active:scale-95 shrink-0 whitespace-nowrap border border-rose-500/30 cursor-pointer"
+            className={`${toolbarButton} border-rose-500/30 bg-gradient-to-r from-rose-700 to-[#4B1E2B] text-white hover:brightness-110`}
           >
-            <Plus className="w-3.5 h-3.5 text-[#B79A63]" />
+            <Plus className="size-4 shrink-0 text-[#ebc986]" />
             <span>Yeni Kitap Ekle</span>
           </button>
         </div>
@@ -297,7 +300,7 @@ export const LibraryView: React.FC = () => {
           <div className="grid grid-cols-3 gap-1.5">
             <button
               onClick={() => setActiveStatusTab('all')}
-              className={`px-2 py-2 rounded-xl text-[11px] font-bold text-center transition-all ${
+              className={`min-h-12 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center leading-tight transition-all ${
                 activeStatusTab === 'all'
                   ? 'bg-indigo-600 text-white shadow-xs ring-1 ring-indigo-400/50'
                   : 'text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100'
@@ -308,7 +311,7 @@ export const LibraryView: React.FC = () => {
 
             <button
               onClick={() => setActiveStatusTab('reading')}
-              className={`px-2 py-2 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 transition-all ${
+              className={`min-h-12 min-w-0 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 leading-tight transition-all ${
                 activeStatusTab === 'reading'
                   ? 'bg-[#742C3C] text-white shadow-xs ring-1 ring-rose-400/50'
                   : 'text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100'
@@ -320,7 +323,7 @@ export const LibraryView: React.FC = () => {
 
             <button
               onClick={() => setActiveStatusTab('completed')}
-              className={`px-2 py-2 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 transition-all ${
+              className={`min-h-12 min-w-0 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 leading-tight transition-all ${
                 activeStatusTab === 'completed'
                   ? 'bg-emerald-600 text-white shadow-xs ring-1 ring-emerald-400/50'
                   : 'text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100'
@@ -332,10 +335,10 @@ export const LibraryView: React.FC = () => {
           </div>
 
           {/* Row 2: Secondary Status Tabs + View Mode Toggle */}
-          <div className="grid grid-cols-3 gap-1.5 items-center">
+          <div className="grid grid-cols-3 gap-1.5 items-stretch">
             <button
               onClick={() => setActiveStatusTab('paused')}
-              className={`px-2 py-2 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 transition-all ${
+              className={`min-h-12 min-w-0 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 leading-tight transition-all ${
                 activeStatusTab === 'paused'
                   ? 'bg-amber-600 text-white shadow-xs ring-1 ring-amber-400/50'
                   : 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100'
@@ -347,7 +350,7 @@ export const LibraryView: React.FC = () => {
 
             <button
               onClick={() => setActiveStatusTab('want_to_read')}
-              className={`px-2 py-2 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 transition-all ${
+              className={`min-h-12 min-w-0 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 leading-tight transition-all ${
                 activeStatusTab === 'want_to_read'
                   ? 'bg-blue-600 text-white shadow-xs ring-1 ring-blue-400/50'
                   : 'text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100'
@@ -358,7 +361,7 @@ export const LibraryView: React.FC = () => {
             </button>
 
             {/* View mode toggle on same row */}
-            <div className="flex items-center justify-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-black/5 dark:border-white/5">
+            <div className="min-h-12 flex items-stretch justify-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-black/5 dark:border-white/5">
               <button
                 onClick={() => setViewMode('shelf')}
                 className={`p-1.5 rounded-lg flex-1 flex items-center justify-center transition-all ${viewMode === 'shelf' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}

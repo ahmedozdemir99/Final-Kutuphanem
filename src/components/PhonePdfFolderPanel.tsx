@@ -1,8 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
+import { X } from 'lucide-react';
 import type { UserBook } from '../types';
 import {
   applyPhonePdfLinks, disconnectPhonePdfFolder, loadPhonePdfFolder, matchPhonePdfs, type PhonePdfFolder
 } from '../lib/phonePdfFolder';
+
+const panelButton = 'inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2.5 py-2 text-center text-xs font-semibold leading-tight transition disabled:opacity-50';
+const panelSecondary = panelButton + ' border-amber-800/25 bg-white/60 text-slate-800 hover:bg-amber-100 dark:border-white/20 dark:bg-black/20 dark:text-slate-100';
+const panelPrimary = panelButton + ' border-transparent bg-[#742C3C] text-white hover:bg-[#4B1E2B]';
 
 export function PhonePdfFolderPanel({ books, onClose }: {books: UserBook[]; onClose: () => void}) {
   const [saved, setSaved] = useState<string>();
@@ -45,14 +50,14 @@ export function PhonePdfFolderPanel({ books, onClose }: {books: UserBook[]; onCl
   };
   const count = rows.filter(x => x.bookId).length;
   return <div className="rounded-2xl border border-amber-500/35 bg-amber-500/5 p-4 space-y-3 text-sm" role="region" aria-label="Telefon PDF klasörü">
-    <div className="flex justify-between gap-4"><h2 className="font-bold">Telefon PDF klasörü</h2><button onClick={onClose} type="button">Kapat</button></div>
+    <div className="flex items-center justify-between gap-3"><h2 className="font-bold">Telefon PDF klasörü</h2><button className={panelSecondary + " w-11 shrink-0"} onClick={onClose} type="button" aria-label="Telefon PDF panelini kapat"><X className="size-4" /></button></div>
     <p>Yalnızca seçtiğin klasör okunur. PDF’ler buluta yüklenmez ve özgün dosyalar değiştirilmez. Eşleşmeleri inceleyip onayla.</p>
     {saved && <p>Bağlı klasör: <strong>{saved}</strong>. Yeni PDF eklersen klasörü tekrar seç.</p>}
-    <div className="flex flex-wrap gap-2">
-      {picker && <button className="rounded-lg bg-rose-800 text-white px-3 py-2" onClick={scan} disabled={busy}>{saved ? 'Klasörü yeniden tara' : 'PDF klasörü bağla'}</button>}
-      <button className="rounded-lg border px-3 py-2" onClick={() => fileInput.current?.click()} disabled={busy}>PDF’leri seç</button>
-      {saved && <button className="rounded-lg border px-3 py-2" disabled={busy} onClick={regrant}>Klasör erişimini aç</button>}
-      {saved && <button className="rounded-lg border px-3 py-2" disabled={busy} onClick={async () => { try { await disconnectPhonePdfFolder(); setSaved(undefined); setFolder(null); setRows([]); setHint('Klasör bağlantısı kaldırıldı. Dosyaların silinmedi.'); } catch { setHint('Klasör bağlantısı kaldırılamadı.'); } }}>Bağı kaldır</button>}
+    <div className="grid grid-cols-2 items-stretch gap-2 sm:grid-cols-4" aria-label="PDF klasörü işlemleri">
+      {picker && <button className={panelPrimary} onClick={scan} disabled={busy}>{saved ? 'Klasörü yeniden tara' : 'PDF klasörü bağla'}</button>}
+      <button className={panelSecondary} onClick={() => fileInput.current?.click()} disabled={busy}>PDF’leri seç</button>
+      {saved && <button className={panelSecondary} disabled={busy} onClick={regrant}>Klasör erişimini aç</button>}
+      {saved && <button className={panelSecondary} disabled={busy} onClick={async () => { try { await disconnectPhonePdfFolder(); setSaved(undefined); setFolder(null); setRows([]); setHint('Klasör bağlantısı kaldırıldı. Dosyaların silinmedi.'); } catch { setHint('Klasör bağlantısı kaldırılamadı.'); } }}>Bağı kaldır</button>}
     </div>
     <input ref={fileInput} type="file" accept=".pdf,application/pdf" multiple className="hidden" aria-label="Telefondan PDF seç" onChange={e => {
       const picked = [...(e.currentTarget.files ?? [])].filter(f => /\.pdf$/i.test(f.name));
@@ -69,11 +74,11 @@ export function PhonePdfFolderPanel({ books, onClose }: {books: UserBook[]; onCl
           <option value="">Bağlama</option>{books.map(book => <option key={book.id} value={book.id} disabled={rows.some((r,i) => i !== index && r.bookId === book.id)}>{book.title} · {book.author}{book.volumeNumber ? ' · Cilt ' + book.volumeNumber : ''}</option>)}
         </select>
       </label>; })}</div>
-      {rows.length > 12 && <div className="flex items-center gap-4">
-        <button disabled={!page} onClick={() => setPage(p => p - 1)}>Önceki</button><span>{page + 1} / {Math.ceil(rows.length / 12)}</span>
-        <button disabled={(page + 1) * 12 >= rows.length} onClick={() => setPage(p => p + 1)}>Sonraki</button>
+      {rows.length > 12 && <div className="grid grid-cols-3 items-center gap-2 text-center">
+        <button className={panelSecondary} disabled={!page} onClick={() => setPage(p => p - 1)}>Önceki</button><span>{page + 1} / {Math.ceil(rows.length / 12)}</span>
+        <button className={panelSecondary} disabled={(page + 1) * 12 >= rows.length} onClick={() => setPage(p => p + 1)}>Sonraki</button>
       </div>}
-      <button className="rounded-lg bg-rose-800 px-3 py-2 text-white disabled:opacity-50" disabled={!count || busy} onClick={async () => {
+      <button className={panelPrimary + " w-full sm:w-auto"} disabled={!count || busy} onClick={async () => {
         setBusy(true);
         try {
           await applyPhonePdfLinks(folder, rows.filter(r => r.bookId), files);
