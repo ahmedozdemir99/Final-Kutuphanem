@@ -1,21 +1,19 @@
 import React, { useState } from 'react';
 import { 
   BookOpen, Search, Clock, BookCheck, BookmarkPlus, PauseCircle, Play, 
-  Trash2, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, Sparkles, CheckCircle2, Plus, Share2 
+  Trash2, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, Sparkles, CheckCircle2, Plus 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BookStatus, UserBook } from '../types';
 import { BookCoverImage } from './BookCoverImage';
-import { BookStoryCardModal } from './BookStoryCardModal';
 import { ChapterAnalysisModal } from './ChapterAnalysisModal';
 
 interface BookDetailModalProps {
   book: UserBook | null;
   onClose: () => void;
-  onOpenCoverManager: () => void;
 }
 
-export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose, onOpenCoverManager }) => {
+export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose }) => {
   const { 
     userBooks,
     updateBookStatus,
@@ -35,7 +33,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose,
   const [inlineQuotePage, setInlineQuotePage] = useState<string>('');
   const [inlineQuoteNote, setInlineQuoteNote] = useState<string>('');
   const [showDeleteConfirm, setShowDeleteConfirm] = useState<boolean>(false);
-  const [showStoryCardModal, setShowStoryCardModal] = useState<boolean>(false);
   const [showChapterAnalysisModal, setShowChapterAnalysisModal] = useState<boolean>(false);
 
   if (!book) return null;
@@ -360,21 +357,21 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose,
             </div>
 
             {/* Main Action Buttons Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2">
+            <div className="grid grid-cols-2 items-stretch gap-2 pt-2">
               <button
                 onClick={() => {
                   setActiveBookForReader(currentBook);
                   onClose();
                 }}
-                className="w-full py-2.5 px-2 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-800 to-[#4B1E2B] text-white text-[11px] font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex items-center justify-center gap-1.5 shadow-md border border-rose-500/30 cursor-pointer"
+                className="w-full min-h-12 py-2 px-1 sm:px-2 rounded-2xl bg-gradient-to-r from-rose-700 via-rose-800 to-[#4B1E2B] text-white text-[11px] font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5 shadow-md border border-rose-500/30 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5 fill-current text-amber-400 shrink-0" />
-                <span className="whitespace-nowrap">Okuyucu</span>
+                <span className="text-center leading-tight">Okuyucu</span>
               </button>
 
-              <label className="cursor-pointer w-full py-2.5 px-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-[11px] font-bold hover:shadow-lg hover:shadow-emerald-900/30 transition-all flex items-center justify-center gap-1.5 shadow-md border border-emerald-400/30">
+              <label className="cursor-pointer w-full min-h-12 py-2 px-1 sm:px-2 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 text-white text-[11px] font-bold hover:shadow-lg hover:shadow-emerald-900/30 transition-all flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5 shadow-md border border-emerald-400/30">
                 <Paperclip className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-                <span className="whitespace-nowrap">{currentBook.fileStorageUrl ? 'Dosya Bağlı' : 'PDF/EPUB'}</span>
+                <span className="text-center leading-tight">{currentBook.fileStorageUrl ? 'Dosya Bağlı' : 'PDF/EPUB'}</span>
                 <input 
                   type="file"
                   accept=".pdf,.epub"
@@ -382,27 +379,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose,
                   className="hidden"
                 />
               </label>
-
-              <button
-                onClick={() => {
-                  onOpenCoverManager();
-                  onClose();
-                }}
-                className="w-full py-2.5 px-2 rounded-2xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-slate-950 text-[11px] font-bold hover:shadow-lg hover:shadow-amber-500/30 transition-all flex items-center justify-center gap-1.5 shadow-md border border-amber-400/40 cursor-pointer"
-              >
-                <ImageIcon className="w-3.5 h-3.5 text-slate-950 shrink-0" />
-                <span className="whitespace-nowrap">Kapak Paneli</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setShowStoryCardModal(true)}
-                className="w-full py-2.5 px-2 rounded-2xl bg-gradient-to-r from-purple-600 via-violet-600 to-indigo-700 text-white text-[11px] font-bold hover:shadow-lg hover:shadow-purple-500/30 transition-all flex items-center justify-center gap-1.5 shadow-md border border-purple-400/40 cursor-pointer"
-                title="Instagram / WhatsApp Story Kartı Oluştur"
-              >
-                <Share2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                <span className="whitespace-nowrap">Story Kartı 📸</span>
-              </button>
             </div>
           </div>
         </div>
@@ -532,14 +508,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose,
             </div>
           </div>
         )}
-
-        {/* Story Card Modal */}
-        <BookStoryCardModal
-          book={currentBook}
-          quotations={quotations}
-          isOpen={showStoryCardModal}
-          onClose={() => setShowStoryCardModal(false)}
-        />
 
         {/* AI Chapter & Progress Analysis Modal */}
         <ChapterAnalysisModal
