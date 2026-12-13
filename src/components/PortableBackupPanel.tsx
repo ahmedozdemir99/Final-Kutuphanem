@@ -138,7 +138,7 @@ export const PortableBackupPanel = () => {
       </div>
 
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Kitaplar, sayfa ilerlemeleri, notlar, kapaklar ve erişilebilen cihazdaki PDF/EPUB dosyaları ZIP yedeğine eklenir. Kitap_pdf klasöründeki bağlı PDF’ler yalnızca bu cihaz yedeğine girer. Geri yükleme .ZIP ve .JSON dosyalarını destekler.
+        Kitaplar, okuma ilerlemesi, notlar, cihaza kayıtlı kapaklar ve erişilebilen PDF/EPUB dosyaları ZIP yedeğine eklenir. İnternetteki kapaklar bağlantı olarak saklanır. Kitap_pdf klasöründeki bağlı PDF’ler yalnızca bu cihaz yedeğine girer. Geri yükleme .ZIP ve .JSON dosyalarını destekler.
       </p>
 
       <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">

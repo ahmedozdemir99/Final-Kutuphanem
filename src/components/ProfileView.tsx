@@ -2,7 +2,7 @@ import { CloudPortableBackupPanel } from './CloudPortableBackupPanel';
 import { PortableBackupPanel } from './PortableBackupPanel';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, ShieldCheck, CheckCircle2, Moon, Sun, AlertCircle, LogIn, LogOut, ChevronDown, ChevronUp, Edit3 } from 'lucide-react';
+import { User, ShieldCheck, CheckCircle2, AlertCircle, LogIn, LogOut, ChevronDown, ChevronUp, Edit3 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { loginWithGoogle, logoutUser, auth } from '../lib/firebase';
 import { AVAILABLE_BADGES } from '../data/badgeData';
@@ -12,9 +12,7 @@ export const ProfileView: React.FC = () => {
     userProfile, 
     setUserProfile, 
     syncAllDataToCloud,
-    userBooks,
-    theme,
-    toggleTheme
+    userBooks
   } = useApp();
 
   const [openSection, setOpenSection] = useState<'info' | 'sync' | null>('info');
@@ -237,7 +235,7 @@ export const ProfileView: React.FC = () => {
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
                 Profil Bilgilerim ve Okuma Hedeflerim
               </h2>
-              <p className="text-xs text-slate-500">Kişisel hedefleriniz ve görünüm modları.</p>
+              <p className="text-xs text-slate-500">Kişisel hedefleriniz ve profil bilgileriniz.</p>
             </div>
           </div>
           {openSection === 'info' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
@@ -286,35 +284,6 @@ export const ProfileView: React.FC = () => {
                   className="w-full px-3 py-2 rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 font-bold text-center"
                 />
               </div>
-            </div>
-
-            {/* Gece / Gündüz Modu Toggle */}
-            <div className="flex justify-between items-center p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414]">
-              <div>
-                <h4 className="font-serif-title font-bold text-sm">Gece / Gündüz Görünüm Modu</h4>
-                <p className="text-xs text-slate-500">Gözünüzü yormayan aydınlık ve karanlık tema geçişi</p>
-              </div>
-
-              <button
-                onClick={toggleTheme}
-                className={`px-4 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-2 shadow-md active:scale-95 ${
-                  theme === 'dark'
-                    ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 ring-2 ring-amber-300/50'
-                    : 'bg-[#742C3C] text-white hover:bg-[#5a222f] ring-2 ring-rose-900/30'
-                }`}
-              >
-                {theme === 'dark' ? (
-                  <>
-                    <Sun className="w-4 h-4 fill-current text-slate-950" />
-                    <span>Gündüz Modu ☀️</span>
-                  </>
-                ) : (
-                  <>
-                    <Moon className="w-4 h-4 fill-current text-[#B79A63]" />
-                    <span>Gece Modu 🌙</span>
-                  </>
-                )}
-              </button>
             </div>
           </div>
         )}

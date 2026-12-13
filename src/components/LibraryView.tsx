@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { 
   BookOpen, Search, Filter, Grid, List, Plus, Star, BookCheck, Clock, 
-  PauseCircle, BookmarkPlus, Play, Trash2, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, CheckCircle2 
+  PauseCircle, BookmarkPlus, Play, Trash2, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, CheckCircle2, ChevronDown 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BookStatus, UserBook } from '../types';
@@ -10,7 +10,14 @@ import { CoverManagerModal } from './CoverManagerModal';
 import { BookCoverImage } from './BookCoverImage';
 import { PhonePdfFolderPanel } from './PhonePdfFolderPanel';
 
-const toolbarButton = 'inline-flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl border px-1.5 py-2 text-center text-[11px] font-bold leading-tight transition sm:min-h-11 sm:flex-row sm:gap-1.5 sm:px-3';
+const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#742C3C] dark:focus-visible:outline-[#E6CA9C]';
+const secondary = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#742C3C]/20 px-2.5 text-xs font-semibold text-[#742C3C] hover:bg-[#742C3C]/5 dark:border-[#B79A63]/30 dark:text-[#E6CA9C] dark:hover:bg-white/5 sm:px-3';
+const field = 'min-h-11 min-w-0 w-full rounded-lg border border-[#742C3C]/20 bg-white px-2 text-sm dark:border-[#B79A63]/25 dark:bg-[#1E181B]';
+const statuses: { value: BookStatus | 'all'; label: string }[] = [
+  { value: 'all', label: 'Tümü' }, { value: 'reading', label: 'Okunuyor' }, { value: 'completed', label: 'Okundu' },
+  { value: 'paused', label: 'Yarıda' }, { value: 'want_to_read', label: 'Okunacak' },
+];
+const statusLabel = (status: BookStatus) => statuses.find(option => option.value === status)?.label || 'Okunacak';
 
 export const LibraryView: React.FC = () => {
   const { 
@@ -52,6 +59,9 @@ export const LibraryView: React.FC = () => {
   // Modals
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [showPhonePdfs, setShowPhonePdfs] = useState(false);
+  const [showManagement, setShowManagement] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
+  const managementButton = React.useRef<HTMLButtonElement>(null);
   const [showCoverManager, setShowCoverManager] = useState<boolean>(false);
   const [duplicateWarning, setDuplicateWarning] = useState<string>('');
 
@@ -239,48 +249,51 @@ export const LibraryView: React.FC = () => {
     }
   };
 
+  const counts = React.useMemo(() => {
+    const result: Record<BookStatus | 'all', number> = { all: userBooks.length, reading: 0, completed: 0, paused: 0, want_to_read: 0 };
+    for (const book of userBooks) result[book.status] += 1;
+    return result;
+  }, [userBooks]);
+  const activeFilters = Number(selectedCategory !== 'all') + Number(selectedTag !== 'all') + Number(sortBy !== 'recent');
+
   return (
-    <div className="space-y-6 pb-12">
-      {/* Library header */}
-      <div className="flex flex-col gap-4 rounded-3xl border border-[#A46D57]/20 bg-gradient-to-br from-[#FFF9EF] via-[#F8EEE4] to-[#F2E2DC] p-4 shadow-sm dark:border-[#B79A63]/25 dark:from-[#302122] dark:via-[#2A1D20] dark:to-[#241B1E] sm:p-5 lg:flex-row lg:items-center lg:justify-between">
-        <div className="flex min-w-0 items-center justify-between gap-3 lg:justify-start">
+    <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
+      <header className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023]">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
           <div className="min-w-0">
-            <h1 className="font-serif-title text-xl font-bold leading-tight text-[#742C3C] dark:text-[#E6CA9C] sm:text-2xl">
-              Kişisel Kütüphanem
-            </h1>
-            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Okudukların ve okumak istediklerin.</p>
+            <h1 className="font-serif-title text-[1.7rem] font-bold leading-tight tracking-[-0.035em] text-[#6B2735] dark:text-[#F2DDBB] sm:text-4xl">Kütüphanem</h1>
+            <p className="mt-0.5 text-xs tabular-nums text-[#725F55] dark:text-[#C9B8AA]">{userBooks.length.toLocaleString('tr-TR')} eser</p>
           </div>
-          <span className="inline-flex shrink-0 flex-col items-center justify-center rounded-2xl border border-[#A46D57]/25 bg-white/65 px-3 py-1.5 font-sans text-[#742C3C] dark:bg-black/20 dark:text-[#E6CA9C]" aria-label={`Toplam ${userBooks.length} kitap`}>
-            <strong className="text-lg leading-none tabular-nums">{userBooks.length.toLocaleString('tr-TR')}</strong>
-            <span className="mt-0.5 text-[10px] font-semibold">kitap</span>
-          </span>
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Kütüphane işlemleri">
+            <button type="button" ref={managementButton} onClick={() => setShowManagement(value => !value)}
+              aria-expanded={showManagement} aria-controls="library-management-panel" className={`${secondary} ${focus}`}>
+              Yönet <ChevronDown aria-hidden="true" className={`size-3 shrink-0 ${showManagement ? 'rotate-180' : ''}`} />
+            </button>
+            <button type="button" onClick={() => setShowAddModal(true)} aria-label="Yeni kitap ekle"
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#6B2735] px-2.5 text-xs font-semibold text-white hover:bg-[#54232C] sm:px-3 ${focus}`}>
+              <Plus aria-hidden="true" className="size-4 text-[#F0D6A4]" /> Ekle
+            </button>
+          </div>
         </div>
-
-        <div className="grid w-full grid-cols-3 items-stretch gap-2 sm:w-auto sm:shrink-0" aria-label="Kütüphane işlemleri">
-          <button type="button"
-            onClick={() => setShowCoverManager(true)}
-            className={`${toolbarButton} border-amber-500/40 bg-amber-100 text-amber-950 hover:bg-amber-200 dark:bg-amber-900/40 dark:text-amber-100`}
-            title="Kapak ve PDF Yönetim Robotu"
-          >
-            <ImageIcon className="size-4 shrink-0" />
-            <span>Kapak Paneli</span>
-          </button>
-
-          <button type="button" onClick={() => setShowPhonePdfs(v => !v)} aria-expanded={showPhonePdfs}
-            className={`${toolbarButton} border-rose-400/40 bg-white/65 text-[#742C3C] hover:bg-rose-50 dark:bg-black/20 dark:text-rose-100`}>
-            <Paperclip className="size-4 shrink-0" />
-            <span>Telefon PDF’leri</span>
-          </button>
-
-          <button type="button"
-            onClick={() => setShowAddModal(true)}
-            className={`${toolbarButton} border-rose-500/30 bg-gradient-to-r from-rose-700 to-[#4B1E2B] text-white hover:brightness-110`}
-          >
-            <Plus className="size-4 shrink-0 text-[#ebc986]" />
-            <span>Yeni Kitap Ekle</span>
-          </button>
+        <div id="library-management-panel" hidden={!showManagement}
+          onKeyDown={event => { if (event.key === 'Escape') { setShowManagement(false); managementButton.current?.focus(); } }}
+          className="rounded-xl border border-[#742C3C]/15 bg-white/60 p-2 dark:border-[#B79A63]/25 dark:bg-black/20">
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => { setShowManagement(false); setShowCoverManager(true); }} className={`${secondary} ${focus}`}>
+              <ImageIcon aria-hidden="true" className="size-4" /> Kapak Paneli
+            </button>
+            <button type="button" aria-expanded={showPhonePdfs} onClick={() => { setShowManagement(false); setShowPhonePdfs(value => !value); }} className={`${secondary} ${focus}`}>
+              <Paperclip aria-hidden="true" className="size-4" /> Telefon PDF’leri
+            </button>
+          </div>
         </div>
-      </div>
+        <div className="relative">
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#86675B] dark:text-[#D2B78E]" />
+          <input type="search" aria-label="Kütüphanede ara" placeholder="Kitap, yazar, kategori veya ISBN"
+            value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
+            className={`min-h-11 w-full rounded-lg border border-[#742C3C]/15 bg-white/80 pl-9 pr-3 text-base text-[#2D2425] placeholder:text-[#76655E] sm:text-sm dark:border-[#B79A63]/25 dark:bg-black/20 dark:text-[#F4E7DC] dark:placeholder:text-[#C2ADA1] ${focus}`} />
+        </div>
+      </header>
 
       {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
 
@@ -296,299 +309,58 @@ export const LibraryView: React.FC = () => {
         </div>
       )}
 
-      {/* Filter and Control Bar */}
-      <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-4 sm:p-5 shadow-md border border-black/5 dark:border-white/5 space-y-3.5">
-        {/* MOBILE RESPONSIVE STATUS CONTROL GRID (Fit 100% on small screens with 0 cutoff) */}
-        <div className="space-y-2 pb-3 border-b border-black/5 dark:border-white/5 sm:hidden">
-          {/* Row 1: 3 Equal-Width Primary Status Tabs */}
-          <div className="grid grid-cols-3 gap-1.5">
-            <button
-              onClick={() => setActiveStatusTab('all')}
-              className={`min-h-12 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center leading-tight transition-all ${
-                activeStatusTab === 'all'
-                  ? 'bg-indigo-600 text-white shadow-xs ring-1 ring-indigo-400/50'
-                  : 'text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100'
-              }`}
-            >
-              <span>Tüm ({userBooks.length})</span>
+      <section aria-label="Kütüphane filtreleri" className="min-w-0 space-y-2.5">
+        <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 sm:gap-2" aria-label="Okuma durumu">
+          {statuses.map(({ value, label }) => (
+            <button type="button" key={value} aria-pressed={activeStatusTab === value} onClick={() => setActiveStatusTab(value)}
+              className={`flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border px-1 text-center text-[11px] font-semibold leading-tight sm:text-xs ${focus} ${activeStatusTab === value
+                ? 'border-[#6B2735] bg-[#6B2735] text-white dark:border-[#E6CA9C]/30'
+                : 'border-[#742C3C]/15 bg-[#FCF6EC] text-[#5C3D43] hover:border-[#742C3C]/35 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:text-[#EAD8C9]'}`}>
+              <span>{label}</span><span className="tabular-nums opacity-90">{counts[value]}</span>
             </button>
-
-            <button
-              onClick={() => setActiveStatusTab('reading')}
-              className={`min-h-12 min-w-0 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 leading-tight transition-all ${
-                activeStatusTab === 'reading'
-                  ? 'bg-[#742C3C] text-white shadow-xs ring-1 ring-rose-400/50'
-                  : 'text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100'
-              }`}
-            >
-              <Clock className="w-3 h-3 shrink-0" />
-              <span>Okunmakta ({userBooks.filter(b => b.status === 'reading').length})</span>
+          ))}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
+          <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#D6C1B2]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
+          <div className="flex items-center gap-1.5">
+            <button type="button" aria-expanded={showFilters} aria-controls="library-extra-filters" onClick={() => setShowFilters(value => !value)} className={`${secondary} ${focus}`}>
+              <Filter aria-hidden="true" className="size-3.5" /> Filtreler{activeFilters > 0 ? ` (${activeFilters})` : ''}
             </button>
-
-            <button
-              onClick={() => setActiveStatusTab('completed')}
-              className={`min-h-12 min-w-0 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 leading-tight transition-all ${
-                activeStatusTab === 'completed'
-                  ? 'bg-emerald-600 text-white shadow-xs ring-1 ring-emerald-400/50'
-                  : 'text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100'
-              }`}
-            >
-              <BookCheck className="w-3 h-3 shrink-0" />
-              <span>Okunmuş ({userBooks.filter(b => b.status === 'completed').length})</span>
-            </button>
-          </div>
-
-          {/* Row 2: Secondary Status Tabs + View Mode Toggle */}
-          <div className="grid grid-cols-3 gap-1.5 items-stretch">
-            <button
-              onClick={() => setActiveStatusTab('paused')}
-              className={`min-h-12 min-w-0 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 leading-tight transition-all ${
-                activeStatusTab === 'paused'
-                  ? 'bg-amber-600 text-white shadow-xs ring-1 ring-amber-400/50'
-                  : 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100'
-              }`}
-            >
-              <PauseCircle className="w-3 h-3 shrink-0" />
-              <span>Yarıda ({userBooks.filter(b => b.status === 'paused').length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveStatusTab('want_to_read')}
-              className={`min-h-12 min-w-0 px-1 py-1.5 rounded-xl text-[11px] font-bold text-center flex items-center justify-center gap-1 leading-tight transition-all ${
-                activeStatusTab === 'want_to_read'
-                  ? 'bg-blue-600 text-white shadow-xs ring-1 ring-blue-400/50'
-                  : 'text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100'
-              }`}
-            >
-              <BookmarkPlus className="w-3 h-3 shrink-0" />
-              <span>Okunacak ({userBooks.filter(b => b.status === 'want_to_read').length})</span>
-            </button>
-
-            {/* View mode toggle on same row */}
-            <div className="min-h-12 flex items-stretch justify-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-black/5 dark:border-white/5">
-              <button
-                onClick={() => setViewMode('shelf')}
-                className={`p-1.5 rounded-lg flex-1 flex items-center justify-center transition-all ${viewMode === 'shelf' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
-                title="Raf Görünümü"
-              >
-                <Grid className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded-lg flex-1 flex items-center justify-center transition-all ${viewMode === 'list' ? 'bg-amber-500 text-slate-950 font-bold shadow-xs' : 'text-slate-500 hover:text-slate-800'}`}
-                title="Liste Görünümü"
-              >
-                <List className="w-3.5 h-3.5" />
-              </button>
+            <div className="inline-flex rounded-lg border border-[#742C3C]/15 bg-[#FCF6EC] p-0.5 dark:border-[#B79A63]/25 dark:bg-[#251D20]" aria-label="Görünüm">
+              {([{ value: 'shelf', label: 'Raf görünümü', Icon: Grid }, { value: 'list', label: 'Liste görünümü', Icon: List }] as const).map(({ value, label, Icon }) => (
+                <button type="button" key={value} aria-label={label} aria-pressed={viewMode === value} title={label} onClick={() => setViewMode(value)}
+                  className={`grid min-h-11 min-w-11 place-items-center rounded-md ${focus} ${viewMode === value ? 'bg-[#6B2735] text-white' : 'text-[#742C3C] hover:bg-[#742C3C]/5 dark:text-[#E6CA9C] dark:hover:bg-white/5'}`}>
+                  <Icon aria-hidden="true" className="size-4" />
+                </button>
+              ))}
             </div>
           </div>
         </div>
-
-        {/* DESKTOP STATUS BAR LAYOUT (hidden on mobile) */}
-        <div className="hidden sm:flex sm:items-center justify-between border-b border-black/5 dark:border-white/5 pb-3.5 gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 touch-pan-x">
-            <button
-              onClick={() => setActiveStatusTab('all')}
-              className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap shrink-0 transition-all flex items-center gap-1.5 shadow-sm ${
-                activeStatusTab === 'all'
-                  ? 'bg-indigo-600 text-white shadow-indigo-500/30 ring-2 ring-indigo-400/50'
-                  : 'text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60'
-              }`}
-            >
-              <span>Tüm Eserler ({userBooks.length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveStatusTab('reading')}
-              className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all shadow-sm ${
-                activeStatusTab === 'reading'
-                  ? 'bg-[#742C3C] text-white shadow-rose-900/30 ring-2 ring-rose-400/50'
-                  : 'text-rose-800 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 dark:hover:bg-rose-900/60'
-              }`}
-            >
-              <Clock className="w-3.5 h-3.5 text-rose-300 shrink-0" />
-              <span>Okunmakta ({userBooks.filter(b => b.status === 'reading').length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveStatusTab('completed')}
-              className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all shadow-sm ${
-                activeStatusTab === 'completed'
-                  ? 'bg-emerald-600 text-white shadow-emerald-500/30 ring-2 ring-emerald-400/50'
-                  : 'text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60'
-              }`}
-            >
-              <BookCheck className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-              <span>Okunmuş ({userBooks.filter(b => b.status === 'completed').length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveStatusTab('paused')}
-              className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all shadow-sm ${
-                activeStatusTab === 'paused'
-                  ? 'bg-amber-600 text-white shadow-amber-500/30 ring-2 ring-amber-400/50'
-                  : 'text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60'
-              }`}
-            >
-              <PauseCircle className="w-3.5 h-3.5 text-amber-200 shrink-0" />
-              <span>Yarıda ({userBooks.filter(b => b.status === 'paused').length})</span>
-            </button>
-
-            <button
-              onClick={() => setActiveStatusTab('want_to_read')}
-              className={`px-3.5 py-2 rounded-2xl text-xs font-bold whitespace-nowrap shrink-0 flex items-center gap-1.5 transition-all shadow-sm ${
-                activeStatusTab === 'want_to_read'
-                  ? 'bg-blue-600 text-white shadow-blue-500/30 ring-2 ring-blue-400/50'
-                  : 'text-blue-800 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 hover:bg-blue-100 dark:hover:bg-blue-900/60'
-              }`}
-            >
-              <BookmarkPlus className="w-3.5 h-3.5 text-blue-200 shrink-0" />
-              <span>Okunacaklar ({userBooks.filter(b => b.status === 'want_to_read').length})</span>
-            </button>
+        <div id="library-extra-filters" hidden={!showFilters} className="rounded-xl border border-[#742C3C]/15 bg-[#FCF6EC] p-3 dark:border-[#B79A63]/25 dark:bg-[#251D20]">
+          <div className="grid min-w-0 gap-2 sm:grid-cols-3">
+            <label className="grid min-w-0 gap-1 text-xs font-medium">Kategori
+              <select aria-label="Kategori" value={selectedCategory} onChange={event => setSelectedCategory(event.target.value)} className={`${field} ${focus}`}>
+                <option value="all">Tüm kategoriler</option>
+                {MAIN_CATEGORIES.map(category => <option key={category} value={category}>{category}</option>)}
+              </select>
+            </label>
+            <label className="grid min-w-0 gap-1 text-xs font-medium">Etiket
+              <select aria-label="Etiket" value={selectedTag} onChange={event => setSelectedTag(event.target.value)} className={`${field} ${focus}`}>
+                <option value="all">Tüm etiketler</option>
+                {allAvailableTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
+              </select>
+            </label>
+            <label className="grid min-w-0 gap-1 text-xs font-medium">Sıralama
+              <select aria-label="Sıralama" value={sortBy} onChange={event => setSortBy(event.target.value as typeof sortBy)} className={`${field} ${focus}`}>
+                <option value="recent">Son eklenen</option><option value="title">A–Z (Başlık)</option>
+                <option value="author">Yazar adı</option><option value="progress">İlerleme yüzdesi</option>
+              </select>
+            </label>
           </div>
-
-          {/* View mode toggle */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-900 p-1 rounded-2xl shrink-0 border border-black/5 dark:border-white/5">
-            <button
-              onClick={() => setViewMode('shelf')}
-              className={`p-2 rounded-xl transition-all ${viewMode === 'shelf' ? 'bg-amber-500 text-slate-950 font-bold shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
-              title="Dijital Raf Görünümü"
-            >
-              <Grid className="w-4 h-4" />
-            </button>
-            <button
-              onClick={() => setViewMode('list')}
-              className={`p-2 rounded-xl transition-all ${viewMode === 'list' ? 'bg-amber-500 text-slate-950 font-bold shadow-md' : 'text-slate-500 hover:text-slate-800'}`}
-              title="Liste Görünümü"
-            >
-              <List className="w-4 h-4" />
-            </button>
-          </div>
+          {activeFilters > 0 && <button type="button" onClick={() => { setSelectedCategory('all'); setSelectedTag('all'); setSortBy('recent'); }}
+            className={`mt-2 min-h-11 rounded-lg px-2 text-xs font-semibold text-[#742C3C] underline dark:text-[#E6CA9C] ${focus}`}>Filtreleri temizle</button>}
         </div>
-
-        {/* Main Categories Filter Stacked Row */}
-        <div className="space-y-1.5 border-b border-black/5 dark:border-white/5 pb-3">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#742C3C] dark:text-[#B79A63] uppercase tracking-wider">
-            <span className="flex items-center gap-1">📚 Kategoriler:</span>
-            {selectedCategory !== 'all' && (
-              <button 
-                onClick={() => setSelectedCategory('all')}
-                className="text-[10px] text-[#742C3C] dark:text-[#B79A63] font-bold underline cursor-pointer"
-              >
-                Tümünü Göster
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs font-semibold touch-pan-x">
-            <button
-              onClick={() => setSelectedCategory('all')}
-              className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 ${
-                selectedCategory === 'all'
-                  ? 'bg-[#742C3C] text-white font-bold shadow-xs'
-                  : 'bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-black/10'
-              }`}
-            >
-              Tüm Kategoriler
-            </button>
-            {MAIN_CATEGORIES.map((cat, idx) => (
-              <button
-                key={idx}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 ${
-                  selectedCategory === cat
-                    ? 'bg-[#742C3C] text-white font-bold shadow-xs'
-                    : 'bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-black/10'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Genre Tags Filter Stacked Row */}
-        <div className="space-y-1.5 pb-1">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#742C3C] dark:text-[#B79A63] uppercase tracking-wider">
-            <span className="flex items-center gap-1">🏷️ Tür Etiketleri:</span>
-            {selectedTag !== 'all' && (
-              <button 
-                onClick={() => setSelectedTag('all')}
-                className="text-[10px] text-[#742C3C] dark:text-[#B79A63] font-bold underline cursor-pointer"
-              >
-                Tümünü Göster
-              </button>
-            )}
-          </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar text-xs font-semibold touch-pan-x">
-            <button
-              onClick={() => setSelectedTag('all')}
-              className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 ${
-                selectedTag === 'all'
-                  ? 'bg-[#742C3C] text-white font-bold shadow-xs'
-                  : 'bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-black/10'
-              }`}
-            >
-              Tüm Etiketler
-            </button>
-            {allAvailableTags.map((tag, idx) => (
-              <button
-                key={idx}
-                onClick={() => setSelectedTag(tag)}
-                className={`px-3 py-1.5 rounded-xl transition-all whitespace-nowrap shrink-0 ${
-                  selectedTag === tag
-                    ? 'bg-[#742C3C] text-white font-bold shadow-xs'
-                    : 'bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-400 hover:bg-black/10'
-                }`}
-              >
-                #{tag}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Search Input & Select Filters */}
-        <div className="flex flex-col md:flex-row gap-3">
-          <div className="flex-1 relative">
-            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input 
-              type="text"
-              placeholder="Kitap adı, yazar, kategori veya ISBN ara..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 dark:border-white/5 text-xs focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
-            />
-            {searchQuery && (
-              <button onClick={() => setSearchQuery('')} className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400">
-                Temizle
-              </button>
-            )}
-          </div>
-
-          <div className="flex gap-2">
-            <select
-              value={selectedCategory}
-              onChange={e => setSelectedCategory(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 dark:border-white/5 text-xs font-medium focus:outline-none"
-            >
-              <option value="all">Tüm Kategoriler</option>
-              {MAIN_CATEGORIES.map(cat => (
-                <option key={cat} value={cat}>{cat}</option>
-              ))}
-            </select>
-
-            <select
-              value={sortBy}
-              onChange={e => setSortBy(e.target.value as any)}
-              className="px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 dark:border-white/5 text-xs font-medium focus:outline-none"
-            >
-              <option value="recent">Son Eklenen</option>
-              <option value="title">A - Z (Başlık)</option>
-              <option value="author">Yazar Adı</option>
-              <option value="progress">İlerleme Yüzdesi</option>
-            </select>
-          </div>
-        </div>
-      </div>
+      </section>
 
       {/* Main Books Content Display */}
       {filteredBooks.length === 0 ? (
@@ -602,88 +374,39 @@ export const LibraryView: React.FC = () => {
           </p>
         </div>
       ) : viewMode === 'shelf' ? (
-        /* DIGITAL SHELF VIEW */
-        <div className="space-y-8">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 shadow-md border border-black/5 dark:border-white/5">
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
-              {filteredBooks.map(book => {
-                const bookProg = Math.round((book.currentPage / book.totalPages) * 100);
-                return (
-                  <div 
-                    key={book.id}
-                    onClick={() => setSelectedBookForDetail(book)}
-                    className="group flex flex-col items-center cursor-pointer transition-transform duration-200 hover:-translate-y-1.5"
-                  >
-                    {/* Visual 3D Book Cover */}
-                    <div className="w-full aspect-[2/3] rounded-xl overflow-hidden book-shadow book-spine-effect relative">
-                      <BookCoverImage 
-                        src={book.coverUrl} 
-                        alt={book.title}
-                        title={book.title}
-                        author={book.author}
-                        category={book.category}
-                        isMultiVolume={book.isMultiVolume}
-                        volumeNumber={book.volumeNumber}
-                        progressPercent={bookProg}
-                        isCompleted={book.status === 'completed' || bookProg >= 100}
-                      />
-
-                      {/* Status indicator badge */}
-                      <span className={`absolute top-2 left-2 px-1.5 py-0.5 text-[9px] font-bold rounded shadow-md z-10 ${
-                        book.status === 'completed' ? 'bg-emerald-600 text-white' :
-                        book.status === 'reading' ? 'bg-[#742C3C] text-white' :
-                        book.status === 'paused' ? 'bg-rose-600 text-white' : 'bg-blue-600 text-white'
-                      }`}>
-                        {book.status === 'completed' ? 'Tamamlandı' : book.status === 'reading' ? 'Okunuyor' : book.status === 'paused' ? 'Yarıda' : 'Okunacak'}
-                      </span>
-
-                      {/* Aesthetic Quick Delete Button */}
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          setBookToDelete(book);
-                        }}
-                        className="absolute top-2 right-2 w-7 h-7 rounded-full bg-black/40 hover:bg-rose-600/90 text-white/90 hover:text-white opacity-0 group-hover:opacity-100 transition-all duration-200 backdrop-blur-xs flex items-center justify-center shadow-xs z-20 cursor-pointer active:scale-90"
-                        title="Kitabı Kaldır"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
-                    </div>
-
-                    {/* Wooden Shelf Baseline */}
-                    <div className="w-full h-2 bg-gradient-to-r from-[#5C3D2E] via-[#8B5E3C] to-[#5C3D2E] rounded-sm my-2 shadow-inner" />
-
-                    {/* Book Metadata Below Shelf */}
-                    <div className="w-full text-center space-y-0.5">
-                      <h4 className="font-serif-title font-bold text-xs line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#B79A63] transition-colors">
-                        {book.title}
-                      </h4>
-                      <p className="text-[11px] text-slate-500 truncate">{book.author}</p>
-
-                      {book.tags && book.tags.length > 0 && (
-                        <div className="flex flex-wrap justify-center gap-1 mt-1">
-                          {book.tags.slice(0, 2).map((t, idx) => (
-                            <span key={idx} className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63]">
-                              #{t}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                      
-                      <div className="w-full bg-gray-200 dark:bg-gray-800 h-1 rounded-full overflow-hidden mt-1">
-                        <div 
-                          className="bg-[#742C3C] dark:bg-[#B79A63] h-full" 
-                          style={{ width: `${bookProg}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+        <ul aria-label="Kitap rafı" className="grid min-w-0 list-none grid-cols-2 items-stretch gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-5">
+          {filteredBooks.map(book => {
+            const progress = Math.min(100, Math.max(0, Math.round(100 * book.currentPage / (book.totalPages || 1))));
+            return (
+              <li key={book.id} className="group relative min-w-0 rounded-xl border border-[#A78254]/20 bg-[#FCF6EC] p-1.5 shadow-[0_2px_7px_#492c2410] hover:border-[#A78254]/45 sm:p-2 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:hover:border-[#B79A63]/45">
+                <button type="button" onClick={() => setSelectedBookForDetail(book)} aria-label={`${book.title}, ${book.author} – ayrıntılar`}
+                  className={`block h-full w-full min-w-0 rounded-lg text-left ${focus}`}>
+                  <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-md bg-[#ECDDCF] dark:bg-[#382A2E]">
+                    <BookCoverImage src={book.coverUrl} alt="" title={book.title} author={book.author} category={book.category}
+                      isMultiVolume={book.isMultiVolume} volumeNumber={book.volumeNumber}
+                      progressPercent={progress} isCompleted={book.status === 'completed' || progress >= 100} />
+                  </span>
+                  <span className="mt-2 block min-w-0 px-1 pb-0.5">
+                    <span className="line-clamp-2 block h-[2.5em] break-words font-serif-title text-sm font-bold leading-tight text-[#402A2D] dark:text-[#F4E2D0] sm:text-base" title={book.title}>{book.title}</span>
+                    <span className="mt-0.5 block truncate text-xs text-[#6E5A53] dark:text-[#CCB5A5]" title={book.author}>{book.author}</span>
+                    <span className="mt-2 flex min-w-0 items-center justify-between gap-1.5">
+                      <span className="truncate rounded-full bg-[#742C3C]/8 px-1.5 py-0.5 text-[10px] font-semibold text-[#742C3C] dark:bg-[#E6CA9C]/10 dark:text-[#E6CA9C]">{statusLabel(book.status)}</span>
+                      {progress > 0 && <span className="shrink-0 text-[10px] tabular-nums text-[#6E5751] dark:text-[#D8C1A9]">%{progress}</span>}
+                    </span>
+                    <span className="mt-1.5 block h-0.5 overflow-hidden rounded-full bg-[#742C3C]/12 dark:bg-[#E6CA9C]/16" aria-hidden="true">
+                      <span className="block h-full bg-[#742C3C] dark:bg-[#B79A63]" style={{ width: `${progress}%` }} />
+                    </span>
+                  </span>
+                </button>
+                <button type="button" onClick={() => setBookToDelete(book)}
+                  aria-label={`${book.title} – kitabı kaldır`} title="Kitabı kaldır"
+                  className={`absolute right-1 top-1 grid size-11 place-items-center rounded-lg text-white transition-opacity hover:bg-[#742C3C]/90 sm:opacity-0 sm:group-focus-within:opacity-100 sm:group-hover:opacity-100 ${focus}`}>
+                  <span className="grid size-6 place-items-center rounded-full bg-black/70"><Trash2 aria-hidden="true" className="size-3" /></span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
       ) : (
         /* DETAILED LIST VIEW */
         <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl overflow-hidden shadow-md border border-black/5 dark:border-white/5">
@@ -705,9 +428,8 @@ export const LibraryView: React.FC = () => {
                   return (
                     <tr key={book.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                       <td className="px-4 py-3">
-                        <div 
-                          onClick={() => setSelectedBookForDetail(book)}
-                          className="flex items-center gap-3 cursor-pointer group"
+                        <button type="button" onClick={() => setSelectedBookForDetail(book)}
+                          className={`group flex min-h-11 items-center gap-3 rounded-lg text-left ${focus}`}
                         >
                           <img 
                             src={book.coverUrl} 
@@ -721,7 +443,7 @@ export const LibraryView: React.FC = () => {
                             </p>
                             <p className="text-[11px] text-slate-500">{book.author} {book.isMultiVolume && `(Cilt ${book.volumeNumber})`}</p>
                           </div>
-                        </div>
+                        </button>
                       </td>
 
                       <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-medium">

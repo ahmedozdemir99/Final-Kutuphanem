@@ -156,39 +156,25 @@ function MainAppContent() {
           <div className="flex items-center gap-2 shrink-0">
             <PWAInstallButton />
 
-            {/* Prominent Gece / Gündüz Modu Toggle Button */}
             <button
+              type="button"
               onClick={toggleTheme}
-              className={`px-3 py-1.5 rounded-2xl text-xs font-bold transition-all flex items-center gap-1.5 shadow-md active:scale-95 shrink-0 ${
-                theme === 'dark'
-                  ? 'bg-amber-400 text-slate-950 hover:bg-amber-300 ring-2 ring-amber-300/50'
-                  : 'bg-[#742C3C] text-white hover:bg-[#5a222f] ring-2 ring-rose-900/30'
-              }`}
-              title="Gece / Gündüz Görünüm Modunu Değiştir"
+              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#B79A63]/40 bg-[#F7EFE3] text-[#742C3C] transition-colors hover:bg-[#EBDCC8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7548] dark:bg-[#35252A] dark:text-[#E3C58D] dark:hover:bg-[#4A3036]"
+              aria-label={theme === 'dark' ? 'Gündüz moduna geç' : 'Gece moduna geç'}
+              title={theme === 'dark' ? 'Gündüz moduna geç' : 'Gece moduna geç'}
             >
-              {theme === 'dark' ? (
-                <>
-                  <Sun className="w-4 h-4 fill-current text-slate-950 shrink-0" />
-                  <span className="hidden xs:inline">Gündüz Modu ☀️</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-4 h-4 fill-current text-[#B79A63] shrink-0" />
-                  <span className="hidden xs:inline">Gece Modu 🌙</span>
-                </>
-              )}
+              {theme === 'dark' ? <Sun aria-hidden="true" className="size-4" /> : <Moon aria-hidden="true" className="size-4" />}
             </button>
-
 
             {/* Unified Master "+ Ekle" Dropdown Menu Button */}
             <div className="relative">
               <button
                 onClick={() => setIsAddMenuOpen(!isAddMenuOpen)}
-                className="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-[#742C3C] via-rose-800 to-[#4B1E2B] text-white text-xs font-bold shadow-md hover:shadow-lg transition-all flex items-center gap-1.5 active:scale-95 border border-[#B79A63]/30"
+                className="px-3.5 py-2 rounded-xl bg-[#742C3C] text-white text-xs font-bold shadow-sm hover:bg-[#5D2330] transition-all flex items-center gap-1.5 active:scale-95 border border-[#B79A63]/30"
                 title="İçerik Ekle Menüsü"
               >
                 <Plus className="w-4 h-4 text-[#B79A63] shrink-0" />
-                <span>+ Ekle</span>
+                <span>{activeTab === 'library' ? 'İçerik' : 'Ekle'}</span>
               </button>
 
               {isAddMenuOpen && (
