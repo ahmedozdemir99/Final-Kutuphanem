@@ -402,11 +402,11 @@ export const TodayView: React.FC = () => {
                 setExploreSubTab('quran');
                 setActiveTab('explore');
               }}
-              className="min-h-11 px-3 rounded-lg bg-[#6B2735] hover:bg-[#54232C] text-white font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] flex items-center justify-center gap-2"
+              className="min-h-11 px-3 rounded-lg dk-quran-entry font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] flex items-center justify-center gap-2"
               title="Kur'an-ı Kerim Bölümüne Doğrudan Git"
             >
               <BookOpen className="w-4 h-4 text-[#F3DDAD]" />
-              <span>📖 Kur'an-ı Kerim</span>
+              <span>Kur'an-ı Kerim</span>
             </button>
 
             <button 

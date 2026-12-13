@@ -311,7 +311,7 @@ export const QuranSection: React.FC = () => {
   );
 
   return (
-    <div className={`space-y-6 pb-24 transition-colors ${
+    <div className={`dk-quran-portal space-y-6 pb-24 transition-colors ${
       quranTheme === 'night' ? 'bg-[#0F1715] text-[#E0E7E5]' :
       quranTheme === 'sepia' ? 'bg-[#F4EFE6] text-[#2C261F]' :
       'bg-[#F8F6F0] text-slate-800'
@@ -325,7 +325,7 @@ export const QuranSection: React.FC = () => {
       />
 
       {/* Header Banner - Emerald & Gold Theme */}
-      <div className="dk-quran-hero bg-gradient-to-r from-[#044B35] via-[#0D5C46] to-[#044B35] text-white p-6 md:p-8 rounded-3xl shadow-xl border border-[#D4AF37]/30 space-y-4 relative overflow-hidden">
+      <div className="dk-quran-hero dk-quran-emerald p-6 md:p-8 rounded-3xl shadow-xl border border-[#D4AF37]/30 space-y-4 relative overflow-hidden">
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 relative z-10">
           <div className="min-w-0 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
@@ -358,9 +358,10 @@ export const QuranSection: React.FC = () => {
         </div>
 
         {/* Navigation Sub-Tabs - Mobile Optimized Full Visibility */}
-        <div className="flex overflow-x-auto gap-1.5 pt-2 border-t border-white/10 no-scrollbar text-xs font-semibold w-full pb-1">
+        <div className="dk-quran-tabs flex overflow-x-auto gap-1.5 pt-2 border-t border-white/10 no-scrollbar text-xs font-semibold w-full pb-1">
           <button
             onClick={() => setActiveTab('surahs')}
+            aria-pressed={activeTab === 'surahs'}
             className={`px-3 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'surahs' ? 'bg-[#D4AF37] text-slate-900 font-bold shadow-md' : 'bg-white/10 text-white hover:bg-white/20'
             }`}
@@ -371,6 +372,7 @@ export const QuranSection: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('mushaf')}
+            aria-pressed={activeTab === 'mushaf'}
             className={`px-3 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'mushaf' ? 'bg-[#D4AF37] text-slate-900 font-bold shadow-md' : 'bg-white/10 text-white hover:bg-white/20'
             }`}
@@ -381,6 +383,7 @@ export const QuranSection: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('pdf')}
+            aria-pressed={activeTab === 'pdf'}
             className={`px-3 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'pdf' ? 'bg-[#D4AF37] text-slate-900 font-bold shadow-md' : 'bg-white/10 text-white hover:bg-white/20'
             }`}
@@ -391,6 +394,7 @@ export const QuranSection: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('juz')}
+            aria-pressed={activeTab === 'juz'}
             className={`px-3 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'juz' ? 'bg-[#D4AF37] text-slate-900 font-bold shadow-md' : 'bg-white/10 text-white hover:bg-white/20'
             }`}
@@ -401,6 +405,7 @@ export const QuranSection: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('favorites')}
+            aria-pressed={activeTab === 'favorites'}
             className={`px-3 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'favorites' ? 'bg-[#D4AF37] text-slate-900 font-bold shadow-md' : 'bg-white/10 text-white hover:bg-white/20'
             }`}
@@ -411,6 +416,7 @@ export const QuranSection: React.FC = () => {
 
           <button
             onClick={() => setActiveTab('hatim')}
+            aria-pressed={activeTab === 'hatim'}
             className={`px-3 py-2 rounded-xl transition-all flex items-center justify-center gap-1.5 shrink-0 whitespace-nowrap ${
               activeTab === 'hatim' ? 'bg-[#D4AF37] text-slate-900 font-bold shadow-md' : 'bg-white/10 text-white hover:bg-white/20'
             }`}
@@ -434,7 +440,7 @@ export const QuranSection: React.FC = () => {
           
           {/* Left Column: Surah Selector List */}
           <div className="lg:col-span-1 space-y-4">
-            <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl shadow-sm border border-black/5 dark:border-white/5 space-y-3">
+            <div className="dk-quran-surface bg-white dark:bg-[#141414] p-4 rounded-2xl shadow-sm border border-black/5 dark:border-white/5 space-y-3">
               <div className="relative">
                 <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input
@@ -706,7 +712,7 @@ export const QuranSection: React.FC = () => {
       {activeTab === 'mushaf' && (
         <div className="space-y-6">
           {/* Controls Bar */}
-          <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+          <div className="dk-quran-reading-toolbar dk-quran-emerald p-4 rounded-2xl border shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
             <div className="flex items-center gap-3">
               <span className="w-9 h-9 rounded-xl bg-[#044B35] text-[#D4AF37] font-bold flex items-center justify-center text-sm shadow">
                 {mushafPage}
@@ -722,6 +728,7 @@ export const QuranSection: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={() => setShowMealInMushaf(!showMealInMushaf)}
+                aria-pressed={showMealInMushaf}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                   showMealInMushaf ? 'bg-[#044B35] text-white' : 'bg-black/5 text-slate-600'
                 }`}
@@ -833,7 +840,7 @@ export const QuranSection: React.FC = () => {
             return (
               <div 
                 key={juz.juzNumber}
-                className="bg-white dark:bg-[#141414] p-5 rounded-3xl border border-black/5 shadow-sm space-y-3"
+                className="dk-quran-surface bg-white dark:bg-[#141414] p-5 rounded-3xl border border-black/5 shadow-sm space-y-3"
               >
                 <div className="flex justify-between items-center">
                   <div className="flex items-center gap-3">
@@ -892,7 +899,7 @@ export const QuranSection: React.FC = () => {
       {/* TAB 4: FAVORILER & NOTLAR */}
       {activeTab === 'favorites' && (
         <div className="space-y-4">
-          <h3 className="font-serif-title font-bold text-xl text-[#044B35] dark:text-[#D4AF37]">
+          <h3 className="dk-quran-band dk-quran-emerald font-serif-title font-bold text-xl">
             Kaydedilen Favori Âyetler ({quranProgress.favoriteAyahs?.length || 0})
           </h3>
 
@@ -905,7 +912,7 @@ export const QuranSection: React.FC = () => {
           ) : (
             <div className="space-y-3">
               {quranProgress.favoriteAyahs.map((fav, idx) => (
-                <div key={idx} className="bg-white dark:bg-[#141414] p-5 rounded-3xl border border-black/5 shadow-sm space-y-3">
+                <div key={idx} className="dk-quran-surface bg-white dark:bg-[#141414] p-5 rounded-3xl border border-black/5 shadow-sm space-y-3">
                   <div className="flex justify-between items-center text-xs text-slate-400">
                     <span className="font-bold text-[#044B35] dark:text-[#D4AF37]">
                       {ALL_SURAHS.find(s => s.number === fav.surahNumber)?.nameTurkish} Sûresi, {fav.ayahNumber}. Âyet
@@ -934,7 +941,7 @@ export const QuranSection: React.FC = () => {
 
       {/* TAB 5: HATİM İLERLEMESİ */}
       {activeTab === 'hatim' && (
-        <div className="bg-white dark:bg-[#141414] p-6 md:p-8 rounded-3xl border border-black/5 shadow-sm space-y-8">
+        <div className="dk-quran-hatim dk-quran-emerald p-6 md:p-8 rounded-3xl border shadow-sm space-y-8">
           <div className="flex flex-col md:flex-row justify-between items-center gap-6">
             <div className="space-y-2 text-center md:text-left">
               <span className="px-3 py-1 rounded-full bg-[#044B35]/10 text-[#044B35] dark:text-[#D4AF37] font-bold text-xs">

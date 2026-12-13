@@ -57,7 +57,7 @@ export function QuranPdfReader() {
 
   return (
     <section className={expanded ? 'fixed inset-0 z-50 flex flex-col bg-white p-3 dark:bg-[#141414]' : 'rounded-3xl border border-black/10 bg-white p-4 dark:border-white/10 dark:bg-[#1E1E1E]'}>
-      <div className="mb-3 flex flex-wrap items-center gap-2 text-xs">
+      <div className="dk-quran-band dk-quran-emerald dk-quran-pdf-toolbar mb-3 flex flex-wrap items-center gap-2 text-xs">
         <h3 className="mr-auto text-sm font-bold">Kendi Mushaf PDF’im</h3>
         <label className="cursor-pointer rounded-lg border px-2 py-1.5">
           {file ? 'PDF değiştir' : 'PDF ekle'}

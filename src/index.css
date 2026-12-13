@@ -481,3 +481,84 @@ html {
 .dk-robi-hero { background: linear-gradient(120deg, #652B37 13%, #743A3F 66%, #5D3444 100%); }
 
 .dk-quran-hero h1 { color: #FFF8E8; }
+
+/* Quran identity: emerald and gold across navigation and controls;
+   paper, translation and PDF reading surfaces retain their selected theme. */
+:root {
+  --dk-quran-emerald: #044B35;
+  --dk-quran-emerald-bright: #0D5C46;
+  --dk-quran-gold: #D4AF37;
+  --dk-quran-ivory: #FFF8E8;
+  --dk-quran-ink: #17251F;
+  --dk-quran-paper: #F0F7EC;
+  --dk-quran-line: #A5BDA5;
+}
+.dark {
+  --dk-quran-paper: #20382C;
+  --dk-quran-line: #587460;
+}
+.dk-quran-emerald, .dk-editorial .dk-today-quran {
+  background: linear-gradient(135deg, var(--dk-quran-emerald), var(--dk-quran-emerald-bright) 55%, var(--dk-quran-emerald));
+  color: var(--dk-quran-ivory);
+  border-color: rgba(212, 175, 55, .55);
+}
+.dk-quran-entry,
+.dk-editorial button.dk-quran-explore[aria-pressed="true"] {
+  background-color: var(--dk-quran-emerald);
+  border-color: rgba(212, 175, 55, .5);
+  color: var(--dk-quran-ivory);
+}
+.dk-quran-entry:hover,
+.dk-editorial button.dk-quran-explore[aria-pressed="true"]:hover { background-color: var(--dk-quran-emerald-bright); }
+.dk-quran-entry svg { color: var(--dk-quran-gold); }
+.dk-editorial .dk-today-quran .dk-today-card-label,
+.dk-editorial .dk-today-quran .dk-today-card-primary {
+  background: var(--dk-quran-gold);
+  color: var(--dk-quran-ink);
+  border-color: transparent;
+}
+.dk-editorial .dk-today-quran .dk-today-card-button:not(.dk-today-card-primary),
+.dk-quran-pdf-toolbar :is(button, label) {
+  background: rgb(255 255 255 / 12%);
+  color: var(--dk-quran-ivory);
+  border: 1px solid rgba(212,175,55,.5);
+}
+.dk-editorial .dk-today-quran .dk-today-card-meta { color: #ECF2E7; }
+.dk-editorial .dk-today-quran .dk-today-card-button:hover,
+.dk-quran-pdf-toolbar :is(button,label):hover { filter: brightness(1.11); }
+.dk-quran-portal .dk-quran-surface {
+  border-color: var(--dk-quran-line);
+  background: var(--dk-quran-paper);
+}
+.dk-quran-band {
+  min-width: 0;
+  border-radius: 1rem;
+  border-width: 1px;
+  border-style: solid;
+  padding: .8rem 1rem;
+}
+.dk-quran-tabs > button { min-height: 2.75rem; }
+.dk-quran-tabs > button[aria-pressed="true"] {
+  background: var(--dk-quran-gold);
+  color: var(--dk-quran-ink);
+}
+.dk-quran-tabs > button[aria-pressed="false"] {
+  color: var(--dk-quran-ivory);
+  background: rgb(255 255 255 / 11%);
+}
+.dk-quran-tabs > button[aria-pressed="false"]:hover { background: rgb(255 255 255 / 19%); }
+.dark .dk-editorial button.dk-quran-explore[aria-pressed="true"] { color: var(--dk-quran-ivory); }
+.dk-quran-reading-toolbar :is(h3,p), .dk-quran-hatim :is(h3,p,span) {
+  color: var(--dk-quran-ivory);
+}
+.dk-quran-reading-toolbar button {
+  background: rgb(255 255 255 / 14%);
+  color: var(--dk-quran-ivory);
+}
+.dk-quran-reading-toolbar input { color: #192620; background: #FFF9EB; }
+.dk-quran-reading-toolbar > div:first-child > span,
+.dk-quran-hatim > div > div:first-child > span {
+  background: var(--dk-quran-gold);
+  color: var(--dk-quran-ink);
+}
+.dk-quran-reading-toolbar button[aria-pressed="true"] { background: var(--dk-quran-gold); color: var(--dk-quran-ink); }

@@ -270,7 +270,7 @@ export const ExploreView: React.FC = () => {
             <button
               onClick={() => setExploreSubTab('quran')}
               aria-pressed={exploreSubTab === 'quran'} data-color="green"
-              className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
+              className={`dk-quran-explore min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
                 exploreSubTab === 'quran'
                   ? 'bg-[#6B2735] text-white'
                   : 'text-[#512632] hover:bg-[#F3E7D5] dark:text-[#F0DFD0] dark:hover:bg-[#38292F]'
