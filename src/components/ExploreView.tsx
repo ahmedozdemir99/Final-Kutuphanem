@@ -253,7 +253,7 @@ export const ExploreView: React.FC = () => {
           </div>
 
           {/* Sub Navigation Segmented Control - Responsive Grid Layout */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 items-stretch gap-1 p-1 bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-xl w-full">
+          <div className="dk-action-row grid grid-cols-2 sm:grid-cols-4 items-stretch gap-1 p-1 bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-xl w-full">
             <button
               onClick={() => setExploreSubTab('curriculum')}
               aria-pressed={exploreSubTab === 'curriculum'}

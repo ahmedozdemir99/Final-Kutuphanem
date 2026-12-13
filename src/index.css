@@ -2,13 +2,24 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@font-face { font-family: 'Kütüphane Sans'; src: url('/fonts/NotoSans-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Kütüphane Sans'; src: url('/fonts/NotoSans-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Kütüphane Serif'; src: url('/fonts/NotoSerif-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Kütüphane Serif'; src: url('/fonts/NotoSerif-Bold.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+
+@theme {
+  --font-sans: 'Kütüphane Sans', system-ui, -apple-system, sans-serif;
+  --font-serif: 'Kütüphane Serif', Georgia, serif;
+}
+
 @layer base {
   body {
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Kütüphane Sans', system-ui, -apple-system, sans-serif;
   }
 
   h1, h2, h3, h4, .font-serif-title {
-    font-family: 'Cormorant Garamond', 'Playfair Display', Georgia, serif;
+    font-family: 'Kütüphane Serif', Georgia, serif;
+    font-variant-numeric: lining-nums;
   }
 
   .font-quran {
@@ -211,12 +222,12 @@ html {
   justify-content: center;
   gap: .18rem;
   padding: .28rem .03rem;
-  font-size: clamp(.52rem, 2.2vw, .68rem);
+  font-size: clamp(.56rem, 2.35vw, .69rem);
   line-height: 1.15;
   letter-spacing: -.018em;
 }
 .dk-mobile-nav .dk-nav-link svg { width: 1.03rem; height: 1.03rem; }
-.dk-mobile-nav .dk-nav-link span { max-width: 100%; overflow-wrap: anywhere; }
+.dk-mobile-nav .dk-nav-link span { max-width: 100%; white-space: nowrap; }
 .dk-desktop-nav { display: none; }
 .dk-robi-hero {
   background: #652B37;
@@ -287,3 +298,39 @@ html {
     height: .8rem;
   }
 }
+
+
+/* Consistent heights for navigation, filter and heading/toolbar actions. */
+.dk-nav-short { display: none; }
+.dk-header-actions :is(button) {
+  min-height: 2.75rem;
+}
+.dk-header-actions > :is(button, div > button) {
+  box-sizing: border-box;
+}
+.dk-editorial :is(.dk-action-row, .dk-toolbar) > :is(button, a, label) {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  text-align: center;
+  line-height: 1.25;
+}
+.dk-action-row > :is(button, a, label) svg, .dk-toolbar > :is(button, a, label) svg {
+  flex-shrink: 0;
+}
+.dk-robi-hero .dk-toolbar > button {
+  border-width: 1px;
+  border-style: solid;
+  border-color: rgb(255 255 255 / 16%);
+}
+@media (max-width: 420px) {
+  .dk-mobile-nav .dk-nav-long[data-has-short="true"] { display: none; }
+  .dk-mobile-nav .dk-nav-short { display: inline; }
+  .dk-mobile-nav .dk-nav-link { letter-spacing: -.035em; }
+}
+.dk-header-actions > div > button { min-height: 2.75rem; }
+.dk-editorial [aria-label="Görünüm"] > button { min-height: 2.375rem; }
+.dk-editorial .dk-action-row > * { min-width: 0; }
+.dk-robi-hero .dk-toolbar > button { padding-block: .4rem; }

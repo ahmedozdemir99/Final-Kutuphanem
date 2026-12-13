@@ -261,7 +261,7 @@ export const LibraryView: React.FC = () => {
             <h1 className="font-serif-title text-[1.7rem] font-bold leading-tight tracking-[-0.035em] text-[#6B2735] dark:text-[#F2DDBB] sm:text-4xl">Kütüphanem</h1>
             <p className="mt-0.5 text-xs tabular-nums text-[#725F55] dark:text-[#C9B8AA]">{userBooks.length.toLocaleString('tr-TR')} eser</p>
           </div>
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Kütüphane işlemleri">
+          <div className="dk-action-row flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Kütüphane işlemleri">
             <button type="button" ref={managementButton} onClick={() => setShowManagement(value => !value)}
               aria-expanded={showManagement} aria-controls="library-management-panel" className={`${secondary} ${focus}`}>
               Yönet <ChevronDown aria-hidden="true" className={`size-3 shrink-0 ${showManagement ? 'rotate-180' : ''}`} />
@@ -275,7 +275,7 @@ export const LibraryView: React.FC = () => {
         <div id="library-management-panel" hidden={!showManagement}
           onKeyDown={event => { if (event.key === 'Escape') { setShowManagement(false); managementButton.current?.focus(); } }}
           className="rounded-xl border border-[#742C3C]/15 bg-white/60 p-2 dark:border-[#B79A63]/25 dark:bg-black/20">
-          <div className="flex flex-wrap gap-2">
+          <div className="dk-action-row grid grid-cols-2 gap-2">
             <button type="button" onClick={() => { setShowManagement(false); setShowCoverManager(true); }} className={`${secondary} ${focus}`}>
               <ImageIcon aria-hidden="true" className="size-4" /> Kapak Paneli
             </button>
@@ -309,7 +309,7 @@ export const LibraryView: React.FC = () => {
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#D6C1B2]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
-          <div className="flex items-center gap-1.5">
+          <div className="dk-action-row flex items-center gap-1.5">
             <button type="button" aria-expanded={showFilters} aria-controls="library-extra-filters" onClick={() => setShowFilters(value => !value)} className={`${secondary} ${focus}`}>
               <Filter aria-hidden="true" className="size-3.5" /> Filtreler{activeFilters > 0 ? ` (${activeFilters})` : ''}
             </button>

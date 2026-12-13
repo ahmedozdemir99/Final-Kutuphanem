@@ -629,7 +629,7 @@ export const ChatView: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start sm:self-center flex-wrap">
+          <div className="dk-toolbar flex items-stretch gap-2 self-start sm:self-center flex-wrap">
             {/* Eller Serbest Sesli Sohbet Toggle Butonu */}
             <button
               onClick={() => {
@@ -724,7 +724,7 @@ export const ChatView: React.FC = () => {
             <Globe className="w-3.5 h-3.5 text-amber-300" />
             <span>Düşünce & Kaynak Modu:</span>
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="dk-toolbar grid w-full grid-cols-3 items-stretch gap-1.5 sm:w-auto">
             <button
               type="button"
               onClick={() => setChatMode('deep')}

@@ -45,7 +45,8 @@ function SectionNavigation({ current, select, mobile = false }: {
             data-section={id}
             className="dk-nav-link">
             <Icon aria-hidden="true" />
-            <span>{label}</span>
+            <span className="dk-nav-long" data-has-short={mobile && id === 'library' ? 'true' : undefined}>{label}</span>
+            {mobile && id === 'library' && <span className="dk-nav-short" aria-hidden="true">Kitaplar</span>}
           </button>
         ))}
       </div>
@@ -140,7 +141,7 @@ function MainAppContent() {
           <SectionNavigation current={activeTab} select={setActiveTab} />
 
           {/* Right Header Action Controls */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="dk-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
             <PWAInstallButton />
 
             <button

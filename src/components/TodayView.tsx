@@ -436,7 +436,7 @@ export const TodayView: React.FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-2 w-full md:w-auto shrink-0">
+          <div className="dk-action-row grid grid-cols-2 gap-2 w-full md:w-auto shrink-0">
             {/* Elegant Green Quran Direct Access Button */}
             <button
               onClick={() => {
@@ -617,7 +617,7 @@ export const TodayView: React.FC = () => {
                         />
                       </div>
 
-                      <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-stretch gap-1.5 pt-1">
+                      <div className="dk-action-row grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-stretch gap-1.5 pt-1">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();

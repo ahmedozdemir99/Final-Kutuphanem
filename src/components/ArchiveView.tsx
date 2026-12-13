@@ -399,7 +399,7 @@ export const ArchiveView: React.FC = () => {
           )}
 
           {archiveSubTab === 'vocabulary' && (
-            <div className="grid grid-cols-2 gap-2 w-full sm:w-auto">
+            <div className="dk-action-row grid grid-cols-2 gap-2 w-full sm:w-auto">
               <button
                 onClick={() => setShowFlashcardModal(true)}
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#A78254]/30 bg-[#FCF6EC] px-3 py-2 text-center text-xs font-semibold text-[#6B2735] hover:bg-[#EEE0CD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/25 dark:bg-[#2A2023] dark:text-[#F2DDBB] dark:hover:bg-[#3B2B30] w-full sm:w-auto"
