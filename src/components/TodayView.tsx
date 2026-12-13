@@ -380,7 +380,7 @@ export const TodayView: React.FC = () => {
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
       {/* Header Banner */}
-      <div className="rounded-[1.4rem] border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FFFBF4] dark:bg-[#21191C] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d]">
+      <div className="dk-color-hero rounded-[1.4rem] border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FFFBF4] dark:bg-[#21191C] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d]">
         
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="flex-1 min-w-0">
@@ -499,7 +499,7 @@ export const TodayView: React.FC = () => {
       {/* 40-Page Target Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Main Compact & Elegant Target Progress */}
-        <div className="lg:col-span-1 bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-5 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-4">
+        <div data-color="gold" className="dk-color-panel lg:col-span-1 bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-5 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-serif-title font-bold text-base text-[#742C3C] dark:text-[#E6CA9C] flex items-center gap-2">
               <Target className="w-4 h-4 text-[#805A37] dark:text-[#E6CA9C]" />
@@ -545,7 +545,7 @@ export const TodayView: React.FC = () => {
         </div>
 
         {/* Currently Reading Books Carousel / Grid */}
-        <div className="lg:col-span-2 bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between">
+        <div data-color="blue" className="dk-color-panel lg:col-span-2 bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
             <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#E6CA9C] flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-[#805A37] dark:text-[#E6CA9C]" />
@@ -650,7 +650,7 @@ export const TodayView: React.FC = () => {
       <SmartBookRecommendations />
 
       {/* FEATURED MONTHLY AUTHOR & POPULAR 4 WORKS (Bulunduğumuz Ay Okuma Önerileri) */}
-      <div className="bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 lg:p-8 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-6">
+      <div data-color="plum" className="dk-color-panel bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 lg:p-8 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#A78254]/25 dark:border-[#B79A63]/25 pb-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#805A37] dark:text-[#E6CA9C] mb-1">

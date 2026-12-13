@@ -237,7 +237,7 @@ export const ExploreView: React.FC = () => {
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
       {/* Top Banner Navigation Toggles */}
-      <div className="rounded-[1.4rem] border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FFFBF4] dark:bg-[#21191C] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d]">
+      <div className="dk-color-hero rounded-[1.4rem] border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FFFBF4] dark:bg-[#21191C] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d]">
         <div className="flex flex-col justify-between gap-4 sm:gap-6">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#805A37] dark:text-[#E6CA9C] mb-1">
@@ -256,7 +256,7 @@ export const ExploreView: React.FC = () => {
           <div className="dk-action-row grid grid-cols-2 sm:grid-cols-4 items-stretch gap-1 p-1 bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-xl w-full">
             <button
               onClick={() => setExploreSubTab('curriculum')}
-              aria-pressed={exploreSubTab === 'curriculum'}
+              aria-pressed={exploreSubTab === 'curriculum'} data-color="blue"
               className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
                 exploreSubTab === 'curriculum'
                   ? 'bg-[#6B2735] text-white'
@@ -269,7 +269,7 @@ export const ExploreView: React.FC = () => {
 
             <button
               onClick={() => setExploreSubTab('quran')}
-              aria-pressed={exploreSubTab === 'quran'}
+              aria-pressed={exploreSubTab === 'quran'} data-color="green"
               className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
                 exploreSubTab === 'quran'
                   ? 'bg-[#6B2735] text-white'
@@ -282,7 +282,7 @@ export const ExploreView: React.FC = () => {
 
             <button
               onClick={() => setExploreSubTab('catalog')}
-              aria-pressed={exploreSubTab === 'catalog'}
+              aria-pressed={exploreSubTab === 'catalog'} data-color="rose"
               className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
                 exploreSubTab === 'catalog'
                   ? 'bg-[#6B2735] text-white'
@@ -295,7 +295,7 @@ export const ExploreView: React.FC = () => {
 
             <button
               onClick={() => setExploreSubTab('poets')}
-              aria-pressed={exploreSubTab === 'poets'}
+              aria-pressed={exploreSubTab === 'poets'} data-color="plum"
               className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
                 exploreSubTab === 'poets'
                   ? 'bg-[#6B2735] text-white'

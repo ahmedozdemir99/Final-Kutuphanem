@@ -60,7 +60,7 @@ export const StatsView: React.FC = () => {
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
       {/* Header Banner */}
-      <div className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023] relative overflow-hidden">
+      <div className="dk-color-hero space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023] relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 w-1/3 bg-[radial-gradient(circle,_var(--tw-gradient-stops))] from-[#B79A63]/10 to-transparent pointer-events-none" />
         
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 relative z-10">
@@ -89,25 +89,25 @@ export const StatsView: React.FC = () => {
 
       {/* Quick Metrics Grid */}
       <div className="grid min-w-0 grid-cols-2 gap-2 sm:gap-4 lg:grid-cols-4">
-        <div className="border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] min-w-0 rounded-xl p-3 sm:p-4 space-y-1">
+        <div data-color="rose" className="dk-color-panel dk-color-metric border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] min-w-0 rounded-xl p-3 sm:p-4 space-y-1">
           <span className="text-xs text-[#725F55] dark:text-[#C9B8AA] font-medium">Toplam Eser</span>
           <p className="text-2xl font-serif-title font-bold text-[#742C3C] dark:text-[#B79A63]">{totalBooks} Kitap</p>
           <p className="text-[11px] text-[#725F55] dark:text-[#C9B8AA]">{completedBooks} Tamamlanan</p>
         </div>
 
-        <div className="border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] min-w-0 rounded-xl p-3 sm:p-4 space-y-1">
+        <div data-color="blue" className="dk-color-panel dk-color-metric border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] min-w-0 rounded-xl p-3 sm:p-4 space-y-1">
           <span className="text-xs text-[#725F55] dark:text-[#C9B8AA] font-medium">Okunan Sayfa</span>
           <p className="text-2xl font-serif-title font-bold text-[#742C3C] dark:text-[#B79A63]">{totalPagesRead.toLocaleString('tr-TR')} syf</p>
           <p className="text-[11px] text-[#725F55] dark:text-[#C9B8AA]">Aktif Kütüphane</p>
         </div>
 
-        <div className="border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] min-w-0 rounded-xl p-3 sm:p-4 space-y-1">
+        <div data-color="green" className="dk-color-panel dk-color-metric border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] min-w-0 rounded-xl p-3 sm:p-4 space-y-1">
           <span className="text-xs text-[#725F55] dark:text-[#C9B8AA] font-medium">Okuma İstikrarı</span>
           <p className="text-2xl font-serif-title font-bold text-emerald-600 dark:text-emerald-400">Yüksek</p>
           <p className="text-[11px] text-[#725F55] dark:text-[#C9B8AA]">Son 7 Günlük Performans</p>
         </div>
 
-        <div className="border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] min-w-0 rounded-xl p-3 sm:p-4 space-y-1">
+        <div data-color="gold" className="dk-color-panel dk-color-metric border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20] min-w-0 rounded-xl p-3 sm:p-4 space-y-1">
           <span className="text-xs text-[#725F55] dark:text-[#C9B8AA] font-medium">En Çok Okunan Yazar</span>
           <p className="text-sm font-serif-title font-bold text-amber-600 dark:text-amber-400 mt-1 [overflow-wrap:anywhere]">Ahmet Hamdi Tanpınar</p>
           <p className="text-[11px] text-[#725F55] dark:text-[#C9B8AA]">Kütüphanede 3 Eser</p>

@@ -67,7 +67,7 @@ export const ProfileView: React.FC = () => {
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6" aria-label="Kütüphane profili">
       {/* Profile Header */}
-      <div className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023] flex flex-col items-stretch gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="dk-color-hero space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023] flex flex-col items-stretch gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex items-center gap-4">
             <div className="size-12 sm:size-16 rounded-xl bg-[#742C3C] text-[#B79A63] font-serif-title font-bold text-2xl flex items-center justify-center border border-[#B79A63]/35 shadow-sm overflow-hidden shrink-0">
               {currentUser?.photoURL ? (
@@ -196,7 +196,7 @@ export const ProfileView: React.FC = () => {
       {/* Accordion 1: Güvenli Çift Yönlü Eşitleme ve Bulut Kalıcılığı */}
       <div className="overflow-hidden rounded-xl border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20]">
         <button
-          onClick={() => setOpenSection(openSection === 'sync' ? null : 'sync')} aria-expanded={openSection === 'sync'}
+          data-color="blue" onClick={() => setOpenSection(openSection === 'sync' ? null : 'sync')} aria-expanded={openSection === 'sync'}
           className="flex min-h-14 w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-[#742C3C]/5 dark:hover:bg-white/5 sm:px-6"
         >
           <div className="flex items-center gap-3">
@@ -224,7 +224,7 @@ export const ProfileView: React.FC = () => {
       {/* Accordion 2: Profil Bilgilerim */}
       <div className="overflow-hidden rounded-xl border border-[#A78254]/25 bg-[#FFFCF7] dark:border-[#B79A63]/25 dark:bg-[#251D20]">
         <button
-          onClick={() => setOpenSection(openSection === 'info' ? null : 'info')} aria-expanded={openSection === 'info'}
+          data-color="green" onClick={() => setOpenSection(openSection === 'info' ? null : 'info')} aria-expanded={openSection === 'info'}
           className="flex min-h-14 w-full items-center justify-between gap-3 px-3 py-2.5 text-left transition-colors hover:bg-[#742C3C]/5 dark:hover:bg-white/5 sm:px-6"
         >
           <div className="flex items-center gap-3">

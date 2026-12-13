@@ -433,3 +433,49 @@ html {
 @media (min-width: 64rem) {
   .dk-today-card { padding-inline: 2rem; }
 }
+
+/* Color lives in functional accents; covers, copy and controls remain readable. */
+[data-color="rose"]  { --dk-card-color: #762F43; --dk-card-wash: #F7E1E7; }
+[data-color="blue"]  { --dk-card-color: #314F79; --dk-card-wash: #E0E9F8; }
+[data-color="green"] { --dk-card-color: #2C624D; --dk-card-wash: #E0F0DF; }
+[data-color="gold"]  { --dk-card-color: #764C1E; --dk-card-wash: #F6E7CC; }
+[data-color="plum"]  { --dk-card-color: #694265; --dk-card-wash: #EFE1F1; }
+.dark [data-color="rose"]  { --dk-card-color: #F2B7C7; --dk-card-wash: #512D39; }
+.dark [data-color="blue"]  { --dk-card-color: #B4CCEF; --dk-card-wash: #2C3C57; }
+.dark [data-color="green"] { --dk-card-color: #B6DEC6; --dk-card-wash: #2C4739; }
+.dark [data-color="gold"]  { --dk-card-color: #EDD1A2; --dk-card-wash: #4D3A2C; }
+.dark [data-color="plum"]  { --dk-card-color: #EAC1E8; --dk-card-wash: #4D3450; }
+
+.dk-editorial .dk-color-hero {
+  background: var(--dk-section-wash);
+  background: linear-gradient(135deg, var(--dk-section-wash) 7%, var(--dk-surface) 91%);
+  border-color: var(--dk-section-wash);
+  border-color: color-mix(in srgb, var(--dk-section-ink) 28%, var(--dk-section-wash));
+  box-shadow: inset 0 3px var(--dk-section-ink), var(--dk-elevation);
+}
+.dk-editorial .dk-color-panel {
+  background: var(--dk-card-wash);
+  background: linear-gradient(153deg, var(--dk-card-wash), var(--dk-surface) 93%);
+  border-color: var(--dk-card-wash);
+  border-color: color-mix(in srgb, var(--dk-card-color) 27%, var(--dk-card-wash));
+}
+.dk-editorial :is(.dk-color-panel h2, .dk-color-panel h3, .dk-color-metric .font-serif-title) {
+  color: var(--dk-card-color);
+}
+.dk-editorial button[data-color] {
+  color: var(--dk-card-color);
+  background-color: var(--dk-card-wash);
+  border-color: transparent;
+}
+.dk-editorial button[data-color][aria-pressed="true"] {
+  background-color: var(--dk-card-color);
+  color: #fff;
+  border-color: var(--dk-card-color);
+}
+.dark .dk-editorial button[data-color][aria-pressed="true"] { color: #241A20; }
+.dk-editorial button[data-color][aria-expanded="true"] { box-shadow: inset 3px 0 var(--dk-card-color); }
+.dk-editorial button[data-color]:hover { filter: brightness(.96); }
+.dark .dk-editorial button[data-color]:hover { filter: brightness(1.09); }
+.dk-today-wisdom { --today-card-bg: #FAEBD2; --today-card-chip: #EFD4AA; }
+.dk-today-quran { --today-card-bg: #E2F1DF; --today-card-chip: #C7E3C9; }
+.dk-robi-hero { background: linear-gradient(120deg, #652B37 13%, #743A3F 66%, #5D3444 100%); }

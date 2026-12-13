@@ -255,7 +255,7 @@ export const LibraryView: React.FC = () => {
 
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
-      <header className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023]">
+      <header className="dk-color-hero space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023]">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
           <div className="min-w-0">
             <h1 className="font-serif-title text-[1.7rem] font-bold leading-tight tracking-[-0.035em] text-[#6B2735] dark:text-[#F2DDBB] sm:text-4xl">Kütüphanem</h1>
@@ -299,8 +299,8 @@ export const LibraryView: React.FC = () => {
       <section aria-label="Kütüphane filtreleri" className="min-w-0 space-y-2.5">
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 sm:gap-2" aria-label="Okuma durumu">
           {statuses.map(({ value, label }) => (
-            <button type="button" key={value} aria-pressed={activeStatusTab === value} onClick={() => setActiveStatusTab(value)}
-              className={`flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border px-1 text-center text-[11px] font-semibold leading-tight sm:text-xs ${focus} ${activeStatusTab === value
+            <button type="button" key={value} data-color={value === 'reading' ? 'blue' : value === 'completed' ? 'green' : value === 'paused' ? 'gold' : value === 'want_to_read' ? 'plum' : 'rose'} aria-pressed={activeStatusTab === value} onClick={() => setActiveStatusTab(value)}
+              className={`dk-color-choice flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border px-1 text-center text-[11px] font-semibold leading-tight sm:text-xs ${focus} ${activeStatusTab === value
                 ? 'border-[#6B2735] bg-[#6B2735] text-white dark:border-[#E6CA9C]/30'
                 : 'border-[#742C3C]/15 bg-[#FCF6EC] text-[#5C3D43] hover:border-[#742C3C]/35 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:text-[#EAD8C9]'}`}>
               <span>{label}</span><span className="tabular-nums opacity-90">{counts[value]}</span>

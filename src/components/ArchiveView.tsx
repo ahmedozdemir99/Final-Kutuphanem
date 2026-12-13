@@ -305,7 +305,7 @@ export const ArchiveView: React.FC = () => {
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
       {/* Header Banner - Responsive Layout Fix */}
-      <div className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023]">
+      <div className="dk-color-hero space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023]">
         <div className="grid min-w-0 gap-3 sm:gap-4">
           <div>
             <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-widest text-[#775942] dark:text-[#D2B78E] mb-1">
@@ -323,7 +323,7 @@ export const ArchiveView: React.FC = () => {
           {/* Sub Navigation Segmented Control - Fixed Mobile Grid Layout */}
           <div className="grid min-w-0 grid-cols-3 items-stretch gap-1 rounded-xl border border-[#A78254]/25 bg-white/50 p-1 sm:w-fit sm:min-w-[22rem] dark:border-[#B79A63]/25 dark:bg-black/20">
             <button
-              onClick={() => setArchiveSubTab('quotes')}
+              onClick={() => setArchiveSubTab('quotes')} aria-pressed={archiveSubTab === 'quotes'} data-color="plum"
               className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
                 archiveSubTab === 'quotes'
                   ? 'bg-[#6B2735] text-white'
@@ -335,7 +335,7 @@ export const ArchiveView: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setArchiveSubTab('reviews')}
+              onClick={() => setArchiveSubTab('reviews')} aria-pressed={archiveSubTab === 'reviews'} data-color="blue"
               className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
                 archiveSubTab === 'reviews'
                   ? 'bg-[#6B2735] text-white'
@@ -347,7 +347,7 @@ export const ArchiveView: React.FC = () => {
             </button>
 
             <button
-              onClick={() => setArchiveSubTab('vocabulary')}
+              onClick={() => setArchiveSubTab('vocabulary')} aria-pressed={archiveSubTab === 'vocabulary'} data-color="green"
               className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
                 archiveSubTab === 'vocabulary'
                   ? 'bg-[#6B2735] text-white'
