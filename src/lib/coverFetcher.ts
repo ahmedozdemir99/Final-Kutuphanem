@@ -18,10 +18,11 @@ export function calculateMatchConfidence(
   if (isIsbnMatch) return 100;
   if (!matchedTitle) return 0;
 
-  const normalize = (str: string) => str.toLowerCase().replace(/[^\w\sğüşıöç]/gi, '').trim();
+  const normalize = (str: string) => str.normalize('NFC').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   const targetTitle = normalize(cleanTitleForSearch(bookTitle));
   const targetAuthor = normalize(bookAuthor);
   const candidateTitle = normalize(matchedTitle);
+  if (!targetTitle || !candidateTitle) return 0;
   const candidateAuthor = matchedAuthor ? normalize(matchedAuthor) : '';
 
   let score = 0;
@@ -87,7 +88,7 @@ export async function fetchCoverFromGoogleBooks(book: UserBook): Promise<CoverFe
               bookId: book.id,
               coverUrl: imageUrl,
               source: 'google_books',
-              confidence: Math.max(confidence, 60),
+              confidence,
               matchedTitle: volumeInfo.title,
               matchedAuthor: volumeInfo.authors?.join(', '),
               matchedIsbn: volumeInfo.industryIdentifiers?.[0]?.identifier
@@ -108,8 +109,9 @@ export async function fetchCoverFromOpenLibrary(book: UserBook): Promise<CoverFe
     const cleanAuthor = book.author && book.author !== 'Bilinmiyor' ? book.author : '';
 
     if (book.isbn && book.isbn.trim().length >= 10) {
-      const cleanIsbn = book.isbn.trim().replace(/-/g, '');
-      const coverUrl = `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg`;
+      const cleanIsbn = book.isbn.trim().replace(/[-\s]/g, '');
+      if (!/^(?:\d{9}[\dXx]|\d{13})$/.test(cleanIsbn)) return null;
+      const coverUrl = `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg?default=false`;
       
       const testRes = await fetch(coverUrl, { method: 'HEAD' });
       if (testRes.ok) {
@@ -144,7 +146,7 @@ export async function fetchCoverFromOpenLibrary(book: UserBook): Promise<CoverFe
               bookId: book.id,
               coverUrl,
               source: 'open_library',
-              confidence: Math.max(confidence, 50),
+              confidence,
               matchedTitle: docItem.title,
               matchedAuthor: docItem.author_name?.join(', ')
             };

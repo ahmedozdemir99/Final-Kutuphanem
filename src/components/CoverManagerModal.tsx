@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { findSmartCoverForBook, isBookMissingCover } from '../lib/coverFetcher';
+import { recoverCoverFromAttachedPdf } from '../lib/pdfCoverRecovery';
+import { restoreLocalBookMedia } from '../lib/bookMedia';
 import { UserBook } from '../types';
 
 interface CoverManagerModalProps {
@@ -21,6 +23,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
   
   // Auto-completion state
   const [isAutoRunning, setIsAutoRunning] = useState(false);
+  const [runMode, setRunMode] = useState<'local'|'online'>('local');
   const [progressPercent, setProgressPercent] = useState(0);
   const [autoReport, setAutoReport] = useState<{ found: number; missing: number } | null>(null);
 
@@ -57,39 +60,48 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
     return true;
   });
 
-  const handleRunAutoCompletion = async () => {
+  const handleRunAutoCompletion = async (useOnline: boolean) => {
+    if (isAutoRunning) return;
+    setRunMode(useOnline ? 'online' : 'local');
     setIsAutoRunning(true);
     setProgressPercent(0);
     setAutoReport(null);
-
-    const booksMissing = userBooks.filter(b => isBookMissingCover(b));
-    
-    if (booksMissing.length === 0) {
-      setIsAutoRunning(false);
-      setAutoReport({ found: 0, missing: 0 });
-      return;
-    }
-
-    let foundCounter = 0;
-    let missingCounter = 0;
-
-    for (let i = 0; i < booksMissing.length; i++) {
-      const book = booksMissing[i];
-      // Force refetch from Google Books & Open Library
-      const res = await findSmartCoverForBook(book, true);
-      
-      if (res && res.coverUrl) {
-        if (await updateBookCover(book.id, res.coverUrl, res.source, res.confidence)) foundCounter++;
-        else missingCounter++;
-      } else {
-        missingCounter++;
+    const booksMissing = userBooks.filter(isBookMissingCover);
+    let found = 0;
+    try {
+      for (let i = 0; i < booksMissing.length; i++) {
+        const book = booksMissing[i];
+        try {
+          // The old cover might still be stored under this book or a merged book's ID.
+          const hydrated = await restoreLocalBookMedia(book);
+          if (hydrated.fileStorageUrl?.startsWith('blob:') && hydrated.fileStorageUrl !== book.fileStorageUrl) {
+            URL.revokeObjectURL(hydrated.fileStorageUrl);
+          }
+          let saved = false;
+          if (hydrated.coverUrl?.startsWith('data:image/') &&
+              !hydrated.coverUrl.startsWith('data:image/svg')) {
+            saved = await updateBookCover(book.id, hydrated.coverUrl, book.coverSource === 'user' ? 'user' : 'embedded', 100, true);
+          }
+          if (!saved) {
+            const localPage = await recoverCoverFromAttachedPdf(book);
+            if (localPage) saved = await updateBookCover(book.id, localPage, 'embedded', 100, true);
+          }
+          if (!saved && useOnline) {
+            const match = await findSmartCoverForBook(book, true);
+            if (match && match.confidence === 100 && match.coverUrl) {
+              saved = await updateBookCover(book.id, match.coverUrl, match.source, match.confidence, true);
+            }
+          }
+          if (saved) found++;
+        } catch {
+          // A damaged PDF or one failed write must not stop other books.
+        }
+        setProgressPercent(Math.round(((i + 1) / booksMissing.length) * 100));
       }
-
-      setProgressPercent(Math.round(((i + 1) / booksMissing.length) * 100));
+    } finally {
+      setIsAutoRunning(false);
+      setAutoReport({ found, missing: booksMissing.length - found });
     }
-
-    setIsAutoRunning(false);
-    setAutoReport({ found: foundCounter, missing: missingCounter });
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, bookId: string) => {
@@ -190,13 +202,18 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                   <span>Otomatik Kapak Bulma ve Tamamlama</span>
                 </h3>
                 <p className="text-xs text-white/80">
-                  Google Books & Open Library servislerini tarayarak <strong>{missingCount} adet eksik kapaklı kitabı</strong> otomatik olarak arayıp tamamlayın.
+                  <strong>{missingCount} eksik kapak.</strong> Önce bu cihazda kayıtlı kapakları ve PDF’lerin ilk sayfasını kullanın. İsteğe bağlı çevrimiçi arama yalnızca tam eşleşen kitapları ekler.
                 </p>
               </div>
 
               <button
-                onClick={handleRunAutoCompletion}
-                disabled={isAutoRunning}
+                onClick={() => void handleRunAutoCompletion(false)}
+                disabled={isAutoRunning || !missingCount}
+                className="px-5 py-3 rounded-xl bg-white text-[#742C3C] font-bold text-xs disabled:opacity-50"
+              >PDF ve kayıtlı kapaklardan tamamla</button>
+              <button
+                onClick={() => void handleRunAutoCompletion(true)}
+                disabled={isAutoRunning || !missingCount}
                 className="px-5 py-3 rounded-xl bg-[#B79A63] text-slate-900 font-bold text-xs hover:bg-[#a38752] transition-colors flex items-center justify-center gap-2 shrink-0 shadow-lg"
               >
                 <RefreshCw className={`w-4 h-4 ${isAutoRunning ? 'animate-spin' : ''}`} />
@@ -208,7 +225,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
             {isAutoRunning && (
               <div className="space-y-1.5 pt-2">
                 <div className="flex justify-between text-xs font-semibold">
-                  <span>Google Books & Open Library Taranıyor...</span>
+                  <span>{runMode === 'local' ? 'Cihazdaki kapaklar ve PDF’ler taranıyor…' : 'Kayıtlı ve çevrimiçi kapaklar kontrol ediliyor…'}</span>
                   <span>%{progressPercent}</span>
                 </div>
                 <div className="w-full bg-black/30 h-2.5 rounded-full overflow-hidden">
@@ -225,7 +242,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
               <div className="p-3 bg-white/10 rounded-xl text-xs flex items-center gap-2 animate-in fade-in">
                 <CheckCircle2 className="w-4 h-4 text-[#B79A63]" />
                 <span>
-                  Kapak taraması tamamlandı! <strong>{autoReport.found}</strong> adet kapak bulundu ve IndexedDB hafızasına aktarıldı. ({autoReport.missing} kapak için manuel arama seçeneğini kullanabilirsiniz)
+                  <strong>{autoReport.found}</strong> kapak kaydedildi. {autoReport.missing > 0 ? autoReport.missing + ' kitap için kapak hâlâ eksik.' : 'Eksik kapak kalmadı.'}
                 </span>
               </div>
             )}

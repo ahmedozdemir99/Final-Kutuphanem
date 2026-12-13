@@ -1,3 +1,4 @@
+import { isBookMissingCover } from '../lib/coverFetcher';
 import { MANUAL_CLOUD_BACKUP_LIMIT_MESSAGE, measureManualCloudBackup } from '../lib/manualCloudBackup';
 import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
@@ -69,7 +70,7 @@ interface AppContextType {
   deleteBookFromLibrary: (bookId: string) => void;
   logReadingSession: (bookId: string, pagesRead: number) => void;
   attachBookFile: (bookId: string, fileBlob: File) => Promise<string>;
-  updateBookCover: (bookId: string, newCoverUrl: string, source?: string, confidence?: number) => Promise<boolean>;
+  updateBookCover: (bookId: string, newCoverUrl: string, source?: string, confidence?: number, missingOnly?: boolean) => Promise<boolean>;
   updateBookTags: (bookId: string, tags: string[]) => void;
 
   // Archive Handlers
@@ -832,7 +833,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Firestore writes are now deferred to throttled background sync
   };
 
-  const updateBookCover = async (bookId: string, newCoverUrl: string, source: string = 'user', confidence: number = 100) => {
+  const updateBookCover = async (bookId: string, newCoverUrl: string, source: string = 'user', confidence: number = 100, missingOnly: boolean = false) => {
+    const canWrite = () => userBooksRef.current.some(book => book.id === bookId && (!missingOnly || isBookMissingCover(book)));
+    if (!canWrite()) return false;
     let finalCoverUrl = newCoverUrl;
     if (newCoverUrl && typeof newCoverUrl === 'string' && newCoverUrl.startsWith('data:image')) {
       try {
@@ -842,6 +845,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
 
+    if (!canWrite()) return false;
     if (coverPriority(finalCoverUrl) > 0) {
       try {
         await saveCoverToIDB(bookId, finalCoverUrl);
