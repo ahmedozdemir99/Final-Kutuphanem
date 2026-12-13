@@ -5,13 +5,17 @@ export async function recoverCoverFromAttachedPdf(book: UserBook): Promise<strin
   const ids = [book.id, ...(book.localMediaIds ?? [])];
   const media = await readPortableMedia(ids);
   const file = ids.map(id => media.get(id)?.file).find(file => file?.fileType === 'pdf');
-  if (!file || file.blob.size > 128 * 1024 * 1024) return null;
+  return file ? renderPdfFirstPageAsCover(file.blob) : null;
+}
+
+export async function renderPdfFirstPageAsCover(blob: Blob): Promise<string | null> {
+  if (blob.size < 5 || blob.size > 128 * 1024 * 1024) return null;
   const [pdf, worker] = await Promise.all([
     import('pdfjs-dist'),
     import('pdfjs-dist/build/pdf.worker.min.mjs?url')
   ]);
   pdf.GlobalWorkerOptions.workerSrc ||= worker.default;
-  const bytes = new Uint8Array(await file.blob.arrayBuffer());
+  const bytes = new Uint8Array(await blob.arrayBuffer());
   if (new TextDecoder().decode(bytes.subarray(0, 5)) !== '%PDF-') return null;
   const task = pdf.getDocument({ data: bytes, enableXfa: false });
   let timeout: ReturnType<typeof setTimeout> | undefined;

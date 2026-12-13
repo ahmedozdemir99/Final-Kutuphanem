@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { 
   X, Image as ImageIcon, Sparkles, RefreshCw, CheckCircle2, 
   AlertCircle, Upload, Search, Link as LinkIcon, ShieldCheck, Download, Layers
@@ -8,6 +8,21 @@ import { findSmartCoverForBook, isBookMissingCover } from '../lib/coverFetcher';
 import { recoverCoverFromAttachedPdf } from '../lib/pdfCoverRecovery';
 import { restoreLocalBookMedia } from '../lib/bookMedia';
 import { UserBook } from '../types';
+import { listPhonePdfBookIds } from '../lib/phonePdfFolder';
+import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
+import { PhonePdfCoverPreview } from './PhonePdfCoverPreview';
+
+async function verifyOnlineImage(url: string) {
+  if (!url.startsWith('https://')) return false;
+  const image = new Image();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    image.src = url;
+    return await Promise.race([image.decode().then(() => image.naturalWidth >= 100 && image.naturalHeight >= 125),
+      new Promise<false>(resolve => { timer = setTimeout(() => resolve(false), 7000); })]);
+  } catch { return false; }
+  finally { clearTimeout(timer); }
+}
 
 interface CoverManagerModalProps {
   isOpen: boolean;
@@ -17,7 +32,7 @@ interface CoverManagerModalProps {
 export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, onClose }) => {
   const { userBooks, updateBookCover, attachBookFile } = useApp();
   
-  const [activeFilter, setActiveFilter] = useState<'all' | 'missing' | 'embedded' | 'external'>('all');
+  const [activeFilter, setActiveFilter] = useState<'all' | 'missing' | 'embedded' | 'external' | 'temporary' | 'phone'>('all');
   const [searchTerm, setSearchTerm] = useState('');
   const [pdfAttachSuccess, setPdfAttachSuccess] = useState<string | null>(null);
   
@@ -25,7 +40,8 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
   const [isAutoRunning, setIsAutoRunning] = useState(false);
   const [runMode, setRunMode] = useState<'local'|'online'>('local');
   const [progressPercent, setProgressPercent] = useState(0);
-  const [autoReport, setAutoReport] = useState<{ found: number; missing: number } | null>(null);
+  const onlineChecked = useRef(new Set<string>());
+  const [autoReport, setAutoReport] = useState<{ found: number; missing: number; scanned: number } | null>(null);
 
   // Single book edit state
   const [editingBook, setEditingBook] = useState<UserBook | null>(null);
@@ -33,14 +49,24 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
   const [isSearchingApi, setIsSearchingApi] = useState(false);
   const [apiResults, setApiResults] = useState<any[]>([]);
 
+  const [phoneBooks, setPhoneBooks] = useState<Set<string>>(new Set());
+  const temporaryIds = useMemo(() => isOpen
+    ? new Set(userBooks.filter(b => isTemporaryBookCover(b.coverUrl)).map(b => b.id))
+    : new Set<string>(), [userBooks, isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+    let disposed = false;
+    listPhonePdfBookIds().then(ids => { if (!disposed) setPhoneBooks(ids); });
+    return () => { disposed = true; };
+  }, [isOpen]);
   if (!isOpen) return null;
 
   // Stats calculation using isBookMissingCover
   const totalBooks = userBooks.length;
   const missingCount = userBooks.filter(b => isBookMissingCover(b)).length;
-  const embeddedCount = userBooks.filter(b => b.coverSource === 'embedded' || (b.coverUrl && b.coverUrl.startsWith('data:'))).length;
+  const embeddedCount = userBooks.filter(b => !temporaryIds.has(b.id) && (b.coverSource === 'embedded' || b.coverUrl?.startsWith('data:'))).length;
   const externalCount = userBooks.filter(b => b.coverSource === 'google_books' || b.coverSource === 'open_library' || b.coverSource === 'user').length;
-  const withCoverCount = totalBooks - missingCount;
+  const withCoverCount = totalBooks - missingCount - temporaryIds.size;
 
   // Filter books
   const filteredBooks = userBooks.filter(b => {
@@ -48,14 +74,14 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
     const isEmbedded = b.coverSource === 'embedded' || (b.coverUrl && b.coverUrl.startsWith('data:'));
     const isExternal = b.coverSource === 'google_books' || b.coverSource === 'open_library' || b.coverSource === 'user';
 
-    if (activeFilter === 'missing') return isMissing;
-    if (activeFilter === 'embedded') return isEmbedded;
-    if (activeFilter === 'external') return isExternal;
-    
-    if (searchTerm) {
-      const q = searchTerm.toLowerCase();
-      return b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q) || (b.isbn && b.isbn.includes(q));
-    }
+    if (activeFilter === 'missing' && !isMissing) return false;
+    if (activeFilter === 'embedded' && (!isEmbedded || temporaryIds.has(b.id))) return false;
+    if (activeFilter === 'external' && !isExternal) return false;
+    if (activeFilter === 'temporary' && !temporaryIds.has(b.id)) return false;
+    if (activeFilter === 'phone' && !phoneBooks.has(b.id) && !b.localMediaIds?.some(id => phoneBooks.has(id))) return false;
+    const q = searchTerm.trim().toLocaleLowerCase('tr');
+    if (q) return b.title.toLocaleLowerCase('tr').includes(q) ||
+      b.author.toLocaleLowerCase('tr').includes(q) || !!b.isbn?.includes(q);
 
     return true;
   });
@@ -66,12 +92,23 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
     setIsAutoRunning(true);
     setProgressPercent(0);
     setAutoReport(null);
-    const booksMissing = userBooks.filter(isBookMissingCover);
+    const booksMissing = useOnline
+      ? userBooks.filter(book => (isBookMissingCover(book) || temporaryIds.has(book.id)) && !onlineChecked.current.has(book.id))
+          .sort((a, b) => Number(b.status === 'reading') - Number(a.status === 'reading')).slice(0, 20)
+      : userBooks.filter(isBookMissingCover);
     let found = 0;
     try {
       for (let i = 0; i < booksMissing.length; i++) {
         const book = booksMissing[i];
         try {
+          if (useOnline) {
+            onlineChecked.current.add(book.id);
+            const match = await findSmartCoverForBook(book, true);
+            if (match && match.confidence >= 80 && match.coverUrl && await verifyOnlineImage(match.coverUrl)) {
+              if (await updateBookCover(book.id, match.coverUrl, match.source, match.confidence, 'temporary-or-missing')) found++;
+            }
+            continue;
+          }
           // The old cover might still be stored under this book or a merged book's ID.
           const hydrated = await restoreLocalBookMedia(book);
           if (hydrated.fileStorageUrl?.startsWith('blob:') && hydrated.fileStorageUrl !== book.fileStorageUrl) {
@@ -86,21 +123,16 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
             const localPage = await recoverCoverFromAttachedPdf(book);
             if (localPage) saved = await updateBookCover(book.id, localPage, 'embedded', 100, true);
           }
-          if (!saved && useOnline) {
-            const match = await findSmartCoverForBook(book, true);
-            if (match && match.confidence === 100 && match.coverUrl) {
-              saved = await updateBookCover(book.id, match.coverUrl, match.source, match.confidence, true);
-            }
-          }
           if (saved) found++;
         } catch {
           // A damaged PDF or one failed write must not stop other books.
+        } finally {
+          setProgressPercent(Math.round(((i + 1) / booksMissing.length) * 100));
         }
-        setProgressPercent(Math.round(((i + 1) / booksMissing.length) * 100));
       }
     } finally {
       setIsAutoRunning(false);
-      setAutoReport({ found, missing: booksMissing.length - found });
+      setAutoReport({ found, missing: booksMissing.length - found, scanned: booksMissing.length });
     }
   };
 
@@ -173,7 +205,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
             </div>
 
             <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm">
-              <p className="text-[11px] text-slate-500 font-semibold">Kapağı Var</p>
+              <p className="text-[11px] text-slate-500 font-semibold">Geçici Olmayan Kapak</p>
               <p className="text-2xl font-bold font-serif-title text-emerald-600 dark:text-emerald-400">{withCoverCount}</p>
             </div>
 
@@ -183,7 +215,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
             </div>
 
             <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm">
-              <p className="text-[11px] text-slate-500 font-semibold">API Bağlantılı</p>
+              <p className="text-[11px] text-slate-500 font-semibold">Çevrimiçi Kapak</p>
               <p className="text-2xl font-bold font-serif-title text-blue-600 dark:text-blue-400">{externalCount}</p>
             </div>
 
@@ -202,7 +234,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                   <span>Otomatik Kapak Bulma ve Tamamlama</span>
                 </h3>
                 <p className="text-xs text-white/80">
-                  <strong>{missingCount} eksik kapak.</strong> Önce bu cihazda kayıtlı kapakları ve PDF’lerin ilk sayfasını kullanın. İsteğe bağlı çevrimiçi arama yalnızca tam eşleşen kitapları ekler.
+                  <strong>{missingCount} eksik, {temporaryIds.size} geçici kapak.</strong> Önce bu cihazda kayıtlı kapakları ve PDF’lerin ilk sayfasını kullanın. Çevrimiçi tarama sıradaki 20 kitabı kontrol eder. ISBN zorunlu değil; eser ve yazar en az %80 eşleşmeli.
                 </p>
               </div>
 
@@ -213,11 +245,11 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
               >PDF ve kayıtlı kapaklardan tamamla</button>
               <button
                 onClick={() => void handleRunAutoCompletion(true)}
-                disabled={isAutoRunning || !missingCount}
+                disabled={isAutoRunning || !userBooks.some(b => (isBookMissingCover(b) || temporaryIds.has(b.id)) && !onlineChecked.current.has(b.id))}
                 className="px-5 py-3 rounded-xl bg-[#B79A63] text-slate-900 font-bold text-xs hover:bg-[#a38752] transition-colors flex items-center justify-center gap-2 shrink-0 shadow-lg"
               >
                 <RefreshCw className={`w-4 h-4 ${isAutoRunning ? 'animate-spin' : ''}`} />
-                <span>{isAutoRunning ? 'Kapaklar Taranıyor...' : 'Otomatik Kapak Aramasını Başlat'}</span>
+                <span>{isAutoRunning ? 'Kapaklar Taranıyor...' : 'Çevrimiçi kapak tara (20 kitap)'}</span>
               </button>
             </div>
 
@@ -242,7 +274,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
               <div className="p-3 bg-white/10 rounded-xl text-xs flex items-center gap-2 animate-in fade-in">
                 <CheckCircle2 className="w-4 h-4 text-[#B79A63]" />
                 <span>
-                  <strong>{autoReport.found}</strong> kapak kaydedildi. {autoReport.missing > 0 ? autoReport.missing + ' kitap için kapak hâlâ eksik.' : 'Eksik kapak kalmadı.'}
+                  <strong>{autoReport.scanned} kitap tarandı, {autoReport.found} kapak kaydedildi.</strong> {autoReport.missing > 0 && autoReport.missing + ' kitap bu turda eşleşmedi.'}
                 </span>
               </div>
             )}
@@ -250,7 +282,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
 
           {/* Search & Tabs */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <div className="flex bg-black/5 dark:bg-white/5 p-1 rounded-xl w-full md:w-auto text-xs font-semibold">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-1 bg-black/5 dark:bg-white/5 p-1 rounded-xl w-full md:w-auto text-xs font-semibold">
               <button
                 onClick={() => setActiveFilter('all')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${activeFilter === 'all' ? 'bg-[#742C3C] text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}`}
@@ -273,7 +305,15 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                 onClick={() => setActiveFilter('external')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${activeFilter === 'external' ? 'bg-[#742C3C] text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}`}
               >
-                API Eşleşen ({externalCount})
+                Çevrimiçi ({externalCount})
+              </button>
+              <button type="button" aria-pressed={activeFilter === 'temporary'} onClick={() => setActiveFilter('temporary')}
+                className={`min-h-10 rounded-lg px-2 ${activeFilter === 'temporary' ? 'bg-[#742C3C] text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                Geçici Kapaklar ({temporaryIds.size})
+              </button>
+              <button type="button" aria-pressed={activeFilter === 'phone'} onClick={() => setActiveFilter('phone')}
+                className={`min-h-10 rounded-lg px-2 ${activeFilter === 'phone' ? 'bg-[#742C3C] text-white' : 'text-slate-700 dark:text-slate-300'}`}>
+                Telefondaki PDF’ler ({phoneBooks.size})
               </button>
             </div>
 
@@ -317,11 +357,11 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                     
                     <div className="flex items-center gap-2">
                       <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        isMissing ? 'bg-rose-500/10 text-rose-600' :
+                        isMissing ? 'bg-rose-500/10 text-rose-600' : temporaryIds.has(book.id) ? 'bg-orange-500/10 text-orange-700 dark:text-orange-300' :
                         book.coverSource === 'embedded' ? 'bg-amber-500/10 text-amber-600' :
                         'bg-blue-500/10 text-blue-600'
                       }`}>
-                        {isMissing ? 'Eksik Kapak' : book.coverSource === 'embedded' ? 'Gömülü' : 'API Eşleşti'}
+                        {isMissing ? 'Eksik Kapak' : temporaryIds.has(book.id) ? 'Geçici Kapak' : book.coverSource === 'embedded' ? 'Gömülü' : 'Bağlı kapak'}
                       </span>
                       {book.isbn && (
                         <span className="text-[10px] text-slate-400 font-mono">ISBN: {book.isbn}</span>
@@ -344,7 +384,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
         {/* Edit Cover Sub-Modal */}
         {editingBook && (
           <div className="fixed inset-0 z-60 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#1E1E1E] w-full max-w-lg p-6 rounded-3xl shadow-2xl space-y-5 border border-[#B79A63]/40 animate-in zoom-in-95 duration-200">
+            <div className="bg-white dark:bg-[#1E1E1E] w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6 rounded-3xl shadow-2xl space-y-5 border border-[#B79A63]/40 animate-in zoom-in-95 duration-200">
               <div className="flex justify-between items-center border-b border-black/10 dark:border-white/10 pb-3">
                 <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63]">
                   Manuel Kapak Yükle: {editingBook.title}
@@ -356,6 +396,14 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
 
               {/* Cover options */}
               <div className="space-y-4 text-xs">
+                {(isBookMissingCover(editingBook) || temporaryIds.has(editingBook.id)) && (() => {
+                  const phoneId = [editingBook.id, ...(editingBook.localMediaIds ?? [])].find(id => phoneBooks.has(id));
+                  return phoneId ? <PhonePdfCoverPreview key={editingBook.id} bookId={phoneId} onApply={async cover => {
+                    const ok = await updateBookCover(editingBook.id, cover, 'embedded', 100, 'temporary-or-missing');
+                    if (ok) setEditingBook(null);
+                    return ok;
+                  }} /> : null;
+                })()}
                 {/* Google Images Direct Search Button */}
                 <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-900/10 to-indigo-900/10 border border-blue-500/20 space-y-2">
                   <div className="flex items-center justify-between">

@@ -59,7 +59,12 @@ export async function disconnectPhonePdfFolder() {
   selectedFiles.clear();
 }
 
-export async function openPhonePdf(bookId: string) {
+export async function listPhonePdfBookIds(): Promise<Set<string>> {
+  const saved = await loadPhonePdfFolder();
+  return new Set([...(saved?.links.map(link => link.bookId) ?? []), ...selectedFiles.keys()]);
+}
+
+export async function getPhonePdfFile(bookId: string): Promise<File | null> {
   try {
     let f = selectedFiles.get(bookId);
     if (!f) {
@@ -69,7 +74,11 @@ export async function openPhonePdf(bookId: string) {
       f = await (await saved.folder.getFileHandle(link.name)).getFile();
     }
     const head = await f.slice(0, 1024).text();
-    if (!head.includes('%PDF-')) return null;
-    return {objectUrl: URL.createObjectURL(f), fileName: f.name, fileType: 'pdf' as const};
+    return head.includes('%PDF-') ? f : null;
   } catch { return null; }
+}
+
+export async function openPhonePdf(bookId: string) {
+  const f = await getPhonePdfFile(bookId);
+  return f ? {objectUrl: URL.createObjectURL(f), fileName: f.name, fileType: 'pdf' as const} : null;
 }

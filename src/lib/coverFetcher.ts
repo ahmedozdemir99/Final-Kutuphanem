@@ -8,42 +8,57 @@ export function cleanTitleForSearch(title: string): string {
     .trim();
 }
 
+function normalized(value: string): string {
+  return value.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '')
+    .replace(/ı/g, 'i').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+
+function similarity(a: string, b: string): number {
+  if (!a || !b) return 0;
+  let row = Array.from({length:b.length + 1}, (_, i) => i);
+  for (let i=1; i<=a.length; ++i) {
+    const next = [i];
+    for (let j=1; j<=b.length; ++j) next[j] = Math.min(next[j-1]+1,row[j]+1,row[j-1]+Number(a[i-1]!==b[j-1]));
+    row = next;
+  }
+  return 100 * (1 - row[b.length]/Math.max(a.length,b.length));
+}
+
+function volumeIn(title: string): string | undefined {
+  const roman: Record<string,string> = {i:'1',ii:'2',iii:'3',iv:'4',v:'5',vi:'6',vii:'7',viii:'8',ix:'9',x:'10'};
+  const s = normalized(title);
+  const token = s.match(/\b(?:cilt|cild|volume|vol) (\d+|[ivx]{1,5})\b/)?.[1]
+    ?? s.match(/\b(\d+|[ivx]{1,5}) (?:cilt|cild|volume|vol)\b/)?.[1];
+  return token ? (roman[token] ?? token) : undefined;
+}
+
+function normalizedAuthor(value: string) {
+  const a = normalized(value).replace(/\b(?:imam|imami|hazretleri|bediuzzaman)\b/g, '').replace(/ +/g,' ').trim();
+  return ['bilinmiyor','anonim','unknown','yazar'].includes(a) ? '' : a;
+}
+
 export function calculateMatchConfidence(
-  bookTitle: string,
-  bookAuthor: string,
-  matchedTitle?: string,
-  matchedAuthor?: string,
-  isIsbnMatch?: boolean
+  bookTitle: string, bookAuthor: string, matchedTitle?: string, matchedAuthor?: string,
+  isIsbnMatch = false, declaredVolume?: number
 ): number {
+  const required = declaredVolume ? String(declaredVolume) : volumeIn(bookTitle);
+  const offered = matchedTitle ? volumeIn(matchedTitle) : undefined;
+  if (required && offered && required !== offered) return 0;
   if (isIsbnMatch) return 100;
-  if (!matchedTitle) return 0;
+  if (!matchedTitle || !matchedAuthor || (required && !offered)) return 0;
+  const t1 = normalized(bookTitle);
+  const t2 = normalized(matchedTitle);
+  // Subtitle differences are acceptable; unrelated titles and authors are not.
+  const base1 = normalized(bookTitle.split(/[:(]/, 1)[0]);
+  const base2 = normalized(matchedTitle.split(/[:(]/, 1)[0]);
+  const titleScore = Math.max(similarity(t1,t2), base1.length >= 8 && base2.length >= 8 ? similarity(base1,base2) : 0);
+  const actual = normalizedAuthor(bookAuthor);
+  const authorScore = Math.max(...matchedAuthor.split(/[,;]+/).map(author => similarity(actual,normalizedAuthor(author))));
+  return Math.floor(Math.min(titleScore,authorScore)+1e-8);
+}
 
-  const normalize = (str: string) => str.normalize('NFC').toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-  const targetTitle = normalize(cleanTitleForSearch(bookTitle));
-  const targetAuthor = normalize(bookAuthor);
-  const candidateTitle = normalize(matchedTitle);
-  if (!targetTitle || !candidateTitle) return 0;
-  const candidateAuthor = matchedAuthor ? normalize(matchedAuthor) : '';
-
-  let score = 0;
-
-  if (targetTitle === candidateTitle) {
-    score += 60;
-  } else if (candidateTitle.includes(targetTitle) || targetTitle.includes(candidateTitle)) {
-    score += 40;
-  }
-
-  if (targetAuthor && candidateAuthor) {
-    if (targetAuthor === candidateAuthor) {
-      score += 40;
-    } else if (candidateAuthor.includes(targetAuthor) || targetAuthor.includes(candidateAuthor)) {
-      score += 25;
-    }
-  } else {
-    score += 20;
-  }
-
-  return Math.min(100, score);
+async function fetchCatalog(url: string, method = 'GET') {
+  return fetch(url, { method, signal: AbortSignal.timeout(7_000) });
 }
 
 export async function fetchCoverFromGoogleBooks(book: UserBook): Promise<CoverFetchResult | null> {
@@ -52,16 +67,16 @@ export async function fetchCoverFromGoogleBooks(book: UserBook): Promise<CoverFe
     const cleanAuthor = book.author && book.author !== 'Bilinmiyor' ? book.author : '';
 
     const queries: string[] = [];
-    if (book.isbn && book.isbn.trim().length >= 10) {
-      queries.push(`isbn:${book.isbn.trim()}`);
-    }
+    const isbn = book.isbn?.replace(/[-\s]/g,'');
+    if (isbn && /^(?:\d{9}[\dXx]|\d{13})$/.test(isbn)) queries.push(`isbn:${isbn}`);
     if (cleanTitle) {
       queries.push(encodeURIComponent(`${cleanTitle} ${cleanAuthor}`.trim()));
       queries.push(encodeURIComponent(cleanTitle));
     }
 
     for (const q of queries) {
-      const res = await fetch(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=5`);
+      const res = await fetchCatalog(`https://www.googleapis.com/books/v1/volumes?q=${q}&maxResults=5`);
+      if (res.status === 429 || res.status === 403) break;
       if (!res.ok) continue;
 
       const data = await res.json();
@@ -74,16 +89,16 @@ export async function fetchCoverFromGoogleBooks(book: UserBook): Promise<CoverFe
           let imageUrl = imageLinks.thumbnail || imageLinks.smallThumbnail || imageLinks.medium || imageLinks.large;
           imageUrl = imageUrl.replace('http://', 'https://');
 
-          const isIsbnMatch = !!(book.isbn && volumeInfo.industryIdentifiers?.some((id: any) => id.identifier === book.isbn));
+          const isIsbnMatch = !!(isbn && volumeInfo.industryIdentifiers?.some((id: any) => id.identifier === isbn));
           const confidence = calculateMatchConfidence(
             book.title,
             book.author,
-            volumeInfo.title,
+            [volumeInfo.title, volumeInfo.subtitle].filter(Boolean).join(': '),
             volumeInfo.authors ? volumeInfo.authors.join(', ') : '',
-            isIsbnMatch
+            isIsbnMatch, book.volumeNumber
           );
 
-          if (confidence >= 15 || isIsbnMatch) {
+          if (confidence >= 80) {
             return {
               bookId: book.id,
               coverUrl: imageUrl,
@@ -110,10 +125,10 @@ export async function fetchCoverFromOpenLibrary(book: UserBook): Promise<CoverFe
 
     if (book.isbn && book.isbn.trim().length >= 10) {
       const cleanIsbn = book.isbn.trim().replace(/[-\s]/g, '');
-      if (!/^(?:\d{9}[\dXx]|\d{13})$/.test(cleanIsbn)) return null;
+      if (/^(?:\d{9}[\dXx]|\d{13})$/.test(cleanIsbn)) {
       const coverUrl = `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg?default=false`;
       
-      const testRes = await fetch(coverUrl, { method: 'HEAD' });
+      const testRes = await fetchCatalog(coverUrl, 'HEAD');
       if (testRes.ok) {
         return {
           bookId: book.id,
@@ -123,25 +138,26 @@ export async function fetchCoverFromOpenLibrary(book: UserBook): Promise<CoverFe
           matchedIsbn: cleanIsbn
         };
       }
+      }
     }
 
     const query = encodeURIComponent(`${cleanTitle} ${cleanAuthor}`.trim());
-    const res = await fetch(`https://openlibrary.org/search.json?q=${query}&limit=5`);
+    const res = await fetchCatalog(`https://openlibrary.org/search.json?q=${query}&limit=5`);
     if (!res.ok) return null;
 
     const data = await res.json();
     if (data.docs && data.docs.length > 0) {
       for (const docItem of data.docs) {
         if (docItem.cover_i) {
-          const coverUrl = `https://covers.openlibrary.org/b/id/${docItem.cover_i}-L.jpg`;
+          const coverUrl = `https://covers.openlibrary.org/b/id/${docItem.cover_i}-L.jpg?default=false`;
           const confidence = calculateMatchConfidence(
             book.title,
             book.author,
             docItem.title,
-            docItem.author_name ? docItem.author_name.join(', ') : ''
+            docItem.author_name ? docItem.author_name.join(', ') : '', false, book.volumeNumber
           );
 
-          if (confidence >= 15) {
+          if (confidence >= 80) {
             return {
               bookId: book.id,
               coverUrl,
@@ -163,8 +179,12 @@ export async function fetchCoverFromOpenLibrary(book: UserBook): Promise<CoverFe
 export function isBookMissingCover(book: UserBook): boolean {
   if (!book.coverUrl || book.coverUrl.trim() === '') return true;
   if (book.coverSource === 'missing') return true;
-  if (book.coverUrl.includes('placeholder') || book.coverUrl.includes('default')) return true;
-  if (book.coverUrl.includes('unsplash.com')) return true;
+  if (book.coverUrl.startsWith('data:image/')) return false;
+  // Open Library's ?default=false means reject a missing image, not that
+  // a successful cover URL is a default/placeholder illustration.
+  const path = book.coverUrl.split(/[?#]/, 1)[0].toLowerCase();
+  if (path.includes('placeholder') || /(?:^|[\/_-])default(?:[.\/_-]|$)/.test(path)) return true;
+  if (path.includes('unsplash.com')) return true;
   return false;
 }
 
@@ -181,13 +201,13 @@ export async function findSmartCoverForBook(book: UserBook, forceRefetch: boolea
 
   // 1. Query Google Books API with multi-pass search
   const googleRes = await fetchCoverFromGoogleBooks(book);
-  if (googleRes && googleRes.confidence >= 40) {
+  if (googleRes && googleRes.confidence >= 80) {
     return googleRes;
   }
 
   // 2. Query Open Library
   const openLibRes = await fetchCoverFromOpenLibrary(book);
-  if (openLibRes && openLibRes.confidence >= 40) {
+  if (openLibRes && openLibRes.confidence >= 80) {
     return openLibRes;
   }
 
