@@ -433,8 +433,8 @@ export const TodayView: React.FC = () => {
             >
               {isWisdomCopied ? (
                 <>
-                  <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-300" />
-                  <span className="text-[#735C5F] dark:text-[#C7B1AE]">Kopyalandı</span>
+                  <Check className="w-3 h-3" />
+                  <span>Kopyalandı</span>
                 </>
               ) : (
                 <>
@@ -446,15 +446,15 @@ export const TodayView: React.FC = () => {
           </div>
         </div>
 
-        <p className="text-sm md:text-base text-[#512632] dark:text-[#F3E1D3] font-serif italic leading-relaxed pt-0.5">
+        <p className="text-sm md:text-base font-serif leading-relaxed pt-0.5">
           "{activeWisdom.text}"
         </p>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#BE996A]/30 pt-2 text-[11px] dark:border-[#DABC8D]/30">
-          <span className="text-[#735C5F] dark:text-[#C7B1AE] text-[10px] font-mono">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-current/25 pt-2 text-[11px]">
+          <span className="dk-wisdom-meta text-[10px] font-mono">
             {getWisdomDateLabel(wisdomDate)}
           </span>
-          <span className="font-semibold text-[#805A37] dark:text-[#E6CA9C] font-serif">
+          <span className="dk-wisdom-meta font-semibold font-serif">
             — {activeWisdom.source}
           </span>
         </div>
@@ -665,23 +665,20 @@ export const TodayView: React.FC = () => {
             </p>
           </div>
 
-          {/* Yazarı Değiştir 🔄 Button */}
+          {/* Change the featured author. */}
           <button
-            onClick={handleNextAuthor}
+            onClick={handleNextAuthor} data-action-color="blue"
             className="min-h-11 px-3 rounded-lg border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] hover:bg-[#F3E7D5] dark:bg-[#2B2125] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] flex items-center justify-center gap-2 shrink-0"
             title="Farklı bir öneri yazarı göster"
           >
-            <RefreshCw className="w-4 h-4 text-slate-950 animate-spin-once" />
-            <span>Yazarı Değiştir 🔄</span>
+            <RefreshCw className="w-4 h-4 animate-spin-once" />
+            <span>Yazarı Değiştir</span>
           </button>
         </div>
 
         {/* Author Quote & Bio Banner */}
         <div className="p-4 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col md:flex-row items-center gap-4">
-          <div className="w-16 h-16 rounded-full overflow-hidden shrink-0 border-2 border-[#B79A63] shadow-md bg-[#742C3C] text-white flex items-center justify-center font-bold font-serif-title text-xl">
-            {activeFeaturedAuthor.name[0]}
-          </div>
-          <div className="flex-1 text-center md:text-left space-y-1">
+          <div className="flex-1 space-y-1">
             <p className="font-serif italic text-sm text-[#742C3C] dark:text-[#E6CA9C] font-bold">
               "{activeFeaturedAuthor.quote}"
             </p>

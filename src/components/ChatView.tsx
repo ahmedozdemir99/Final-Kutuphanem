@@ -647,6 +647,8 @@ export const ChatView: React.FC = () => {
                   ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-300 font-bold animate-pulse' 
                   : 'bg-white/10 hover:bg-white/20 text-amber-200 border border-white/10'
               }`}
+              data-action-color={voiceChatMode ? "gold" : "blue"}
+              aria-pressed={voiceChatMode}
               title="Açıldığında karşılıklı konuşma tamamen sesli ve eller serbest olarak devam eder"
             >
               <Headphones className="w-3.5 h-3.5" />
@@ -661,6 +663,8 @@ export const ChatView: React.FC = () => {
                   ? 'bg-amber-300 text-slate-950 font-bold' 
                   : 'bg-white/10 hover:bg-white/20 text-amber-200 border border-white/10'
               }`}
+              data-action-color={showVoiceSettings ? "gold" : "green"}
+              aria-expanded={showVoiceSettings}
               title="Doğal ve Estetik Ses Tonu Seçimi"
             >
               <Sliders className="w-3.5 h-3.5" />
@@ -670,9 +674,11 @@ export const ChatView: React.FC = () => {
             {/* RAG Katmanı Detay Butonu */}
             <button
               onClick={() => setShowRagDetails(!showRagDetails)}
+              data-action-color={showRagDetails ? "gold" : "blue"}
+              aria-expanded={showRagDetails}
               className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-amber-200 border border-white/10 flex items-center gap-1.5 transition-all"
             >
-              <Database className="w-3.5 h-3.5 text-amber-300" />
+              <Database className="w-3.5 h-3.5" />
               <span>Kaynaklar & Mod</span>
             </button>
 
@@ -1011,8 +1017,8 @@ export const ChatView: React.FC = () => {
 
             <div className={`min-w-0 max-w-[85%] break-words p-3 sm:p-4 rounded-2xl text-xs md:text-sm leading-relaxed shadow-xs transition-all relative group ${
               msg.role === 'user'
-                ? 'bg-[#742C3C] text-white rounded-tr-none shadow-rose-950/20'
-                : 'bg-[#F5EBDB] dark:bg-[#322528] text-slate-800 dark:text-slate-200 rounded-tl-none border border-black/5 dark:border-white/5 font-serif'
+                ? 'dk-robi-user-message rounded-tr-none shadow-rose-950/20'
+                : 'dk-robi-reply rounded-tl-none border font-serif'
             }`}>
               {/* Message Header with Read Aloud Button for Robi */}
               {msg.role === 'model' && (
@@ -1020,7 +1026,7 @@ export const ChatView: React.FC = () => {
                   <span className="text-[11px] font-sans font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1">
                     <span>Robi Bilge Sincap</span>
                     {activeSpeakingIdx === idx && isSpeaking && (
-                      <span className="flex items-center gap-0.5 text-emerald-600 animate-pulse text-[10px]">
+                      <span className="flex items-center gap-0.5 text-emerald-800 dark:text-emerald-200 animate-pulse text-[10px]">
                         <Radio className="w-3 h-3 animate-spin" />
                         <span>Seslendiriliyor...</span>
                       </span>
@@ -1137,6 +1143,7 @@ export const ChatView: React.FC = () => {
         <button
           type="button"
           onClick={toggleListening}
+          data-action-color={isListening ? "red" : "gold"}
           className={`p-2.5 rounded-xl transition-all shadow-md active:scale-90 flex items-center justify-center relative shrink-0 ${
             isListening 
               ? 'bg-rose-600 text-white animate-pulse ring-4 ring-rose-400/50' 
@@ -1169,10 +1176,10 @@ export const ChatView: React.FC = () => {
           type="submit"
           disabled={isLoading || !inputMessage.trim()}
           className="p-2.5 rounded-xl bg-[#742C3C] hover:bg-[#4B1E2B] disabled:opacity-50 text-white transition-all shadow-md active:scale-95 flex items-center gap-1.5 shrink-0"
-          title="Mesaj Gönder"
+          title="Mesaj Gönder" data-action-color="red"
         >
           <span className="text-xs font-bold hidden sm:inline">Gönder</span>
-          <Send className="w-4 h-4 text-[#B79A63]" />
+          <Send className="w-4 h-4" />
         </button>
       </form>
     </div>

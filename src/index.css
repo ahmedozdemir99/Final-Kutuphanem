@@ -607,3 +607,54 @@ html {
 
 /* Keep app copy upright without changing the contents of imported books. */
 #root :is(.italic, em, i) { font-style: normal; }
+
+/* Strong, distinguishable section identity; labels remain visible in both themes. */
+[data-section="today"]   { --dk-section-solid: #82441E; }
+[data-section="library"] { --dk-section-solid: #A0283B; }
+[data-section="explore"] { --dk-section-solid: #0A5D53; }
+[data-section="archive"] { --dk-section-solid: #674074; }
+[data-section="stats"]   { --dk-section-solid: #225F91; }
+[data-section="chat"]    { --dk-section-solid: #222F51; }
+[data-section="profile"] { --dk-section-solid: #536422; }
+[data-section="chat"]   { --dk-section-ink: #263B69; --dk-section-wash: #DCE6F8; }
+.dark [data-section="chat"] { --dk-section-ink: #BDCEF1; --dk-section-wash: #273650; }
+.dk-editorial .dk-nav-link { color: var(--dk-section-ink); }
+.dk-editorial .dk-nav-link[aria-current="page"] {
+  color: #FFFAF5;
+  background: var(--dk-section-solid);
+  box-shadow: none;
+}
+.dk-editorial .dk-nav-link[aria-current="page"] svg { color: currentColor; }
+.dk-section-main { background: linear-gradient(180deg, var(--dk-section-wash), transparent 14rem); }
+.dk-editorial .dk-color-hero {
+  background: linear-gradient(135deg, var(--dk-section-wash) 27%, var(--dk-surface) 96%);
+  box-shadow: inset 0 4px var(--dk-section-solid), var(--dk-elevation);
+}
+.dk-editorial .dk-today-wisdom {
+  --today-card-ink: #FFF5E7;
+  --today-card-line: #AB7886;
+  --today-card-chip: #F3DBC2;
+  background: linear-gradient(135deg, #632545, #782D50);
+  color: var(--today-card-ink);
+}
+.dk-editorial .dk-today-wisdom .dk-today-card-label {
+  color: #52253C;
+  border-color: transparent;
+}
+.dk-editorial .dk-today-wisdom .dk-wisdom-meta { color: #F5D9C5; }
+.dk-editorial .dk-robi-hero {
+  background: linear-gradient(128deg, #202D4F, #263C69 65%, #243453);
+  border-color: #6078A6;
+}
+.dk-editorial .dk-robi-hero .dk-toolbar > button[data-action-color] { border-color: #ADBDE17A; }
+.dk-editorial .dk-robi-user-message { background: #87283E; color: #FFFAF5; }
+.dk-editorial .dk-robi-reply {
+  background: #E7EFFA;
+  color: #20324A;
+  border-color: #A8BBD7;
+}
+.dark .dk-editorial .dk-robi-reply {
+  background: #293D60;
+  color: #F0F5FF;
+  border-color: #6D84AD;
+}
