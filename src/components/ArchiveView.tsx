@@ -1,14 +1,9 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState } from 'react';
 import { 
   Archive, FileText, Quote as QuoteIcon, BookMarked, Plus, Star, Search, 
-  Trash2, Share2, Sparkles, Check, Download, RotateCw, X, Palette, Square, Circle 
+  Trash2, RotateCw, X 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { Quotation } from '../types';
-
-type PosterTheme = 'gold' | 'burgundy' | 'midnight' | 'parchment';
-type CornerStyle = 'rounded' | 'square';
-
 export const ArchiveView: React.FC = () => {
   const { 
     userBooks, 
@@ -31,14 +26,6 @@ export const ArchiveView: React.FC = () => {
   const [showAddReviewModal, setShowAddReviewModal] = useState<boolean>(false);
   const [showAddQuoteModal, setShowAddQuoteModal] = useState<boolean>(false);
   const [showAddWordModal, setShowAddWordModal] = useState<boolean>(false);
-  const [selectedQuoteForCard, setSelectedQuoteForCard] = useState<Quotation | null>(null);
-  
-  // Quote Poster Canvas States
-  const [quoteTheme, setQuoteTheme] = useState<PosterTheme>('burgundy');
-  const [quoteCornerStyle, setQuoteCornerStyle] = useState<CornerStyle>('rounded');
-  const [downloadingQuote, setDownloadingQuote] = useState<boolean>(false);
-  const quoteCanvasRef = useRef<HTMLCanvasElement | null>(null);
-
   const [flashcardIndex, setFlashcardIndex] = useState<number>(0);
   const [showFlashcardMeaning, setShowFlashcardMeaning] = useState<boolean>(false);
   const [showFlashcardModal, setShowFlashcardModal] = useState<boolean>(false);
@@ -115,171 +102,6 @@ export const ArchiveView: React.FC = () => {
 
     setShowAddWordModal(false);
     setNewWord({ word: '', meaning: '', exampleSentence: '', sourceBookTitle: userBooks[0]?.title || '' });
-  };
-
-  // Helper function to draw rounded rect path on canvas
-  const drawRoundedRect = (
-    ctx: CanvasRenderingContext2D, 
-    x: number, 
-    y: number, 
-    w: number, 
-    h: number, 
-    r: number
-  ) => {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.arcTo(x + w, y, x + w, y + h, r);
-    ctx.arcTo(x + w, y + h, x, y + h, r);
-    ctx.arcTo(x, y + h, x, y, r);
-    ctx.arcTo(x, y, x + w, y, r);
-    ctx.closePath();
-  };
-
-  // Render Quote Poster on Canvas
-  const renderQuotePoster = () => {
-    if (!selectedQuoteForCard) return;
-    const canvas = quoteCanvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const width = 1080;
-    const height = 1350;
-    canvas.width = width;
-    canvas.height = height;
-
-    // Backgrounds
-    if (quoteTheme === 'gold') {
-      const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, '#0F3223');
-      grad.addColorStop(0.5, '#044B35');
-      grad.addColorStop(1, '#02281C');
-      ctx.fillStyle = grad;
-    } else if (quoteTheme === 'burgundy') {
-      const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, '#4B1E2B');
-      grad.addColorStop(0.5, '#742C3C');
-      grad.addColorStop(1, '#2E1019');
-      ctx.fillStyle = grad;
-    } else if (quoteTheme === 'midnight') {
-      const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, '#141414');
-      grad.addColorStop(1, '#050505');
-      ctx.fillStyle = grad;
-    } else { // parchment
-      const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, '#FDFBF7');
-      grad.addColorStop(1, '#F3ECE0');
-      ctx.fillStyle = grad;
-    }
-    ctx.fillRect(0, 0, width, height);
-
-    const isDark = quoteTheme !== 'parchment';
-    const primaryColor = isDark ? '#D4AF37' : '#742C3C';
-    const textColor = isDark ? '#FFFFFF' : '#2C2523';
-    const subTextColor = isDark ? '#E2C068' : '#B79A63';
-
-    // Borders
-    ctx.strokeStyle = primaryColor;
-    if (quoteCornerStyle === 'rounded') {
-      ctx.lineWidth = 6;
-      drawRoundedRect(ctx, 45, 45, width - 90, height - 90, 36);
-      ctx.stroke();
-
-      ctx.lineWidth = 2;
-      drawRoundedRect(ctx, 60, 60, width - 120, height - 120, 24);
-      ctx.stroke();
-    } else {
-      ctx.lineWidth = 6;
-      ctx.strokeRect(45, 45, width - 90, height - 90);
-
-      ctx.lineWidth = 2;
-      ctx.strokeRect(60, 60, width - 120, height - 120);
-    }
-
-    // Header
-    ctx.fillStyle = primaryColor;
-    ctx.font = 'bold 24px Georgia, serif';
-    ctx.textAlign = 'center';
-    ctx.fillText('D İ J İ T A L   K Ü T Ü P H A N E M', width / 2, 140);
-
-    ctx.font = 'italic 18px Georgia, serif';
-    ctx.fillStyle = subTextColor;
-    ctx.fillText('Kişisel Alıntı ve İlham Kartı', width / 2, 175);
-
-    // Quote Mark
-    ctx.font = 'bold 160px Georgia, serif';
-    ctx.fillStyle = isDark ? 'rgba(212, 175, 55, 0.18)' : 'rgba(116, 44, 60, 0.15)';
-    ctx.fillText('“', width / 2, 340);
-
-    // Quote Text Body
-    ctx.fillStyle = textColor;
-    ctx.font = 'italic 34px Georgia, serif';
-
-    const words = selectedQuoteForCard.quoteText.split(' ');
-    let line = '';
-    const lines: string[] = [];
-    const maxW = 860;
-
-    for (let n = 0; n < words.length; n++) {
-      const testLine = line + words[n] + ' ';
-      const metrics = ctx.measureText(testLine);
-      if (metrics.width > maxW && n > 0) {
-        lines.push(line);
-        line = words[n] + ' ';
-      } else {
-        line = testLine;
-      }
-    }
-    lines.push(line);
-
-    let currentY = 440;
-    const maxL = Math.min(12, lines.length);
-    for (let i = 0; i < maxL; i++) {
-      ctx.fillText(`"${lines[i].trim()}"`, width / 2, currentY);
-      currentY += 52;
-    }
-
-    // Author & Book Info
-    currentY += 40;
-    ctx.font = 'bold 30px Georgia, serif';
-    ctx.fillStyle = primaryColor;
-    ctx.fillText(`— ${selectedQuoteForCard.author}`, width / 2, currentY);
-
-    currentY += 36;
-    ctx.font = '18px Georgia, serif';
-    ctx.fillStyle = subTextColor;
-    ctx.fillText(`${selectedQuoteForCard.bookTitle}${selectedQuoteForCard.pageNumber ? ` · Sayfa ${selectedQuoteForCard.pageNumber}` : ''}`, width / 2, currentY);
-
-    // Footer
-    ctx.fillStyle = primaryColor;
-    ctx.font = 'bold 16px Georgia, serif';
-    ctx.fillText('DİJİTAL KÜTÜPHANEM · 40 YILLIK OKUMA MÜFREDATI', width / 2, height - 120);
-  };
-
-  useEffect(() => {
-    renderQuotePoster();
-  }, [selectedQuoteForCard, quoteTheme, quoteCornerStyle]);
-
-  const handleDownloadQuotePNG = () => {
-    const canvas = quoteCanvasRef.current;
-    if (!canvas) return;
-    setDownloadingQuote(true);
-
-    try {
-      const dataUrl = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      const safeAuthor = (selectedQuoteForCard?.author || 'Alinti').replace(/[^a-zA-Z0-9]/g, '_');
-      link.download = `Alinti_Karti_${safeAuthor}.png`;
-      link.href = dataUrl;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setTimeout(() => setDownloadingQuote(false), 800);
-    }
   };
 
   // Filtered Lists
@@ -432,7 +254,7 @@ export const ArchiveView: React.FC = () => {
             filteredQuotes.map(q => (
               <div 
                 key={q.id}
-                className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-5 md:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-4 hover:border-[#A78254]/45 transition-colors"
+                className="dk-archive-entry dk-archive-quote bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-5 md:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-4 hover:border-[#A78254]/45 transition-colors"
               >
                 <div className="space-y-3">
                   <div className="flex justify-between items-start">
@@ -445,14 +267,14 @@ export const ArchiveView: React.FC = () => {
 
                     <button
                       onClick={() => deleteQuotation(q.id)}
-                      className="p-1 rounded text-slate-400 hover:text-rose-600 transition-colors"
+                      className="p-2 rounded text-rose-800 hover:bg-rose-100 dark:text-rose-200 dark:hover:bg-rose-950 transition-colors"
                       title="Sil"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
 
-                  <blockquote className="font-serif-title italic text-base leading-relaxed text-slate-800 dark:text-slate-200 border-l-4 border-[#742C3C] dark:border-[#B79A63] pl-4 py-1">
+                  <blockquote className="font-serif-title text-base leading-relaxed text-slate-800 dark:text-slate-200 border-l-4 border-[#742C3C] dark:border-[#B79A63] pl-4 py-1">
                     "{q.quoteText}"
                   </blockquote>
 
@@ -467,14 +289,6 @@ export const ArchiveView: React.FC = () => {
                   <span className="text-[10px] text-[#725F55] dark:text-[#C9B8AA]">
                     {new Date(q.createdAt).toLocaleDateString('tr-TR')}
                   </span>
-
-                  <button
-                    onClick={() => setSelectedQuoteForCard(q)}
-                    className="px-3 py-1.5 rounded-xl bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63] text-xs font-semibold hover:bg-[#742C3C]/20 transition-all flex items-center gap-1.5 active:scale-95"
-                  >
-                    <Share2 className="w-3.5 h-3.5" />
-                    <span>Görsel Poster Oluştur (PNG)</span>
-                  </button>
                 </div>
               </div>
             ))
@@ -494,7 +308,7 @@ export const ArchiveView: React.FC = () => {
             filteredReviews.map(r => (
               <div 
                 key={r.id}
-                className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-3"
+                className="dk-archive-entry dk-archive-review bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-3"
               >
                 <div className="flex justify-between items-start">
                   <div>
@@ -504,7 +318,7 @@ export const ArchiveView: React.FC = () => {
                     <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">{r.author}</p>
                   </div>
 
-                  <div className="flex items-center gap-1 bg-amber-500/10 text-amber-600 px-2.5 py-1 rounded-full text-xs font-bold">
+                  <div className="flex items-center gap-1 bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 px-2.5 py-1 rounded-full text-xs font-bold">
                     <Star className="w-3.5 h-3.5 fill-current" />
                     <span>{r.rating} / 5</span>
                   </div>
@@ -516,7 +330,7 @@ export const ArchiveView: React.FC = () => {
 
                 <div className="flex justify-between items-center text-[10px] text-[#725F55] dark:text-[#C9B8AA] pt-2 border-t border-black/5">
                   <span>Tarih: {new Date(r.createdAt).toLocaleDateString('tr-TR')}</span>
-                  <button onClick={() => deleteReview(r.id)} className="text-rose-500 hover:underline">
+                  <button onClick={() => deleteReview(r.id)} className="font-semibold text-rose-800 dark:text-rose-200 hover:underline">
                     İncelemeyi Sil
                   </button>
                 </div>
@@ -538,7 +352,7 @@ export const ArchiveView: React.FC = () => {
             filteredWords.map(v => (
               <div 
                 key={v.id}
-                className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-5 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-3"
+                className="dk-archive-entry dk-archive-word bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-5 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-3"
               >
                 <div>
                   <div className="flex justify-between items-start mb-1">
@@ -548,7 +362,7 @@ export const ArchiveView: React.FC = () => {
                     <button
                       onClick={() => toggleVocabularyLearned(v.id)}
                       className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors ${
-                        v.isLearned ? 'bg-emerald-500/10 text-emerald-600' : 'bg-amber-500/10 text-amber-600'
+                        v.isLearned ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200' : 'bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200'
                       }`}
                     >
                       {v.isLearned ? 'Öğrenildi' : 'Öğrenilecek'}
@@ -568,117 +382,13 @@ export const ArchiveView: React.FC = () => {
 
                 <div className="flex justify-between items-center text-[10px] text-[#725F55] dark:text-[#C9B8AA] pt-2 border-t border-black/5">
                   <span>{v.sourceBookTitle || 'Genel Okuma'}</span>
-                  <button onClick={() => deleteVocabularyItem(v.id)} className="text-rose-500 hover:underline">
+                  <button onClick={() => deleteVocabularyItem(v.id)} className="font-semibold text-rose-800 dark:text-rose-200 hover:underline">
                     Sil
                   </button>
                 </div>
               </div>
             ))
           )}
-        </div>
-      )}
-
-      {/* SHAREABLE QUOTE POSTER GENERATOR MODAL (With Theme & Corner Selection) */}
-      {selectedQuoteForCard && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#FFFCF7] dark:bg-[#251D20] rounded-3xl p-6 md:p-8 max-w-xl w-full max-h-[calc(100dvh-2rem)] overflow-y-auto shadow-xl border border-black/10 dark:border-white/10 my-8">
-            <div className="flex justify-between items-center mb-4 pb-2 border-b border-black/10 dark:border-white/10">
-              <div className="flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-[#B79A63]" />
-                <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63]">
-                  Görsel Alıntı Posteri (PNG)
-                </h3>
-              </div>
-              <button onClick={() => setSelectedQuoteForCard(null)} className="p-1 rounded hover:bg-black/5">
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {/* Poster Controls */}
-            <div className="space-y-3 mb-4">
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#725F55] dark:text-[#C9B8AA] mb-1.5 flex items-center gap-1">
-                  <Palette className="w-3.5 h-3.5 text-[#B79A63]" />
-                  <span>Poster Teması:</span>
-                </label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                  <button
-                    onClick={() => setQuoteTheme('burgundy')}
-                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold ${quoteTheme === 'burgundy' ? 'bg-[#742C3C] text-white ring-2 ring-[#742C3C]' : 'bg-slate-100 dark:bg-slate-800'}`}
-                  >
-                    Bordo Büyü
-                  </button>
-                  <button
-                    onClick={() => setQuoteTheme('gold')}
-                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold ${quoteTheme === 'gold' ? 'bg-[#0F3223] text-[#D4AF37] ring-2 ring-[#D4AF37]' : 'bg-slate-100 dark:bg-slate-800'}`}
-                  >
-                    Zümrüt & Altın
-                  </button>
-                  <button
-                    onClick={() => setQuoteTheme('midnight')}
-                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold ${quoteTheme === 'midnight' ? 'bg-[#141414] text-white ring-2 ring-slate-400' : 'bg-slate-100 dark:bg-slate-800'}`}
-                  >
-                    Gece Zifir
-                  </button>
-                  <button
-                    onClick={() => setQuoteTheme('parchment')}
-                    className={`px-2 py-1.5 rounded-lg text-xs font-semibold ${quoteTheme === 'parchment' ? 'bg-[#FDFBF7] text-[#2C2523] ring-2 ring-[#742C3C]' : 'bg-slate-100 dark:bg-slate-800'}`}
-                  >
-                    Parşömen
-                  </button>
-                </div>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold uppercase tracking-wider text-[#725F55] dark:text-[#C9B8AA] mb-1.5 flex items-center gap-1">
-                  <Square className="w-3.5 h-3.5 text-[#B79A63]" />
-                  <span>Köşe Şekli:</span>
-                </label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    onClick={() => setQuoteCornerStyle('rounded')}
-                    className={`p-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 ${quoteCornerStyle === 'rounded' ? 'bg-[#742C3C]/10 text-[#742C3C] border border-[#742C3C]' : 'bg-slate-100 dark:bg-slate-800'}`}
-                  >
-                    <Circle className="w-3.5 h-3.5 fill-current opacity-60" />
-                    <span>Yuvarlak Köşeli</span>
-                  </button>
-                  <button
-                    onClick={() => setQuoteCornerStyle('square')}
-                    className={`p-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 ${quoteCornerStyle === 'square' ? 'bg-[#742C3C]/10 text-[#742C3C] border border-[#742C3C]' : 'bg-slate-100 dark:bg-slate-800'}`}
-                  >
-                    <Square className="w-3.5 h-3.5" />
-                    <span>Keskin / Dik Köşeli</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-
-            {/* Live Canvas Preview */}
-            <div className="flex justify-center bg-slate-900 p-3 rounded-2xl mb-4 max-h-[360px] overflow-y-auto">
-              <canvas 
-                ref={quoteCanvasRef}
-                className={`max-w-full h-auto shadow-2xl border border-white/10 ${quoteCornerStyle === 'rounded' ? 'rounded-2xl' : 'rounded-none'}`}
-                style={{ maxHeight: '320px' }}
-              />
-            </div>
-
-            <div className="flex gap-2">
-              <button
-                onClick={() => setSelectedQuoteForCard(null)}
-                className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300"
-              >
-                Kapat
-              </button>
-              <button
-                onClick={handleDownloadQuotePNG}
-                disabled={downloadingQuote}
-                className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#742C3C] hover:bg-[#4B1E2B] text-white flex items-center justify-center gap-1.5 shadow-md active:scale-95"
-              >
-                <Download className="w-4 h-4 text-current" />
-                <span>{downloadingQuote ? 'Hazırlanıyor...' : 'PNG Olarak İndir (HD)'}</span>
-              </button>
-            </div>
-          </div>
         </div>
       )}
 

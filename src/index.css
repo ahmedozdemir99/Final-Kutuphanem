@@ -656,3 +656,18 @@ html {
   color: #F0F5FF;
   border-color: #6D84AD;
 }
+
+/* Distinct readable surfaces for text kept in Archive and Poetry. */
+.dk-editorial .dk-archive-entry {
+  background: var(--dk-entry-paper);
+  border-color: var(--dk-entry-edge);
+  border-inline-start-width: 3px;
+}
+.dk-archive-quote  { --dk-entry-paper: #FBEAF0; --dk-entry-edge: #A65772; }
+.dk-archive-review { --dk-entry-paper: #EAF1FB; --dk-entry-edge: #577CAB; }
+.dk-archive-word   { --dk-entry-paper: #E9F3E9; --dk-entry-edge: #568364; }
+.dark .dk-archive-quote  { --dk-entry-paper: #35232F; --dk-entry-edge: #C4849E; }
+.dark .dk-archive-review { --dk-entry-paper: #23344E; --dk-entry-edge: #7098C5; }
+.dark .dk-archive-word   { --dk-entry-paper: #23392D; --dk-entry-edge: #72A882; }
+.dk-poem-reading { background: #F5E5F0; border-color: #B4789C; color: #38213C; }
+.dark .dk-poem-reading { background: #39263F; border-color: #AC7FBA; color: #FFF2FB; }

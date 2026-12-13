@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { 
   Compass, Search, Filter, BookPlus, UserCheck, Feather, GraduationCap, 
-  ChevronRight, ChevronDown, Check, Sparkles, BookOpen, User, Copy, Quote, Heart, ArrowRight, Library, Volume2, Calendar, Award, CheckCircle2, Play, Download, Image as ImageIcon, X, RefreshCw 
+  ChevronRight, ChevronDown, Check, Sparkles, BookOpen, User, Copy, Quote, Heart, ArrowRight, Library, Volume2, Calendar, Award, CheckCircle2, Play, Download, X, RefreshCw 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CatalogBook, Poet, Poem, UserBook } from '../types';
@@ -15,7 +15,6 @@ import {
 
 import { getFull256PoetryCollection } from '../data/poetryData';
 import { QuranSection } from './QuranSection';
-import { PoemPosterModal } from './PoemPosterModal';
 import { BookCoverImage } from './BookCoverImage';
 
 // Avatar component with graceful fallback to initials badge
@@ -62,7 +61,6 @@ export const ExploreView: React.FC = () => {
   // Selected Detail States
   const [selectedPoet, setSelectedPoet] = useState<Poet | null>(null);
   const [selectedPoem, setSelectedPoem] = useState<{ poem: Poem; poetName: string } | null>(null);
-  const [showPosterModal, setShowPosterModal] = useState<{ poem: Poem; poetName: string } | null>(null);
   const [addedSuccessBookId, setAddedSuccessBookId] = useState<string | null>(null);
 
   // Accordion Expand/Collapse States for 4-Year Curriculum (Year -> Month -> Week)
@@ -763,7 +761,7 @@ export const ExploreView: React.FC = () => {
               </button>
             </div>
 
-            <div className="p-6 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] font-serif-title text-sm whitespace-pre-line leading-relaxed text-slate-800 dark:text-slate-200 max-h-80 overflow-y-auto italic border border-black/5">
+            <div className="dk-poem-reading p-6 rounded-2xl font-serif-title text-base whitespace-pre-line leading-relaxed max-h-80 overflow-y-auto border">
               {selectedPoem.poem.content}
             </div>
 
@@ -772,32 +770,24 @@ export const ExploreView: React.FC = () => {
                 onClick={() => {
                   navigator.clipboard.writeText(`${selectedPoem.poem.title}\n\n${selectedPoem.poem.content}\n\n- ${selectedPoem.poetName}`);
                   alert('Şiir panoya kopyalandı!');
-                }}
+                }} data-action-color="blue"
                 className="flex-1 min-h-11 px-3 rounded-lg border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] hover:bg-[#F3E7D5] dark:bg-[#2B2125] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] flex items-center justify-center gap-1.5"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Kopyala</span>
               </button>
 
-              <button
-                onClick={() => {
-                  setShowPosterModal(selectedPoem);
-                }}
-                className="flex-1 min-h-11 px-3 rounded-lg bg-[#E6CA9C] hover:bg-[#F1DFBF] text-[#42262D] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] flex items-center justify-center gap-1.5 shadow-sm"
-              >
-                <ImageIcon className="w-3.5 h-3.5" />
-                <span>PNG Poster İndir</span>
-              </button>
+
 
               <button
                 onClick={() => {
                   addQuotation(selectedPoem.poem.content, 1, `Şiir: ${selectedPoem.poem.title}`, 'poet-archive', selectedPoem.poem.title, selectedPoem.poetName);
                   setSelectedPoem(null);
                   alert('Şiir alıntılarınıza eklendi!');
-                }}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl text-xs font-semibold bg-[#742C3C] text-white hover:bg-[#4B1E2B] flex items-center justify-center gap-1.5"
+                }} data-action-color="red"
+                className="flex-1 min-h-11 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5"
               >
-                <Quote className="w-3.5 h-3.5 text-[#805A37] dark:text-[#E6CA9C]" />
+                <Quote className="w-3.5 h-3.5" />
                 <span>Alıntıya Kaydet</span>
               </button>
             </div>
@@ -805,14 +795,6 @@ export const ExploreView: React.FC = () => {
         </div>
       )}
 
-      {/* POEM POSTER MODAL */}
-      {showPosterModal && (
-        <PoemPosterModal 
-          poem={showPosterModal.poem}
-          poetName={showPosterModal.poetName}
-          onClose={() => setShowPosterModal(null)}
-        />
-      )}
     </div>
   );
 };
