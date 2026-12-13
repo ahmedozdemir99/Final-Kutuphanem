@@ -4,6 +4,7 @@ import {
   Trash2, RotateCw, X 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { quotationColor } from '../lib/quotationColor';
 export const ArchiveView: React.FC = () => {
   const { 
     userBooks, 
@@ -254,12 +255,13 @@ export const ArchiveView: React.FC = () => {
             filteredQuotes.map(q => (
               <div 
                 key={q.id}
+                style={quotationColor(q)}
                 className="dk-archive-entry dk-archive-quote bg-[#FFFCF7] dark:bg-[#251D20] rounded-2xl p-5 md:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-4 hover:border-[#A78254]/45 transition-colors"
               >
                 <div className="space-y-3">
                   <div className="flex justify-between items-start">
                     <div>
-                      <h4 className="font-serif-title font-bold text-sm text-[#742C3C] dark:text-[#B79A63]">
+                      <h4 className="dk-quote-heading font-serif-title font-bold text-sm">
                         {q.bookTitle}
                       </h4>
                       <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">{q.author} {q.pageNumber && `· Sayfa ${q.pageNumber}`}</p>
@@ -274,7 +276,7 @@ export const ArchiveView: React.FC = () => {
                     </button>
                   </div>
 
-                  <blockquote className="font-serif-title text-base leading-relaxed text-slate-800 dark:text-slate-200 border-l-4 border-[#742C3C] dark:border-[#B79A63] pl-4 py-1">
+                  <blockquote className="font-serif-title text-base leading-relaxed text-slate-800 dark:text-slate-200 dk-quote-rule border-l-4 pl-4 py-1">
                     "{q.quoteText}"
                   </blockquote>
 

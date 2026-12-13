@@ -7,6 +7,7 @@ import { useApp } from '../context/AppContext';
 import { BookStatus, UserBook } from '../types';
 import { BookCoverImage } from './BookCoverImage';
 import { ChapterAnalysisModal } from './ChapterAnalysisModal';
+import { quotationColor } from '../lib/quotationColor';
 
 interface BookDetailModalProps {
   book: UserBook | null;
@@ -453,13 +454,13 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
           ) : (
             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
               {quotations.filter(q => q.bookId === currentBook.id || q.bookTitle === currentBook.title).map(q => (
-                <div key={q.id} className="p-3 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] text-xs border-l-4 border-[#742C3C] space-y-1">
-                  <p className="font-serif-title italic text-slate-800 dark:text-slate-200">
+                <div key={q.id} style={quotationColor(q)} className="dk-archive-entry dk-archive-quote dk-detail-quote p-3 rounded-xl text-xs border-l-4 space-y-1">
+                  <p className="font-serif-title text-slate-800 dark:text-slate-200">
                     "{q.quoteText}"
                   </p>
-                  <div className="flex items-center justify-between text-[10px] text-slate-500 pt-0.5">
+                  <div className="flex items-center justify-between text-[10px] text-slate-700 dark:text-slate-200 pt-0.5">
                     {q.pageNumber ? <span>Sayfa {q.pageNumber}</span> : <span />}
-                    {q.userNote && <span className="font-semibold text-[#742C3C] dark:text-[#B79A63]">{q.userNote}</span>}
+                    {q.userNote && <span className="dk-quote-heading font-semibold">{q.userNote}</span>}
                   </div>
                 </div>
               ))}

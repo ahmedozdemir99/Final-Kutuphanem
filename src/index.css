@@ -663,10 +663,21 @@ html {
   border-color: var(--dk-entry-edge);
   border-inline-start-width: 3px;
 }
-.dk-archive-quote  { --dk-entry-paper: #FBEAF0; --dk-entry-edge: #A65772; }
+.dk-archive-quote {
+  --dk-entry-paper: hsl(var(--dk-quote-hue, 339) var(--dk-quote-sat, 65%) 91%);
+  --dk-entry-edge: hsl(var(--dk-quote-hue, 339) 53% 32%);
+  --dk-quote-heading: hsl(var(--dk-quote-hue, 339) 64% 19%);
+}
+.dk-editorial .dk-detail-quote { border-inline-start-style: solid; }
+.dk-quote-heading { color: var(--dk-quote-heading); }
+.dk-quote-rule { border-inline-start-color: var(--dk-entry-edge); }
 .dk-archive-review { --dk-entry-paper: #EAF1FB; --dk-entry-edge: #577CAB; }
 .dk-archive-word   { --dk-entry-paper: #E9F3E9; --dk-entry-edge: #568364; }
-.dark .dk-archive-quote  { --dk-entry-paper: #35232F; --dk-entry-edge: #C4849E; }
+.dark .dk-archive-quote {
+  --dk-entry-paper: hsl(var(--dk-quote-hue, 339) 34% 18%);
+  --dk-entry-edge: hsl(var(--dk-quote-hue, 339) 54% 63%);
+  --dk-quote-heading: hsl(var(--dk-quote-hue, 339) 76% 88%);
+}
 .dark .dk-archive-review { --dk-entry-paper: #23344E; --dk-entry-edge: #7098C5; }
 .dark .dk-archive-word   { --dk-entry-paper: #23392D; --dk-entry-edge: #72A882; }
 .dk-poem-reading { background: #F5E5F0; border-color: #B4789C; color: #38213C; }
