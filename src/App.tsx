@@ -83,6 +83,13 @@ function MainAppContent() {
   } = useApp();
 
   const [isAddMenuOpen, setIsAddMenuOpen] = React.useState(false);
+  const previousTab = React.useRef(activeTab);
+  React.useLayoutEffect(() => {
+    if (previousTab.current !== activeTab) {
+      previousTab.current = activeTab;
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+  }, [activeTab]);
 
   return (
     <div data-section={activeTab} className="dk-editorial min-h-dvh flex flex-col selection:bg-[#742C3C] selection:text-white">

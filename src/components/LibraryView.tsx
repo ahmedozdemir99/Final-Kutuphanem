@@ -18,6 +18,7 @@ const statuses: { value: BookStatus | 'all'; label: string }[] = [
   { value: 'paused', label: 'Yarıda' }, { value: 'want_to_read', label: 'Okunacak' },
 ];
 const statusLabel = (status: BookStatus) => statuses.find(option => option.value === status)?.label || 'Okunacak';
+const BOOK_PAGE_SIZE = 48;
 
 export const LibraryView: React.FC = () => {
   const { 
@@ -100,7 +101,7 @@ export const LibraryView: React.FC = () => {
   });
 
   // Filtering Logic
-  const filteredBooks = userBooks.filter(book => {
+  const filteredBooks = React.useMemo(() => userBooks.filter(book => {
     if (activeStatusTab !== 'all' && book.status !== activeStatusTab) {
       return false;
     }
@@ -153,7 +154,32 @@ export const LibraryView: React.FC = () => {
       return b.id.localeCompare(a.id);
     }
     return timeB - timeA;
-  });
+  }), [userBooks, activeStatusTab, searchQuery, selectedCategory, selectedTag, sortBy]);
+
+  const viewKey = JSON.stringify([viewMode, activeStatusTab, searchQuery, selectedCategory, selectedTag, sortBy]);
+  const [visibleWindow, setVisibleWindow] = useState({ key: '', size: BOOK_PAGE_SIZE });
+  const limit = visibleWindow.key === viewKey ? visibleWindow.size : BOOK_PAGE_SIZE;
+  const visibleBooks = filteredBooks.slice(0, limit);
+  const moreBooksButton = React.useRef<HTMLButtonElement>(null);
+  const showMoreBooks = React.useCallback(() => {
+    setVisibleWindow(previous => ({
+      key: viewKey,
+      size: Math.min(filteredBooks.length, (previous.key === viewKey ? previous.size : BOOK_PAGE_SIZE) + BOOK_PAGE_SIZE)
+    }));
+  }, [viewKey, filteredBooks.length]);
+
+  React.useEffect(() => {
+    const target = moreBooksButton.current;
+    if (!target || typeof IntersectionObserver === 'undefined' || limit >= filteredBooks.length) return;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry?.isIntersecting || document.activeElement === target) return;
+      observer.disconnect();
+      showMoreBooks();
+    }, { rootMargin: '0px 0px 350px' });
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [showMoreBooks, limit, filteredBooks.length]);
+
 
   const handleAddSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -354,15 +380,15 @@ export const LibraryView: React.FC = () => {
         <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-12 text-center text-slate-500 border border-black/5">
           <BookOpen className="w-12 h-12 stroke-1 mx-auto text-slate-300 dark:text-slate-700 mb-3" />
           <h3 className="font-serif-title font-bold text-lg text-slate-800 dark:text-slate-200">
-            Kütüphanenizde Eser Bulunamadı
+            Kütüphanenizde Kitap Bulunamadı
           </h3>
           <p className="text-xs mt-1 max-w-sm mx-auto">
-            Arama kriterlerinizi değiştirebilir veya yeni eserler ekleyebilirsiniz.
+            Arama kriterlerinizi değiştirebilir veya yeni kitaplar ekleyebilirsiniz.
           </p>
         </div>
       ) : viewMode === 'shelf' ? (
         <ul aria-label="Kitap rafı" className="grid min-w-0 list-none grid-cols-2 items-stretch gap-x-3 gap-y-5 sm:grid-cols-3 sm:gap-x-5 md:grid-cols-4 lg:grid-cols-5">
-          {filteredBooks.map(book => {
+          {visibleBooks.map(book => {
             const progress = Math.min(100, Math.max(0, Math.round(100 * book.currentPage / (book.totalPages || 1))));
             return (
               <li key={book.id} className="group relative min-w-0 rounded-xl border border-[#A78254]/20 bg-[#FCF6EC] p-1.5 shadow-[0_2px_7px_#492c2410] hover:border-[#A78254]/45 sm:p-2 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:hover:border-[#B79A63]/45">
@@ -396,7 +422,7 @@ export const LibraryView: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead className="bg-[#F8F5EF] dark:bg-[#141414] border-b border-black/5 dark:border-white/5 font-serif-title text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider">
                 <tr>
-                  <th className="px-4 py-3">Eser & Yazar</th>
+                  <th className="px-4 py-3">Kitap &amp; Yazar</th>
                   <th className="px-4 py-3">Kategori</th>
                   <th className="px-4 py-3">Durum</th>
                   <th className="px-4 py-3">Sayfa / İlerleme</th>
@@ -405,7 +431,7 @@ export const LibraryView: React.FC = () => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-black/5 dark:divide-white/5">
-                {filteredBooks.map(book => {
+                {visibleBooks.map(book => {
                   const bookProg = Math.round((book.currentPage / book.totalPages) * 100);
                   return (
                     <tr key={book.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
@@ -497,6 +523,14 @@ export const LibraryView: React.FC = () => {
               </tbody>
             </table>
           </div>
+        </div>
+      )}
+
+      {visibleBooks.length < filteredBooks.length && (
+        <div className="flex justify-center py-3">
+          <button ref={moreBooksButton} type="button" onClick={showMoreBooks} className={`${secondary} ${focus}`} data-action-color="blue">
+            Daha fazla kitap göster
+          </button>
         </div>
       )}
 
