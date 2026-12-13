@@ -3,28 +3,10 @@ import express from 'express';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import fs from 'fs';
 import path from 'path';
-import webpush from 'web-push';
-import { tmpdir } from 'node:os';
-import { mountPushRoutes } from './src/server/pushNotifications.mjs';
+import { mountRetiredReadingReminders } from './src/server/retiredReadingReminders.ts';
 import { requireLibraryOwner } from './server/ownerOnly.ts';
 import { askRobiBrain } from './src/utils/robiBrain.ts';
 import { generateRobiChat, normalizeRobiMode } from './src/utils/robiChat.ts';
-
-// WebPush VAPID Setup for Background Notifications (delivers even when app is closed)
-const VAPID_PUBLIC_KEY = process.env.VAPID_PUBLIC_KEY || 'BB91Tt47oG2rr99hCjR0-nSCVHnDio1XzwIvZqd5bem2W6lQndUzw-uvYVH3pdClkjKwcdVyjNcTv6bV3EOIUnQ';
-const VAPID_PRIVATE_KEY = process.env.VAPID_PRIVATE_KEY || 'YYzK4YS7qFTurd6jZdFy49QNznecyzOduk7YeXlAIhs';
-const VAPID_EMAIL = 'mailto:ahmedkadiri99@gmail.com';
-
-let pushReady = false;
-try {
-  webpush.setVapidDetails(VAPID_EMAIL, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY);
-  pushReady = true;
-} catch (vapidErr) {
-  console.warn('VAPID setup warning:', vapidErr);
-}
-
-// Subscriptions storage file
-
 
 async function startServer() {
   const app = express();
@@ -32,7 +14,7 @@ async function startServer() {
   // data. Every other API requires the verified library owner before parsing.
   app.get('/api/health', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
-    res.json({ status: 'ok' });
+    res.json({ status: 'ok', readingReminders: false });
   });
   // Native Android Widget Data Endpoint
   app.get('/api/widget-data', (req, res) => {
@@ -213,24 +195,7 @@ async function startServer() {
     }
   });
 
-  // VAPID Public Key endpoint for client subscription
-  // Keep private subscription records out of publicly served directories.
-  // AI Studio instances may sleep or restart; this store is instance-local.
-  const pushStore = path.join(tmpdir(), 'dk-private-push-reminders-v2.json');
-  let initialRows: unknown[] = [];
-  try {
-    const parsed = JSON.parse(fs.readFileSync(pushStore, 'utf8'));
-    if (Array.isArray(parsed)) initialRows = parsed;
-  } catch {}
-  const push = mountPushRoutes(app, {
-    publicKey: pushReady ? VAPID_PUBLIC_KEY : '',
-    initialRows,
-    persist: (rows) => {
-      fs.writeFileSync(pushStore + '.tmp', JSON.stringify(rows), { mode: 0o600 });
-      fs.renameSync(pushStore + '.tmp', pushStore);
-    },
-    send: (subscription, payload, options) => webpush.sendNotification(subscription, payload, options),
-  });
+  mountRetiredReadingReminders(app);
   // Do not serve the legacy file, even if it exists in a prior deployment.
   app.all('/push_subscriptions.json', (_req, res) => res.sendStatus(404));
 
@@ -610,7 +575,6 @@ Lütfen bu aşamaya dair derinlikli, edebi ve felsefi bir "Bölüm & İlerleme A
   }
 
   const shutdown = () => {
-    push.stop();
     server.close(() => process.exit(0));
     setTimeout(() => process.exit(0), 2000).unref();
   };

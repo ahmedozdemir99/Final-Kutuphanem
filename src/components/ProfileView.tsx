@@ -2,20 +2,10 @@ import { CloudPortableBackupPanel } from './CloudPortableBackupPanel';
 import { PortableBackupPanel } from './PortableBackupPanel';
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { User, ShieldCheck, CheckCircle2, Moon, Sun, AlertCircle, LogIn, LogOut, ChevronDown, ChevronUp, Bell, Clock, Plus, Trash2, Volume2, ExternalLink, Copy, Edit3 } from 'lucide-react';
+import { User, ShieldCheck, CheckCircle2, Moon, Sun, AlertCircle, LogIn, LogOut, ChevronDown, ChevronUp, Edit3 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { loginWithGoogle, logoutUser, auth } from '../lib/firebase';
 import { AVAILABLE_BADGES } from '../data/badgeData';
-
-import { playNotificationChime } from '../utils/audioUtils';
-import { 
-  subscribeToCloudPush,
-  disableCloudPush,
-  sendServerTestPush, 
-  isRunningInIframe, 
-  isAndroidWebView, 
-  openInChrome 
-} from '../utils/notificationService';
 
 export const ProfileView: React.FC = () => {
   const { 
@@ -27,15 +17,7 @@ export const ProfileView: React.FC = () => {
     toggleTheme
   } = useApp();
 
-  const [openSection, setOpenSection] = useState<'info' | 'sync' | 'reminders'>('reminders');
-  const [newReminderTime, setNewReminderTime] = useState<string>('12:00');
-  const [testNotificationFeedback, setTestNotificationFeedback] = useState<{
-    type: 'success' | 'error' | 'webview' | 'info';
-    message: string;
-  } | null>(null);
-  const [isUpdatingReminders, setIsUpdatingReminders] = useState(false);
-  const [isSendingTest, setIsSendingTest] = useState<boolean>(false);
-  const [copiedLink, setCopiedLink] = useState<boolean>(false);
+  const [openSection, setOpenSection] = useState<'info' | 'sync' | null>('info');
   const [authErrorMsg, setAuthErrorMsg] = useState<string | null>(null);
   const [isEditingName, setIsEditingName] = useState<boolean>(false);
   const [tempDisplayName, setTempDisplayName] = useState<string>(userProfile.displayName || 'Okur');
@@ -51,98 +33,6 @@ export const ProfileView: React.FC = () => {
       email: tempEmail.trim() || 'okur@dijitalkutuphanem.org'
     }));
     setIsEditingName(false);
-  };
-
-  const handleCopyUrl = async () => {
-    try {
-      const url = window.location.href.split('#')[0];
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 4000);
-    } catch {
-      setCopiedLink(false);
-    }
-  };
-
-  const handleToggleReminders = async () => {
-    if (isUpdatingReminders || isSendingTest) return;
-    const nextState = !userProfile.reminderEnabled;
-    setIsUpdatingReminders(true);
-    setTestNotificationFeedback(null);
-    try {
-      const result = nextState
-        ? await subscribeToCloudPush(userProfile.reminderTimes ?? ['08:30', '14:00', '21:30'])
-        : await disableCloudPush();
-      setTestNotificationFeedback({ type: result.success ? 'success' : result.isWebView ? 'webview' : 'error', message: result.message });
-      if (result.success) setUserProfile(prev => ({ ...prev, reminderEnabled: nextState }));
-    } finally {
-      setIsUpdatingReminders(false);
-    }
-  };
-
-  const handleToggleSound = () => {
-    const nextSound = !userProfile.reminderSound;
-    if (nextSound) {
-      playNotificationChime();
-    }
-    setUserProfile(prev => ({
-      ...prev,
-      reminderSound: nextSound
-    }));
-  };
-
-  const applyReminderTimes = async (updated: string[]) => {
-    if (isUpdatingReminders || isSendingTest) return;
-    if (updated.length > 12) {
-      setTestNotificationFeedback({ type: 'error', message: 'En fazla 12 hatırlatma saati ekleyebilirsiniz.' });
-      return;
-    }
-    setIsUpdatingReminders(true);
-    try {
-      if (userProfile.reminderEnabled) {
-        const result = await subscribeToCloudPush(updated);
-        if (!result.success) {
-          setTestNotificationFeedback({ type: result.isWebView ? 'webview' : 'error', message: result.message });
-          return;
-        }
-      }
-      setUserProfile(prev => ({ ...prev, reminderTimes: updated }));
-    } finally {
-      setIsUpdatingReminders(false);
-    }
-  };
-
-  const handleAddTime = () => {
-    const currentTimes = userProfile.reminderTimes ?? [];
-    if (newReminderTime && !currentTimes.includes(newReminderTime)) {
-      void applyReminderTimes([...currentTimes, newReminderTime].sort());
-    }
-  };
-
-  const handleRemoveTime = (timeToRemove: string) => {
-    void applyReminderTimes((userProfile.reminderTimes ?? []).filter(time => time !== timeToRemove));
-  };
-
-  const handleSendTestNotification = async () => {
-    if (isUpdatingReminders || isSendingTest) return;
-    setIsSendingTest(true);
-    playNotificationChime();
-
-    try {
-      const result = await sendServerTestPush();
-      if (result.isWebView) {
-        setTestNotificationFeedback({ type: 'webview', message: result.message });
-      } else if (result.success) {
-        setTestNotificationFeedback({ type: 'success', message: result.message });
-        setTimeout(() => setTestNotificationFeedback(null), 10000);
-      } else {
-        setTestNotificationFeedback({ type: 'error', message: result.message });
-      }
-    } catch (err: any) {
-      setTestNotificationFeedback({ type: 'error', message: err?.message || 'Bildirim gönderilemedi.' });
-    } finally {
-      setIsSendingTest(false);
-    }
   };
 
   const handleGoogleAuth = async () => {
@@ -177,11 +67,11 @@ export const ProfileView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 pb-12 max-w-4xl mx-auto">
+    <div className="mx-auto max-w-4xl space-y-4 pb-12 sm:space-y-5" aria-label="Kütüphane profili">
       {/* Profile Header */}
-      <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 shadow-md border border-black/5 dark:border-white/5 flex flex-col md:flex-row items-center gap-6">
+      <div className="rounded-3xl border border-[#A46D57]/20 bg-gradient-to-br from-[#FFF9EF] via-[#F7EDE4] to-[#F2E2DC] p-4 sm:p-7 shadow-sm dark:border-[#B79A63]/25 dark:from-[#302122] dark:via-[#2A1D20] dark:to-[#241B1E] flex flex-col md:flex-row md:justify-between items-stretch md:items-center gap-5">
         <div className="flex items-center gap-4">
-            <div className="w-20 h-20 rounded-full bg-[#742C3C] text-[#B79A63] font-serif-title font-bold text-2xl flex items-center justify-center border-4 border-[#B79A63]/30 shadow-xl overflow-hidden shrink-0">
+            <div className="size-14 sm:size-20 rounded-2xl bg-[#742C3C] text-[#B79A63] font-serif-title font-bold text-2xl flex items-center justify-center border-4 border-[#B79A63]/30 shadow-xl overflow-hidden shrink-0">
               {currentUser?.photoURL ? (
                 <img src={currentUser.photoURL} alt="Avatar" className="w-full h-full object-cover" />
               ) : (
@@ -305,207 +195,11 @@ export const ProfileView: React.FC = () => {
         </div>
       )}
 
-      {/* Accordion 0: Günlük Okuma Hatırlatıcıları */}
-      <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl overflow-hidden shadow-md border border-black/5 dark:border-white/5 transition-all">
-        <button
-          onClick={() => setOpenSection(openSection === 'reminders' ? '' as any : 'reminders')}
-          className="w-full p-6 flex justify-between items-center text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-600">
-              <Bell className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
-                1. Günlük Okuma Hatırlatıcıları
-              </h2>
-              <p className="text-xs text-slate-500">Okuma hedefleriniz için sesli ve görsel bildirim saatleri.</p>
-            </div>
-          </div>
-          {openSection === 'reminders' ? <ChevronUp className="w-5 h-5 opacity-60" /> : <ChevronDown className="w-5 h-5 opacity-60" />}
-        </button>
-
-        {openSection === 'reminders' && (
-          <div className="p-6 pt-0 border-t border-black/5 dark:border-white/5 space-y-6 animate-in fade-in duration-200">
-
-            {/* Master Toggle */}
-            <div className="flex justify-between items-center p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 pt-4">
-              <div className="space-y-1">
-                <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100">
-                  Okuma Hatırlatıcı Bildirimleri
-                </h4>
-                <p className="text-xs text-slate-500">
-                  Bu cihaz için zamanlanmış okuma bildirimleri. Sunucu uykuya geçerse bildirim gecikebilir veya gelmeyebilir.
-                </p>
-              </div>
-
-              <button
-                onClick={handleToggleReminders}
-                role="switch"
-                aria-label="Okuma hatırlatıcı bildirimleri"
-                aria-checked={Boolean(userProfile.reminderEnabled)}
-                disabled={isUpdatingReminders || isSendingTest}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  userProfile.reminderEnabled ? 'bg-emerald-600' : 'bg-gray-300 dark:bg-gray-700'
-                }`}
-              >
-                <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  userProfile.reminderEnabled ? 'translate-x-6' : 'translate-x-1'
-                }`} />
-              </button>
-            </div>
-
-            {/* Sound Toggle */}
-            <div className="flex justify-between items-center p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-amber-500/20 text-amber-600">
-                  <Volume2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100">
-                    Bildirim Ses Efekti
-                  </h4>
-                  <p className="text-xs text-slate-500">Hatırlatıcı çaldığında zarif bir uyarı sesi çal</p>
-                </div>
-              </div>
-
-              <button
-                onClick={handleToggleSound}
-                className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors ${
-                  userProfile.reminderSound ? 'bg-amber-600' : 'bg-gray-300 dark:bg-gray-700'
-                }`}
-              >
-                <span className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-                  userProfile.reminderSound ? 'translate-x-6' : 'translate-x-1'
-                }`} />
-              </button>
-            </div>
-
-            {/* Reminder Times Management */}
-            <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#742C3C] dark:text-[#B79A63] flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  <span>Aktif Okuma Saatleri ({userProfile.reminderTimes?.length || 0} Zaman Dilimi)</span>
-                </span>
-              </div>
-
-              {/* Add Time Form */}
-              <div className="flex gap-2 items-center">
-                <input
-                  type="time"
-                  value={newReminderTime}
-                  onChange={e => setNewReminderTime(e.target.value)}
-                  className="px-3 py-2 rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 text-xs font-bold"
-                />
-                <button
-                  onClick={handleAddTime}
-                  disabled={isUpdatingReminders || isSendingTest}
-                  className="px-4 py-2 rounded-xl bg-[#742C3C] hover:bg-[#4B1E2B] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm transition-all"
-                >
-                  <Plus className="w-3.5 h-3.5 text-[#B79A63]" />
-                  <span>Saat Ekle</span>
-                </button>
-              </div>
-
-              {/* Time Badges */}
-              <div className="flex flex-wrap gap-2 pt-2">
-                {(userProfile.reminderTimes || []).map((t, idx) => (
-                  <div 
-                    key={idx}
-                    className="px-3 py-1.5 rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10 flex items-center gap-2 shadow-xs text-xs font-bold"
-                  >
-                    <Clock className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{t}</span>
-                    <button
-                      onClick={() => handleRemoveTime(t)}
-                      disabled={isUpdatingReminders || isSendingTest}
-                      className="text-rose-500 hover:text-rose-700 ml-1 transition-colors"
-                      title="Saati Sil"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-                {(!userProfile.reminderTimes || userProfile.reminderTimes.length === 0) && (
-                  <p className="text-xs text-slate-500 italic">Henüz tanımlı okuma saati yok.</p>
-                )}
-              </div>
-            </div>
-
-            {/* Test Notification Button & Information */}
-            <div className="space-y-3 pt-1">
-              <button
-                onClick={handleSendTestNotification}
-                disabled={isSendingTest || isUpdatingReminders}
-                className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-700 to-[#044B35] hover:from-emerald-500 hover:to-emerald-800 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 active:scale-95 disabled:opacity-75"
-              >
-                <Bell className="w-4 h-4 text-emerald-200" />
-                <span>{isSendingTest ? 'Push İletiliyor...' : 'Bu cihaza test bildirimi gönder'}</span>
-              </button>
-
-              <p className="text-xs leading-relaxed text-slate-500">Test yalnızca bu cihaza gider ve hatırlatma saatlerinizi değiştirmez. Bildirim ilk kez açılıyorsa veya yayından sonra durmuşsa, hatırlatmaları kapatıp yeniden açın.</p>
-
-              {/* Dynamic Notification Feedback Banner */}
-              {testNotificationFeedback && testNotificationFeedback.type === 'webview' && (
-                <div className="p-4 rounded-2xl bg-amber-500/15 dark:bg-amber-950/40 border border-amber-500/35 space-y-3 animate-in fade-in">
-                  <div className="flex items-start gap-2.5">
-                    <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-                    <div className="space-y-1">
-                      <h5 className="font-bold text-xs text-amber-900 dark:text-amber-200">
-                        Android WebView APK Tespiti (dijital.kutuphanem.iz)
-                      </h5>
-                      <p className="text-[11px] text-amber-800/90 dark:text-amber-300/90 leading-relaxed">
-                        {testNotificationFeedback.message}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col sm:flex-row gap-2 pt-1">
-                    <button
-                      onClick={openInChrome}
-                      className="flex-1 py-2.5 px-3.5 rounded-xl bg-gradient-to-r from-[#742C3C] to-[#501e29] hover:from-[#5e2330] hover:to-[#3e1720] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition-all"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5 text-[#B79A63]" />
-                      <span>🌐 Google Chrome'da Aç</span>
-                    </button>
-                    
-                    <button
-                      onClick={handleCopyUrl}
-                      className="py-2.5 px-3.5 rounded-xl bg-white dark:bg-[#1E1E1E] border border-amber-500/30 text-slate-700 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-black/5 active:scale-95 transition-all"
-                    >
-                      <Copy className="w-3.5 h-3.5 text-amber-600" />
-                      <span>{copiedLink ? 'Kopyalandı! ✓' : 'Bağlantıyı Kopyala'}</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {testNotificationFeedback && testNotificationFeedback.type === 'success' && (
-                <div className="p-3.5 rounded-xl bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-start gap-2.5 animate-in fade-in leading-relaxed">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                  <span>{testNotificationFeedback.message}</span>
-                </div>
-              )}
-
-              {testNotificationFeedback && testNotificationFeedback.type === 'error' && (
-                <div className="p-3.5 rounded-xl bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/30 text-xs font-semibold flex items-start gap-2.5 animate-in fade-in leading-relaxed">
-                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-                  <span>{testNotificationFeedback.message}</span>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-
-
-
       {/* Accordion 1: Güvenli Çift Yönlü Eşitleme ve Bulut Kalıcılığı */}
-      <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl overflow-hidden shadow-md border border-black/5 dark:border-white/5 transition-all">
+      <div className="overflow-hidden rounded-3xl border border-[#A46D57]/15 bg-[#FFFCF7] shadow-sm dark:border-[#B79A63]/20 dark:bg-[#231D20]">
         <button
-          onClick={() => setOpenSection(openSection === 'sync' ? '' as any : 'sync')}
-          className="w-full p-6 flex justify-between items-center text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          onClick={() => setOpenSection(openSection === 'sync' ? null : 'sync')} aria-expanded={openSection === 'sync'}
+          className="flex min-h-18 w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#742C3C]/5 dark:hover:bg-white/5 sm:px-6"
         >
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-[#B79A63]/20 text-[#B79A63]">
@@ -513,7 +207,7 @@ export const ProfileView: React.FC = () => {
             </div>
             <div>
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
-                2. Yedekleme ve Geri Yükleme
+                Yedekleme ve Geri Yükleme
               </h2>
               <p className="text-xs text-slate-500">Ücretsiz cihaz (.ZIP/.JSON) ve Google bulut yedeği.</p>
             </div>
@@ -530,10 +224,10 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Accordion 2: Profil Bilgilerim */}
-      <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl overflow-hidden shadow-md border border-black/5 dark:border-white/5 transition-all">
+      <div className="overflow-hidden rounded-3xl border border-[#A46D57]/15 bg-[#FFFCF7] shadow-sm dark:border-[#B79A63]/20 dark:bg-[#231D20]">
         <button
-          onClick={() => setOpenSection(openSection === 'info' ? '' as any : 'info')}
-          className="w-full p-6 flex justify-between items-center text-left hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+          onClick={() => setOpenSection(openSection === 'info' ? null : 'info')} aria-expanded={openSection === 'info'}
+          className="flex min-h-18 w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-[#742C3C]/5 dark:hover:bg-white/5 sm:px-6"
         >
           <div className="flex items-center gap-3">
             <div className="p-2.5 rounded-xl bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63]">
@@ -541,7 +235,7 @@ export const ProfileView: React.FC = () => {
             </div>
             <div>
               <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100">
-                3. Profil Bilgilerim ve Okuma Hedeflerim
+                Profil Bilgilerim ve Okuma Hedeflerim
               </h2>
               <p className="text-xs text-slate-500">Kişisel hedefleriniz ve görünüm modları.</p>
             </div>
@@ -627,7 +321,7 @@ export const ProfileView: React.FC = () => {
       </div>
 
       {/* Badges Section */}
-      <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl overflow-hidden shadow-md border border-black/5 dark:border-white/5 transition-all">
+      <div className="overflow-hidden rounded-3xl border border-[#A46D57]/15 bg-[#FFFCF7] shadow-sm dark:border-[#B79A63]/20 dark:bg-[#231D20]">
         <div className="p-6">
           <h2 className="font-serif-title font-bold text-lg text-slate-900 dark:text-slate-100 mb-4">
             🏆 Kazandığınız Rozetler

@@ -379,9 +379,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       autoBackupEnabled: true,
       theme: 'light',
       joinedDate: '2026-01-01',
-      reminderEnabled: true,
-      reminderTimes: ['08:30', '14:00', '21:30'],
-      reminderSound: true,
+      reminderEnabled: false,
+      reminderTimes: [],
+      reminderSound: false,
       badges: []
     };
   });
