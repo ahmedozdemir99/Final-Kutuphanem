@@ -604,3 +604,6 @@ html {
   outline-offset: 2px;
 }
 .dk-editorial button[data-action-color]:disabled { opacity: .55; }
+
+/* Keep app copy upright without changing the contents of imported books. */
+#root :is(.italic, em, i) { font-style: normal; }
