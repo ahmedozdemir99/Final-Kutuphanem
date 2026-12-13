@@ -241,15 +241,19 @@ export const LibraryView: React.FC = () => {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* Header Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-amber-500/10 via-rose-500/5 to-indigo-500/10 p-5 rounded-3xl border border-amber-500/20 shadow-sm">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-serif-title font-bold text-[#742C3C] dark:text-[#B79A63]">
-            Kişisel Kütüphanem ({userBooks.length} Eser)
-          </h1>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1 font-medium">
-            Sahip olduğunuz, okuduğunuz veya planladığınız tüm kişisel dijital eser arşiviniz.
-          </p>
+      {/* Library header */}
+      <div className="flex flex-col gap-4 rounded-3xl border border-[#A46D57]/20 bg-gradient-to-br from-[#FFF9EF] via-[#F8EEE4] to-[#F2E2DC] p-4 shadow-sm dark:border-[#B79A63]/25 dark:from-[#302122] dark:via-[#2A1D20] dark:to-[#241B1E] sm:p-5 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex min-w-0 items-center justify-between gap-3 lg:justify-start">
+          <div className="min-w-0">
+            <h1 className="font-serif-title text-xl font-bold leading-tight text-[#742C3C] dark:text-[#E6CA9C] sm:text-2xl">
+              Kişisel Kütüphanem
+            </h1>
+            <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">Okudukların ve okumak istediklerin.</p>
+          </div>
+          <span className="inline-flex shrink-0 flex-col items-center justify-center rounded-2xl border border-[#A46D57]/25 bg-white/65 px-3 py-1.5 font-sans text-[#742C3C] dark:bg-black/20 dark:text-[#E6CA9C]" aria-label={`Toplam ${userBooks.length} kitap`}>
+            <strong className="text-lg leading-none tabular-nums">{userBooks.length.toLocaleString('tr-TR')}</strong>
+            <span className="mt-0.5 text-[10px] font-semibold">kitap</span>
+          </span>
         </div>
 
         <div className="grid w-full grid-cols-3 items-stretch gap-2 sm:w-auto sm:shrink-0" aria-label="Kütüphane işlemleri">

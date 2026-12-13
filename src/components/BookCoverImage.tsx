@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { isValidCoverDimensions, resolveCoverImageSource } from '../lib/coverImageSource';
 
 interface BookCoverImageProps {
   src?: string;
@@ -36,16 +37,15 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   progressPercent = 0,
   isCompleted = false
 }) => {
-  const [hasError, setHasError] = useState(false);
-
-  React.useEffect(() => {
-    setHasError(false);
-  }, [src]);
+  const [loadedSource, setLoadedSource] = useState<string>();
+  const [failedSource, setFailedSource] = useState<string>();
+  const imageSource = resolveCoverImageSource(src);
+  const isLoaded = !!imageSource && loadedSource === imageSource && failedSource !== imageSource;
 
   const colors = CATEGORY_COLORS[category] || CATEGORY_COLORS["Edebiyat"];
 
-  const coverContent = (!src || hasError) ? (
-    <div className={`w-full h-full bg-gradient-to-br ${colors.bg} p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
+  const placeholderContent = !isLoaded ? (
+    <div role="img" aria-label={title + " — kapak bulunamadı"} className={`w-full h-full bg-gradient-to-br ${colors.bg} p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent pointer-events-none" />
       
@@ -75,23 +75,30 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
 
       {/* Bottom Emblem */}
       <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-1.5 text-[8px] opacity-70 text-white">
-        <span>DİJİTAL KÜTÜPHANEM</span>
+        <span>KAPAK BEKLENİYOR</span>
         <span className="font-bold">✦</span>
       </div>
     </div>
-  ) : (
-    <img
-      src={src}
-      alt={alt || title}
-      onError={() => setHasError(true)}
-      className={className}
-      referrerPolicy="no-referrer"
-    />
-  );
+  ) : null;
 
   return (
     <div className="relative w-full h-full overflow-hidden rounded-xl">
-      {coverContent}
+      {placeholderContent}
+      {imageSource && failedSource !== imageSource && (
+        <img key={imageSource} src={imageSource} alt={isLoaded ? alt || title : ''}
+          aria-hidden={!isLoaded}
+          onError={() => setFailedSource(imageSource)}
+          onLoad={({ currentTarget }) => {
+            if (!isValidCoverDimensions(currentTarget.naturalWidth, currentTarget.naturalHeight)) {
+              setFailedSource(imageSource);
+            } else {
+              setLoadedSource(imageSource);
+            }
+          }}
+          className={`absolute inset-0 ${className} ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+          referrerPolicy="no-referrer"
+        />
+      )}
 
       {/* 3D Realistic Spine Lighting & Bevel Overlay */}
       <div className="absolute top-0 bottom-0 left-0 w-3 bg-gradient-to-r from-black/30 via-white/20 to-transparent pointer-events-none z-20" />
