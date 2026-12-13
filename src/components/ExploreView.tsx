@@ -295,7 +295,7 @@ export const ExploreView: React.FC = () => {
 
             <button
               onClick={() => setExploreSubTab('poets')}
-              aria-pressed={exploreSubTab === 'poets'} data-color="plum"
+              aria-pressed={exploreSubTab === 'poets'} data-color="gold"
               className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
                 exploreSubTab === 'poets'
                   ? 'bg-[#6B2735] text-white'

@@ -263,10 +263,10 @@ export const LibraryView: React.FC = () => {
           </div>
           <div className="dk-action-row flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Kütüphane işlemleri">
             <button type="button" ref={managementButton} onClick={() => setShowManagement(value => !value)}
-              aria-expanded={showManagement} aria-controls="library-management-panel" className={`${secondary} ${focus}`}>
+              aria-expanded={showManagement} aria-controls="library-management-panel" data-action-color="blue" className={`${secondary} ${focus}`}>
               Yönet <ChevronDown aria-hidden="true" className={`size-3 shrink-0 ${showManagement ? 'rotate-180' : ''}`} />
             </button>
-            <button type="button" onClick={() => setShowAddModal(true)} aria-label="Yeni kitap ekle"
+            <button type="button" onClick={() => setShowAddModal(true)} aria-label="Yeni kitap ekle" data-action-color="red"
               className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#6B2735] px-2.5 text-xs font-semibold text-white hover:bg-[#54232C] sm:px-3 ${focus}`}>
               <Plus aria-hidden="true" className="size-4 text-[#F0D6A4]" /> Ekle
             </button>
@@ -276,10 +276,10 @@ export const LibraryView: React.FC = () => {
           onKeyDown={event => { if (event.key === 'Escape') { setShowManagement(false); managementButton.current?.focus(); } }}
           className="rounded-xl border border-[#742C3C]/15 bg-white/60 p-2 dark:border-[#B79A63]/25 dark:bg-black/20">
           <div className="dk-action-row grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => { setShowManagement(false); setShowCoverManager(true); }} className={`${secondary} ${focus}`}>
+            <button type="button" onClick={() => { setShowManagement(false); setShowCoverManager(true); }} data-action-color="gold" className={`${secondary} ${focus}`}>
               <ImageIcon aria-hidden="true" className="size-4" /> Kapak Paneli
             </button>
-            <button type="button" aria-expanded={showPhonePdfs} onClick={() => { setShowManagement(false); setShowPhonePdfs(value => !value); }} className={`${secondary} ${focus}`}>
+            <button type="button" aria-expanded={showPhonePdfs} onClick={() => { setShowManagement(false); setShowPhonePdfs(value => !value); }} data-action-color="green" className={`${secondary} ${focus}`}>
               <Paperclip aria-hidden="true" className="size-4" /> Telefon PDF’leri
             </button>
           </div>
@@ -299,7 +299,7 @@ export const LibraryView: React.FC = () => {
       <section aria-label="Kütüphane filtreleri" className="min-w-0 space-y-2.5">
         <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5 sm:gap-2" aria-label="Okuma durumu">
           {statuses.map(({ value, label }) => (
-            <button type="button" key={value} data-color={value === 'reading' ? 'blue' : value === 'completed' ? 'green' : value === 'paused' ? 'gold' : value === 'want_to_read' ? 'plum' : 'rose'} aria-pressed={activeStatusTab === value} onClick={() => setActiveStatusTab(value)}
+            <button type="button" key={value} data-color={value === 'reading' ? 'blue' : value === 'completed' ? 'green' : value === 'paused' ? 'gold' : 'rose'} aria-pressed={activeStatusTab === value} onClick={() => setActiveStatusTab(value)}
               className={`dk-color-choice flex min-h-11 min-w-0 items-center justify-center gap-1 rounded-lg border px-1 text-center text-[11px] font-semibold leading-tight sm:text-xs ${focus} ${activeStatusTab === value
                 ? 'border-[#6B2735] bg-[#6B2735] text-white dark:border-[#E6CA9C]/30'
                 : 'border-[#742C3C]/15 bg-[#FCF6EC] text-[#5C3D43] hover:border-[#742C3C]/35 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:text-[#EAD8C9]'}`}>
@@ -310,7 +310,7 @@ export const LibraryView: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#D6C1B2]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
           <div className="dk-action-row flex items-center gap-1.5">
-            <button type="button" aria-expanded={showFilters} aria-controls="library-extra-filters" onClick={() => setShowFilters(value => !value)} className={`${secondary} ${focus}`}>
+            <button type="button" aria-expanded={showFilters} aria-controls="library-extra-filters" data-action-color="blue" onClick={() => setShowFilters(value => !value)} className={`${secondary} ${focus}`}>
               <Filter aria-hidden="true" className="size-3.5" /> Filtreler{activeFilters > 0 ? ` (${activeFilters})` : ''}
             </button>
             <div className="inline-flex rounded-lg border border-[#742C3C]/15 bg-[#FCF6EC] p-0.5 dark:border-[#B79A63]/25 dark:bg-[#251D20]" aria-label="Görünüm">

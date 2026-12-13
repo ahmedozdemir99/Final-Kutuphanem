@@ -323,7 +323,7 @@ export const ArchiveView: React.FC = () => {
           {/* Sub Navigation Segmented Control - Fixed Mobile Grid Layout */}
           <div className="grid min-w-0 grid-cols-3 items-stretch gap-1 rounded-xl border border-[#A78254]/25 bg-white/50 p-1 sm:w-fit sm:min-w-[22rem] dark:border-[#B79A63]/25 dark:bg-black/20">
             <button
-              onClick={() => setArchiveSubTab('quotes')} aria-pressed={archiveSubTab === 'quotes'} data-color="plum"
+              onClick={() => setArchiveSubTab('quotes')} aria-pressed={archiveSubTab === 'quotes'} data-color="rose"
               className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
                 archiveSubTab === 'quotes'
                   ? 'bg-[#6B2735] text-white'
@@ -380,7 +380,7 @@ export const ArchiveView: React.FC = () => {
         <div className="flex min-w-0 flex-wrap gap-2">
           {archiveSubTab === 'quotes' && (
             <button
-              onClick={() => setShowAddQuoteModal(true)}
+              onClick={() => setShowAddQuoteModal(true)} data-action-color="red"
               className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] w-full sm:w-auto"
             >
               <Plus className="w-4 h-4 text-[#F0D6A4]" />
@@ -390,7 +390,7 @@ export const ArchiveView: React.FC = () => {
 
           {archiveSubTab === 'reviews' && (
             <button
-              onClick={() => setShowAddReviewModal(true)}
+              onClick={() => setShowAddReviewModal(true)} data-action-color="red"
               className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] w-full sm:w-auto"
             >
               <Plus className="w-4 h-4 text-[#F0D6A4]" />
@@ -401,7 +401,7 @@ export const ArchiveView: React.FC = () => {
           {archiveSubTab === 'vocabulary' && (
             <div className="dk-action-row grid grid-cols-2 gap-2 w-full sm:w-auto">
               <button
-                onClick={() => setShowFlashcardModal(true)}
+                onClick={() => setShowFlashcardModal(true)} data-action-color="gold"
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg border border-[#A78254]/30 bg-[#FCF6EC] px-3 py-2 text-center text-xs font-semibold text-[#6B2735] hover:bg-[#EEE0CD] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] dark:border-[#B79A63]/25 dark:bg-[#2A2023] dark:text-[#F2DDBB] dark:hover:bg-[#3B2B30] w-full sm:w-auto"
               >
                 <RotateCw className="w-4 h-4 shrink-0" />
@@ -409,7 +409,7 @@ export const ArchiveView: React.FC = () => {
               </button>
 
               <button
-                onClick={() => setShowAddWordModal(true)}
+                onClick={() => setShowAddWordModal(true)} data-action-color="red"
                 className="inline-flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-lg bg-[#6B2735] px-3 py-2 text-center text-xs font-semibold text-white hover:bg-[#54232C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] w-full sm:w-auto"
               >
                 <Plus className="w-4 h-4 text-[#F0D6A4] shrink-0" />

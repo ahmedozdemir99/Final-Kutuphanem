@@ -410,7 +410,7 @@ export const TodayView: React.FC = () => {
             </button>
 
             <button 
-              onClick={() => setActiveTab('explore')}
+              onClick={() => setActiveTab('explore')} data-action-color="blue"
               className="min-h-11 px-3 rounded-lg border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] hover:bg-[#F3E7D5] dark:bg-[#2B2125] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] flex items-center justify-center gap-2"
             >
               <Compass className="w-4 h-4" />
@@ -427,7 +427,7 @@ export const TodayView: React.FC = () => {
 
           <div className="flex items-center gap-1.5">
             <button
-              onClick={handleCopyWisdom}
+              onClick={handleCopyWisdom} data-action-color="gold"
               className="dk-today-card-button"
               title="Alıntıyı Kopyala"
             >
@@ -619,7 +619,7 @@ export const TodayView: React.FC = () => {
                           onClick={(e) => {
                             e.stopPropagation();
                             setActiveBookForReader(book);
-                          }}
+                          }} data-action-color="red"
                           className="min-h-11 min-w-0 px-1.5 py-1.5 rounded-lg bg-[#742C3C] text-white text-[11px] font-semibold hover:bg-[#4B1E2B] transition-colors flex items-center justify-center gap-1 text-center leading-tight"
                         >
                           <Play className="w-3 h-3 shrink-0 fill-current" />
@@ -630,7 +630,7 @@ export const TodayView: React.FC = () => {
                           onClick={(e) => {
                             e.stopPropagation();
                             handleOpenPageUpdateModal(book);
-                          }}
+                          }} data-action-color="blue"
                           className="min-h-11 min-w-0 px-1.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center justify-center gap-1 text-center leading-tight text-slate-700 dark:text-slate-300"
                         >
                           <Edit3 className="w-3 h-3 shrink-0" />

@@ -562,3 +562,45 @@ html {
   color: var(--dk-quran-ink);
 }
 .dk-quran-reading-toolbar button[aria-pressed="true"] { background: var(--dk-quran-gold); color: var(--dk-quran-ink); }
+
+/* Editorial actions: warm red leads, with blue, green and dark gold for
+   supporting actions. Quran controls keep their own established palette. */
+.dk-editorial {
+  --dk-action-red: #A0283B;
+  --dk-action-blue: #245580;
+  --dk-action-green: #226247;
+  --dk-action-gold: #AC7D1D;
+  --dk-action-white: #FFFAF5;
+  --dk-action-gold-ink: #1E1507;
+  --dk-action-focus: #705127;
+}
+.dark .dk-editorial { --dk-action-focus: #EFD49A; }
+.dk-editorial button:is([data-action-color="red"], [data-color="rose"][aria-pressed]) {
+  --dk-action-fill: var(--dk-action-red);
+}
+.dk-editorial button:is([data-action-color="blue"], [data-color="blue"][aria-pressed]) {
+  --dk-action-fill: var(--dk-action-blue);
+}
+.dk-editorial button:is([data-action-color="green"], [data-color="green"][aria-pressed]) {
+  --dk-action-fill: var(--dk-action-green);
+}
+.dk-editorial button:is([data-action-color="gold"], [data-color="gold"][aria-pressed]) {
+  --dk-action-fill: var(--dk-action-gold);
+  --dk-action-ink: var(--dk-action-gold-ink);
+}
+.dk-editorial button[data-action-color],
+.dk-editorial button[data-color][aria-pressed="true"]:not(.dk-quran-explore) {
+  background: var(--dk-action-fill, var(--dk-action-red));
+  color: var(--dk-action-ink, var(--dk-action-white));
+  border-color: var(--dk-action-fill, var(--dk-action-red));
+}
+.dk-editorial button[data-action-color]:hover,
+.dk-editorial button[data-color][aria-pressed="true"]:not(.dk-quran-explore):hover {
+  filter: brightness(1.10);
+}
+.dk-editorial button[data-action-color]:focus-visible,
+.dk-editorial button[data-color][aria-pressed]:not(.dk-quran-explore):focus-visible {
+  outline: 2px solid var(--dk-action-focus);
+  outline-offset: 2px;
+}
+.dk-editorial button[data-action-color]:disabled { opacity: .55; }

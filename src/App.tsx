@@ -146,7 +146,7 @@ function MainAppContent() {
 
             <button
               type="button"
-              onClick={toggleTheme}
+              onClick={toggleTheme} data-action-color="gold"
               className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#B79A63]/40 bg-[#F7EFE3] text-[#742C3C] transition-colors hover:bg-[#EBDCC8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9F7548] dark:bg-[#35252A] dark:text-[#E3C58D] dark:hover:bg-[#4A3036]"
               aria-label={theme === 'dark' ? 'Gündüz moduna geç' : 'Gece moduna geç'}
               title={theme === 'dark' ? 'Gündüz moduna geç' : 'Gece moduna geç'}
@@ -157,11 +157,11 @@ function MainAppContent() {
             {/* Unified Master "+ Ekle" Dropdown Menu Button */}
             <div className="relative">
               <button
-                onClick={() => setIsAddMenuOpen(!isAddMenuOpen)}
+                onClick={() => setIsAddMenuOpen(!isAddMenuOpen)} data-action-color="red"
                 className="min-h-10 px-2 sm:px-3.5 rounded-xl bg-[#742C3C] text-white text-xs font-bold shadow-sm hover:bg-[#5D2330] transition-all flex items-center gap-1.5 active:scale-95 border border-[#B79A63]/30"
                 title="İçerik Ekle Menüsü"
               >
-                <Plus className="w-4 h-4 text-[#B79A63] shrink-0" />
+                <Plus className="w-4 h-4 shrink-0" />
                 <span>{activeTab === 'library' ? 'İçerik' : 'Ekle'}</span>
               </button>
 
