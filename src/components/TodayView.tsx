@@ -392,48 +392,7 @@ export const TodayView: React.FC = () => {
               Hoş Geldiniz, {userProfile.displayName}
             </h1>
 
-            {/* Daily Wisdom Card (Hadis, Özlü Söz, Şiir, Veciz Söz, Kelâm-ı Kibâr) */}
-            <div className="mt-4 max-w-xl rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] dark:bg-[#2B2125] p-3 sm:p-4 space-y-2">
-              <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#E6CA9C] text-[#42262D] uppercase tracking-wider flex items-center gap-1 shadow-xs">
-                  <Quote className="w-3 h-3 fill-current" />
-                  <span>Günün Veciz Sözü</span>
-                </span>
 
-                <div className="flex items-center gap-1.5">
-                  <button
-                    onClick={handleCopyWisdom}
-                    className="px-2 py-1 rounded-lg min-h-11 px-3 rounded-lg border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] hover:bg-[#F3E7D5] dark:bg-[#2B2125] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] text-[10px] font-medium flex items-center gap-1 cursor-pointer"
-                    title="Alıntıyı Kopyala"
-                  >
-                    {isWisdomCopied ? (
-                      <>
-                        <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-300" />
-                        <span className="text-[#735C5F] dark:text-[#C7B1AE]">Kopyalandı</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3 h-3" />
-                        <span>Kopyala</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <p className="text-sm md:text-base text-[#512632] dark:text-[#F3E1D3] font-serif italic leading-relaxed pt-0.5">
-                "{activeWisdom.text}"
-              </p>
-
-              <div className="flex items-center justify-between text-[11px] pt-1 border-t border-[#A78254]/25 dark:border-[#B79A63]/25">
-                <span className="text-[#735C5F] dark:text-[#C7B1AE] text-[10px] font-mono">
-                  {getWisdomDateLabel(wisdomDate)}
-                </span>
-                <span className="font-semibold text-[#805A37] dark:text-[#E6CA9C] font-serif">
-                  — {activeWisdom.source}
-                </span>
-              </div>
-            </div>
           </div>
 
           <div className="dk-action-row grid grid-cols-2 gap-2 w-full md:w-auto shrink-0">
@@ -461,27 +420,65 @@ export const TodayView: React.FC = () => {
         </div>
       </div>
 
-      {/* Quran Reading & Progress Banner on Today View */}
-      <div className="rounded-[1.4rem] border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FFFBF4] dark:bg-[#21191C] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d] flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-2 text-center md:text-left">
-          <div className="flex items-center justify-center md:justify-start gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-[#E6CA9C] text-[#42262D] font-bold text-[10px]">
-              Kur'an-ı Kerim İlerlemesi
-            </span>
-            <span className="text-xs text-[#805A37] dark:text-[#E6CA9C] font-semibold">1 Hizb / Gün Hedefi</span>
+      {/* Daily Wisdom Card */}
+      <section className="dk-today-card dk-today-wisdom space-y-2.5" aria-labelledby="today-wisdom-title">
+        <div className="dk-today-card-header">
+          <h2 id="today-wisdom-title" className="dk-today-card-label"><Quote aria-hidden="true" />Günün Veciz Sözü</h2>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleCopyWisdom}
+              className="dk-today-card-button"
+              title="Alıntıyı Kopyala"
+            >
+              {isWisdomCopied ? (
+                <>
+                  <Check className="w-3 h-3 text-emerald-700 dark:text-emerald-300" />
+                  <span className="text-[#735C5F] dark:text-[#C7B1AE]">Kopyalandı</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3 h-3" />
+                  <span>Kopyala</span>
+                </>
+              )}
+            </button>
           </div>
-          <h2 className="font-serif-title font-bold text-2xl text-[#512632] dark:text-[#F3E1D3]">
+        </div>
+
+        <p className="text-sm md:text-base text-[#512632] dark:text-[#F3E1D3] font-serif italic leading-relaxed pt-0.5">
+          "{activeWisdom.text}"
+        </p>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#BE996A]/30 pt-2 text-[11px] dark:border-[#DABC8D]/30">
+          <span className="text-[#735C5F] dark:text-[#C7B1AE] text-[10px] font-mono">
+            {getWisdomDateLabel(wisdomDate)}
+          </span>
+          <span className="font-semibold text-[#805A37] dark:text-[#E6CA9C] font-serif">
+            — {activeWisdom.source}
+          </span>
+        </div>
+      </section>
+
+      {/* Quran Reading & Progress Banner on Today View */}
+      <section className="dk-today-card dk-today-quran space-y-3" aria-labelledby="today-quran-title">
+        <div className="space-y-2.5">
+          <div className="dk-today-card-header">
+            <h2 id="today-quran-title" className="dk-today-card-label"><BookOpen aria-hidden="true" />Kur'an-ı Kerim İlerlemesi</h2>
+            <span className="dk-today-card-meta">1 Hizb / Gün Hedefi</span>
+          </div>
+          <h3 className="font-serif-title text-xl font-bold leading-snug sm:text-2xl">
             Bugün Okunan Kur'an: {quranProgress.pagesReadToday || 0} Sayfa
-          </h2>
-          <p className="text-sm text-[#735C5F] dark:text-[#C7B1AE] max-w-md">
+          </h3>
+          <p className="max-w-2xl text-sm leading-relaxed dk-today-card-meta">
             Kitap okuma hedefinizden bağımsız hesaplanır. Tamamlanan Cüz: <strong>{quranProgress.completedJuzs?.length || 0} / 30</strong> (%{Math.round(((quranProgress.completedJuzs?.length || 0) / 30) * 100)})
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center justify-center gap-3">
+        <div className="dk-action-row grid grid-cols-2 gap-2 sm:max-w-md">
           <button
             onClick={() => updateQuranProgress({ pagesReadToday: (quranProgress.pagesReadToday || 0) + 1 })}
-            className="min-h-11 px-3 rounded-lg bg-[#6B2735] hover:bg-[#54232C] text-white font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254]"
+            className="dk-today-card-button dk-today-card-primary"
           >
             +1 Sayfa Ekle
           </button>
@@ -491,13 +488,13 @@ export const TodayView: React.FC = () => {
               setExploreSubTab('quran');
               setActiveTab('explore');
             }}
-            className="min-h-11 px-3 rounded-lg border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] hover:bg-[#F3E7D5] dark:bg-[#2B2125] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] inline-flex items-center justify-center gap-1.5"
+            className="dk-today-card-button"
           >
             <BookOpen className="w-4 h-4" />
             <span>Kur'an Oku & Dinle →</span>
           </button>
         </div>
-      </div>
+      </section>
 
       {/* 40-Page Target Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">

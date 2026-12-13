@@ -334,3 +334,102 @@ html {
 .dk-editorial [aria-label="Görünüm"] > button { min-height: 2.375rem; }
 .dk-editorial .dk-action-row > * { min-width: 0; }
 .dk-robi-hero .dk-toolbar > button { padding-block: .4rem; }
+
+/* Today dashboard: parallel section headers and accessible, softly tinted cards. */
+.dk-today-card {
+  min-width: 0;
+  padding: 1rem;
+  border-radius: 1.4rem;
+  background: var(--today-card-bg);
+  border: 1px solid var(--today-card-line);
+  color: var(--today-card-ink);
+  box-shadow: var(--dk-elevation);
+}
+.dk-today-wisdom {
+  --today-card-bg: #FCF0DD;
+  --today-card-line: #D9BD93;
+  --today-card-ink: #583723;
+  --today-card-chip: #F0DAB7;
+  --today-card-button: #FFF8ED;
+}
+.dk-today-quran {
+  --today-card-bg: #E6F3E5;
+  --today-card-line: #9ABFA0;
+  --today-card-ink: #244B36;
+  --today-card-chip: #CDE6CF;
+  --today-card-button: #F2FAF1;
+  --today-card-fill: #316048;
+  --today-card-fill-ink: #FFFFFF;
+}
+.dark .dk-today-wisdom {
+  --today-card-bg: #362820;
+  --today-card-line: #785E47;
+  --today-card-ink: #F1D8B2;
+  --today-card-chip: #533D2C;
+  --today-card-button: #49342A;
+}
+.dark .dk-today-quran {
+  --today-card-bg: #23392D;
+  --today-card-line: #567661;
+  --today-card-ink: #DAF0D9;
+  --today-card-chip: #385642;
+  --today-card-button: #2D4537;
+  --today-card-fill: #AED5B5;
+  --today-card-fill-ink: #183729;
+}
+.dk-today-card-header {
+  display: flex;
+  min-height: 2.75rem;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .35rem .4rem;
+  text-align: left;
+}
+.dk-today-card-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  min-width: 0;
+  min-height: 1.75rem;
+  border-radius: .65rem;
+  padding: .27rem .55rem;
+  background: var(--today-card-chip);
+  color: var(--today-card-ink);
+  font-family: var(--font-sans);
+  font-size: .72rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.dk-today-card-label svg { width: .9rem; height: .9rem; flex: none; }
+.dk-today-card-meta { color: var(--today-card-ink); }
+.dk-today-card-header .dk-today-card-meta { font-size: .7rem; font-weight: 600; }
+.dk-today-card-button {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  gap: .35rem;
+  border: 1px solid var(--today-card-line);
+  border-radius: .7rem;
+  padding: .4rem .62rem;
+  background: var(--today-card-button);
+  color: var(--today-card-ink);
+  font-size: .75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  cursor: pointer;
+}
+.dk-today-card-button:hover { background: var(--today-card-chip); }
+.dk-today-card-primary {
+  background: var(--today-card-fill);
+  color: var(--today-card-fill-ink);
+}
+.dk-today-card-primary:hover { filter: brightness(.93); background: var(--today-card-fill); }
+@media (min-width: 40rem) {
+  .dk-today-card { padding: 1.5rem; }
+}
+@media (min-width: 64rem) {
+  .dk-today-card { padding-inline: 2rem; }
+}
