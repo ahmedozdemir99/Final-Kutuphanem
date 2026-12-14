@@ -178,19 +178,19 @@ export const SmartBookRecommendations: React.FC = () => {
   ];
 
   return (
-    <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 shadow-md border border-black/5 dark:border-white/5 space-y-6">
+    <div data-color="gold" className="dk-color-panel rounded-3xl p-5 md:p-7 border space-y-6">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-black/5 dark:border-white/5 pb-4">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#DFC186]/50 dark:border-[#675031]/60 pb-4">
         <div>
-          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#B79A63] mb-1">
-            <Sparkles className="w-4 h-4 text-amber-500 fill-amber-500" />
+          <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#895513] dark:text-[#ECC682] mb-1">
+            <Sparkles className="w-4 h-4 text-[#C28D38]" />
             <span>Kişiselleştirilmiş Yapay Zekâ Destekli Okuma Danışmanı</span>
           </div>
-          <h2 className="font-serif-title font-bold text-xl md:text-2xl text-[#742C3C] dark:text-[#B79A63]">
+          <h2 className="font-serif-title font-bold text-xl md:text-2xl">
             Akıllı Kitap Önerileri
           </h2>
-          <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-            Alıntılarınız, edebi ilginiz ve AI sohbetlerinizdeki konulara göre size özel seçilen başyapıtlar.
+          <p className="text-xs text-[#6B574C] dark:text-[#C9B8AA] mt-1">
+            Alıntılarınız, edebi ilginiz ve sohbetlerinizdeki konulara göre size özel seçilen başyapıtlar.
           </p>
         </div>
 
@@ -198,10 +198,11 @@ export const SmartBookRecommendations: React.FC = () => {
         <button
           onClick={() => fetchRecommendations(selectedFocus)}
           disabled={isLoading}
-          className="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-[#742C3C] to-[#4B1E2B] hover:from-[#5a222f] hover:to-[#35141e] text-white text-xs font-bold shadow-md shadow-[#742C3C]/20 transition-all flex items-center justify-center gap-2 shrink-0 active:scale-95 border border-[#B79A63]/30 disabled:opacity-50 cursor-pointer"
+          data-action-color="red"
+          className="px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-2 shrink-0 disabled:opacity-50 cursor-pointer"
         >
-          <RefreshCw className={`w-4 h-4 text-[#B79A63] ${isLoading ? 'animate-spin' : ''}`} />
-          <span>{isLoading ? 'Öneriler Hazırlanıyor...' : 'Yeni Öneriler Üret 🔄'}</span>
+          <RefreshCw className={`w-4 h-4 text-[#F6E2BA] ${isLoading ? 'animate-spin' : ''}`} />
+          <span>{isLoading ? 'Öneriler Hazırlanıyor...' : 'Yeni Öneriler Üret'}</span>
         </button>
       </div>
 
@@ -214,10 +215,10 @@ export const SmartBookRecommendations: React.FC = () => {
               setSelectedFocus(c.id);
               fetchRecommendations(c.id);
             }}
-            className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all shrink-0 flex items-center gap-1.5 cursor-pointer ${
+            className={`px-3.5 py-1.5 rounded-xl font-semibold border transition-colors shrink-0 flex items-center gap-1.5 cursor-pointer ${
               selectedFocus === c.id
-                ? 'bg-[#742C3C] text-white shadow-sm'
-                : 'bg-black/5 dark:bg-white/5 text-slate-600 dark:text-slate-300 hover:bg-black/10 dark:hover:bg-white/10'
+                ? 'bg-[#742C3C] text-white border-[#742C3C] shadow-xs'
+                : 'bg-white/75 dark:bg-[#241C19]/80 text-[#5C4438] dark:text-[#E5D3C0] border-[#DFC186]/60 dark:border-[#675031]/60 hover:bg-white dark:hover:bg-[#32261F]'
             }`}
           >
             <span>{c.label}</span>
@@ -227,8 +228,8 @@ export const SmartBookRecommendations: React.FC = () => {
 
       {/* Curator Note Banner */}
       {curatorNote && (
-        <div className="p-3.5 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-[#B79A63]/25 flex items-center gap-3 text-xs text-slate-700 dark:text-slate-300">
-          <Lightbulb className="w-5 h-5 text-amber-500 shrink-0" />
+        <div className="p-3.5 rounded-2xl bg-white/75 dark:bg-[#231B16]/85 border border-[#DFC186]/60 dark:border-[#675031]/60 flex items-center gap-3 text-xs text-[#4A382F] dark:text-[#E2D0BF]">
+          <Lightbulb className="w-5 h-5 text-[#9A713C] dark:text-[#ECC682] shrink-0" />
           <p className="font-medium italic">{curatorNote}</p>
         </div>
       )}

@@ -171,16 +171,16 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                 href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${currentBook.title} ${currentBook.author} kitap kapağı`)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full py-2 px-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5B2331] text-white text-[11px] font-bold shadow-sm transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2 px-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5B2331] text-white text-[11px] font-bold shadow-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
                 title="Google Görseller'de Kitap Kapağı Ara"
               >
-                <Search className="w-3.5 h-3.5 text-blue-200 shrink-0" />
-                <span>Google Görseller'de Kapak Ara 🔍</span>
+                <Search className="w-3.5 h-3.5 text-[#F6E2BA] shrink-0" />
+                <span>Google Görseller'de Ara</span>
               </a>
 
               <div className="flex items-center gap-1.5 w-full">
-                <label className="flex-1 cursor-pointer py-1.5 px-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-[11px] font-semibold text-center flex items-center justify-center gap-1">
-                  <ImageIcon className="w-3.5 h-3.5 text-[#B79A63]" />
+                <label className="flex-1 cursor-pointer py-1.5 px-2 rounded-xl bg-[#F4ECE0] dark:bg-[#2A2023] hover:bg-[#EAE0D0] dark:hover:bg-[#382A2E] text-[11px] font-semibold text-center flex items-center justify-center gap-1">
+                  <ImageIcon className="w-3.5 h-3.5 text-[#9A713C] dark:text-[#E6CA9C]" />
                   <span>Fotoğraf Yükle</span>
                   <input 
                     type="file"
@@ -191,7 +191,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                 </label>
                 <button
                   onClick={() => setShowCoverInput(!showCoverInput)}
-                  className="py-1.5 px-2 rounded-xl bg-black/5 dark:bg-white/5 hover:bg-black/10 text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                  className="py-1.5 px-2.5 rounded-xl bg-[#F4ECE0] dark:bg-[#2A2023] hover:bg-[#EAE0D0] dark:hover:bg-[#382A2E] text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
                   title="URL Yapıştırarak Kapak Ekle"
                 >
                   <span>URL</span>
@@ -206,7 +206,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                   placeholder="Kapak URL yapıştır..."
                   value={customCoverUrl}
                   onChange={e => setCustomCoverUrl(e.target.value)}
-                  className="w-full px-2.5 py-1.5 text-[11px] rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 dark:border-white/10"
+                  className="w-full px-2.5 py-1.5 text-[11px] rounded-lg bg-[#F4ECE0] dark:bg-[#2A2023] border border-[#A78254]/25 dark:border-[#C2A06E]/25"
                 />
                 <button
                   onClick={() => handleCustomCoverUrlSubmit(currentBook.id)}
@@ -220,49 +220,50 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
 
           {/* Detail Info Column */}
           <div className="flex-1 space-y-3">
-            <h2 className="font-serif-title font-bold text-2xl text-[#742C3C] dark:text-[#B79A63]">
+            <h2 className="font-serif-title font-bold text-2xl text-[#742C3C] dark:text-[#E6CA9C]">
               {currentBook.title}
             </h2>
-            <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
+            <p className="text-sm font-semibold text-[#3C2F31] dark:text-[#EAD8C9]">
               {currentBook.author}
             </p>
 
-            <div className="flex flex-wrap gap-2 text-xs opacity-80 pt-1">
+            <div className="flex flex-wrap gap-2 text-xs text-[#78635A] dark:text-[#BBA798] pt-1">
               {currentBook.publisher && <span>Yayınevi: <strong>{currentBook.publisher}</strong></span>}
               {currentBook.publishYear && <span>· Yıl: <strong>{currentBook.publishYear}</strong></span>}
               {currentBook.isbn && <span>· ISBN: <strong>{currentBook.isbn}</strong></span>}
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
+            <p className="text-xs text-[#5E4A45] dark:text-[#C9B8AA] leading-relaxed pt-1">
               {currentBook.description || 'Bu eser için henüz açıklama girilmemiş.'}
             </p>
 
             {/* Genre Tag Management Section */}
-            <div className="pt-2 pb-1 space-y-2 border-t border-black/5 dark:border-white/5">
-              <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                Tür Etiketleri (Roman, Felsefe, Tarih vb.):
+            <div className="pt-2 pb-1 space-y-2 border-t border-[#A78254]/20 dark:border-[#C2A06E]/20">
+              <span className="block text-[11px] font-bold text-[#78635A] dark:text-[#BBA798] uppercase tracking-wider">
+                Tür Etiketleri
               </span>
               
               <div className="flex flex-wrap gap-1.5">
                 {(currentBook.tags || []).map((t, idx) => (
                   <span 
                     key={idx}
-                    className="px-2.5 py-1 rounded-xl bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63] border border-[#742C3C]/20 text-xs font-bold flex items-center gap-1.5"
+                    className="px-2.5 py-1 rounded-lg bg-[#742C3C]/10 text-[#742C3C] dark:bg-[#E6CA9C]/10 dark:text-[#E6CA9C] border border-[#742C3C]/20 dark:border-[#E6CA9C]/20 text-xs font-bold flex items-center gap-1.5"
                   >
-                    <span>🏷️ #{t}</span>
+                    <span>#{t}</span>
                     <button
                       onClick={() => {
                         const newTags = (currentBook.tags || []).filter(item => item !== t);
                         updateBookTags(currentBook.id, newTags);
                       }}
                       className="hover:text-rose-600 transition-colors cursor-pointer"
+                      aria-label={`${t} etiketini kaldır`}
                     >
                       <X className="w-3 h-3" />
                     </button>
                   </span>
                 ))}
                 {(!currentBook.tags || currentBook.tags.length === 0) && (
-                  <span className="text-xs text-slate-400 italic">Henüz etiket eklenmemiş. Aşağıdan seçebilirsiniz:</span>
+                  <span className="text-xs text-[#78635A] dark:text-[#BBA798] italic">Henüz etiket eklenmemiş. Aşağıdan seçebilirsiniz:</span>
                 )}
               </div>
 
@@ -274,7 +275,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                       const newTags = [...(currentBook.tags || []), pt];
                       updateBookTags(currentBook.id, newTags);
                     }}
-                    className="px-2 py-0.5 rounded-lg bg-black/5 dark:bg-white/5 hover:bg-[#742C3C] hover:text-white text-[10px] font-semibold transition-colors cursor-pointer"
+                    className="px-2 py-0.5 rounded-lg bg-[#F4ECE0] dark:bg-[#2A2023] hover:bg-[#742C3C] hover:text-white text-[10px] font-semibold transition-colors cursor-pointer"
                   >
                     + #{pt}
                   </button>
@@ -284,72 +285,47 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
 
             {/* Progress bar */}
             <div className="pt-2">
-              <div className="flex justify-between text-xs font-semibold mb-1">
+              <div className="flex justify-between text-xs font-semibold tabular-nums mb-1">
                 <span>Okuma Sayfası: {currentBook.currentPage} / {currentBook.totalPages} Sayfa</span>
-                <span>%{bookProg}</span>
+                <span className="text-[#742C3C] dark:text-[#ECC682]">%{bookProg}</span>
               </div>
-              <div className="w-full bg-gray-200 dark:bg-gray-800 h-2 rounded-full overflow-hidden">
+              <div className="w-full bg-[#EAE0D0] dark:bg-[#382A2E] h-2 rounded-full overflow-hidden">
                 <div 
-                  className="bg-[#742C3C] dark:bg-[#B79A63] h-full" 
+                  className="bg-gradient-to-r from-[#742C3C] via-[#9B3B48] to-[#D4AF37] h-full rounded-full" 
                   style={{ width: `${bookProg}%` }}
                 />
               </div>
             </div>
 
-            {/* Status Selector Pills with instant active glow state */}
+            {/* Cohesive Jewel-Toned Editorial Status Selector */}
             <div className="pt-3 space-y-2">
-              <span className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                Okuma Durumu Değiştir (Bugün ve Kütüphane İçin Senkronize):
+              <span className="block text-[11px] font-bold text-[#78635A] dark:text-[#BBA798] uppercase tracking-wider">
+                Okuma Durumu
               </span>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleStatusChange('reading')}
-                  className={`px-3 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border shadow-sm cursor-pointer ${
-                    currentBook.status === 'reading'
-                      ? 'bg-[#742C3C] text-white border-[#742C3C] shadow-rose-900/40 ring-2 ring-rose-400 scale-102'
-                      : 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/40 text-rose-800 dark:text-rose-300 hover:bg-rose-100'
-                  }`}
-                >
-                  <Clock className="w-4 h-4 shrink-0 text-rose-300" />
-                  <span className="whitespace-nowrap">Okuyorum</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleStatusChange('completed')}
-                  className={`px-3 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border shadow-sm cursor-pointer ${
-                    currentBook.status === 'completed'
-                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-emerald-900/40 ring-2 ring-emerald-400 scale-102'
-                      : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-900/40 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100'
-                  }`}
-                >
-                  <BookCheck className="w-4 h-4 shrink-0 text-emerald-300" />
-                  <span className="whitespace-nowrap">Okudum</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleStatusChange('want_to_read')}
-                  className={`px-3 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border shadow-sm cursor-pointer ${
-                    currentBook.status === 'want_to_read'
-                      ? 'bg-blue-600 text-white border-blue-600 shadow-blue-900/40 ring-2 ring-blue-400 scale-102'
-                      : 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900/40 text-blue-800 dark:text-blue-300 hover:bg-blue-100'
-                  }`}
-                >
-                  <BookmarkPlus className="w-4 h-4 shrink-0 text-blue-300" />
-                  <span className="whitespace-nowrap">Okuyacağım</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleStatusChange('paused')}
-                  className={`px-3 py-2.5 rounded-2xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 border shadow-sm cursor-pointer ${
-                    currentBook.status === 'paused'
-                      ? 'bg-amber-600 text-white border-amber-600 shadow-amber-900/40 ring-2 ring-amber-400 scale-102'
-                      : 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/40 text-amber-800 dark:text-amber-300 hover:bg-amber-100'
-                  }`}
-                >
-                  <PauseCircle className="w-4 h-4 shrink-0 text-amber-300" />
-                  <span className="whitespace-nowrap">Yarıda</span>
-                </button>
+                {(
+                  [
+                    { value: 'reading', label: 'Okuyorum', Icon: Clock, color: 'rose' },
+                    { value: 'completed', label: 'Okudum', Icon: BookCheck, color: 'green' },
+                    { value: 'want_to_read', label: 'Okuyacağım', Icon: BookmarkPlus, color: 'blue' },
+                    { value: 'paused', label: 'Yarıda', Icon: PauseCircle, color: 'gold' },
+                  ] as const
+                ).map(({ value, label, Icon, color }) => {
+                  const active = currentBook.status === value;
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      data-color={color}
+                      aria-pressed={active}
+                      onClick={() => handleStatusChange(value)}
+                      className="px-3 py-2.5 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border cursor-pointer"
+                    >
+                      <Icon className="w-4 h-4 shrink-0" />
+                      <span className="whitespace-nowrap">{label}</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -358,10 +334,10 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
               <button
                 type="button"
                 onClick={() => setShowChapterAnalysisModal(true)}
-                className="w-full py-2.5 px-4 rounded-2xl bg-[#742C3C] hover:bg-[#5B2331] text-white text-xs font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex items-center justify-center gap-2 shadow-md border border-[#B79A63]/40 cursor-pointer active:scale-95"
+                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-[#5D2140] via-[#742C3C] to-[#8D5915] hover:brightness-110 text-white text-xs font-bold transition-all flex items-center justify-center gap-2 border border-[#D4AF37]/40 shadow-sm cursor-pointer"
               >
-                <Sparkles className="w-4 h-4 text-[#B79A63] animate-pulse" />
-                <span>⚡ AI Sayfa & Bölüm Analizi (Entelektüel Tahlil)</span>
+                <Sparkles className="w-4 h-4 text-[#F6E2BA]" />
+                <span>Sayfa ve Bölüm Analizi (Entelektüel Tahlil)</span>
               </button>
             </div>
 
@@ -372,15 +348,16 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                   setActiveBookForReader(currentBook);
                   onClose();
                 }}
-                className="w-full min-h-12 py-2 px-1 sm:px-2 rounded-2xl bg-[#742C3C] hover:bg-[#5B2331] text-white text-[11px] font-bold hover:shadow-lg hover:shadow-rose-900/30 transition-all flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5 shadow-md border border-rose-500/30 cursor-pointer"
+                data-action-color="red"
+                className="w-full min-h-12 py-2 px-2 rounded-xl text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
-                <Play className="w-3.5 h-3.5 fill-current text-amber-400 shrink-0" />
-                <span className="text-center leading-tight">Okuyucu</span>
+                <Play className="w-3.5 h-3.5 fill-current text-[#F6E2BA] shrink-0" />
+                <span>Okuyucuda Aç</span>
               </button>
 
-              <label className="cursor-pointer w-full min-h-12 py-2 px-1 sm:px-2 rounded-2xl bg-[#F0E2CA] text-[#4D3030] hover:bg-[#E9D6B4] dark:bg-[#51383A] dark:text-[#F3DFC2] text-[11px] font-bold hover:shadow-lg hover:shadow-emerald-900/30 transition-all flex flex-col items-center justify-center gap-1 sm:flex-row sm:gap-1.5 shadow-md border border-emerald-400/30">
-                <Paperclip className="w-3.5 h-3.5 text-emerald-200 shrink-0" />
-                <span className="text-center leading-tight">{currentBook.fileStorageUrl ? 'Dosya Bağlı' : 'PDF/EPUB'}</span>
+              <label className="cursor-pointer w-full min-h-12 py-2 px-2 rounded-xl bg-[#E9F5EE] text-[#155E43] hover:bg-[#D9EFE2] dark:bg-[#1B2E25] dark:text-[#8FD7B7] dark:hover:bg-[#233B30] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-[#B0D6C0] dark:border-[#3B614F]">
+                <Paperclip className="w-3.5 h-3.5 shrink-0" />
+                <span>{currentBook.fileStorageUrl ? 'Dosya Bağlı' : 'PDF / EPUB Bağla'}</span>
                 <input 
                   type="file"
                   accept=".pdf,.epub"
@@ -465,12 +442,12 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
           ) : (
             <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
               {quotations.filter(q => q.bookId === currentBook.id || q.bookTitle === currentBook.title).map(q => (
-                <div key={q.id} style={quotationColor(q)} className="dk-archive-entry dk-archive-quote dk-detail-quote p-3 rounded-xl text-xs border-l-4 space-y-1">
-                  <p className="font-serif-title text-slate-800 dark:text-slate-200">
+                <div key={q.id} style={quotationColor(q)} className="dk-archive-entry dk-archive-quote dk-detail-quote p-3.5 rounded-xl text-xs border border-[#A78254]/25 dark:border-[#C2A06E]/25 space-y-1.5">
+                  <p className="font-serif-title text-[#261E20] dark:text-[#F4E9DD] leading-relaxed">
                     "{q.quoteText}"
                   </p>
-                  <div className="flex items-center justify-between text-[10px] text-slate-700 dark:text-slate-200 pt-0.5">
-                    {q.pageNumber ? <span>Sayfa {q.pageNumber}</span> : <span />}
+                  <div className="flex items-center justify-between text-[10px] text-[#78635A] dark:text-[#BBA798] pt-0.5">
+                    {q.pageNumber ? <span className="tabular-nums">Sayfa {q.pageNumber}</span> : <span />}
                     {q.userNote && <span className="dk-quote-heading font-semibold">{q.userNote}</span>}
                   </div>
                 </div>

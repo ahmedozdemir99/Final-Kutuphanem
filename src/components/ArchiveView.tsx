@@ -144,38 +144,26 @@ export const ArchiveView: React.FC = () => {
           </div>
 
           {/* Sub Navigation Segmented Control - Fixed Mobile Grid Layout */}
-          <div className="grid min-w-0 grid-cols-3 items-stretch gap-1 rounded-xl border border-[#A78254]/25 bg-white/50 p-1 sm:w-fit sm:min-w-[22rem] dark:border-[#B79A63]/25 dark:bg-black/20">
+          <div className="grid min-w-0 grid-cols-3 items-stretch gap-1.5 rounded-xl border border-[#A78254]/25 bg-white/55 p-1 sm:w-fit sm:min-w-[22rem] dark:border-[#B79A63]/25 dark:bg-black/20">
             <button
-              onClick={() => setArchiveSubTab('quotes')} aria-pressed={archiveSubTab === 'quotes'} data-color="rose"
-              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
-                archiveSubTab === 'quotes'
-                  ? 'bg-[#6B2735] text-white'
-                  : 'text-[#6B2735] hover:bg-[#742C3C]/5 dark:text-[#F2DDBB] dark:hover:bg-white/5'
-              }`}
+              onClick={() => setArchiveSubTab('quotes')} data-color="rose" aria-pressed={archiveSubTab === 'quotes'}
+              className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs cursor-pointer"
             >
               <QuoteIcon className="w-3.5 h-3.5 shrink-0" />
               <span className="min-w-0 tabular-nums [overflow-wrap:anywhere]">Alıntılar ({quotations.length})</span>
             </button>
 
             <button
-              onClick={() => setArchiveSubTab('reviews')} aria-pressed={archiveSubTab === 'reviews'} data-color="blue"
-              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
-                archiveSubTab === 'reviews'
-                  ? 'bg-[#6B2735] text-white'
-                  : 'text-[#6B2735] hover:bg-[#742C3C]/5 dark:text-[#F2DDBB] dark:hover:bg-white/5'
-              }`}
+              onClick={() => setArchiveSubTab('reviews')} data-color="gold" aria-pressed={archiveSubTab === 'reviews'}
+              className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5 shrink-0" />
               <span className="min-w-0 tabular-nums [overflow-wrap:anywhere]">İnceleme ({reviews.length})</span>
             </button>
 
             <button
-              onClick={() => setArchiveSubTab('vocabulary')} aria-pressed={archiveSubTab === 'vocabulary'} data-color="green"
-              className={`flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs ${
-                archiveSubTab === 'vocabulary'
-                  ? 'bg-[#6B2735] text-white'
-                  : 'text-[#6B2735] hover:bg-[#742C3C]/5 dark:text-[#F2DDBB] dark:hover:bg-white/5'
-              }`}
+              onClick={() => setArchiveSubTab('vocabulary')} data-color="green" aria-pressed={archiveSubTab === 'vocabulary'}
+              className="flex min-h-11 min-w-0 flex-col items-center justify-center gap-0.5 rounded-lg border px-0.5 py-1 text-center text-[11px] font-semibold leading-tight transition-colors sm:flex-row sm:gap-1.5 sm:px-3 sm:text-xs cursor-pointer"
             >
               <BookMarked className="w-3.5 h-3.5 shrink-0" />
               <span className="min-w-0 tabular-nums [overflow-wrap:anywhere]">Kelime ({vocabulary.length})</span>
@@ -276,19 +264,19 @@ export const ArchiveView: React.FC = () => {
                     </button>
                   </div>
 
-                  <blockquote className="font-serif-title text-base leading-relaxed text-slate-800 dark:text-slate-200 dk-quote-rule border-l-4 pl-4 py-1">
+                  <blockquote className="font-serif-title text-base leading-relaxed text-[#261E20] dark:text-[#F4E9DD] py-1">
                     "{q.quoteText}"
                   </blockquote>
 
                   {q.userNote && (
-                    <p className="text-xs text-[#725F55] dark:text-[#C9B8AA] bg-[#F3E8DB] dark:bg-[#33262A] p-2.5 rounded-xl border border-black/5">
+                    <p className="text-xs text-[#725F55] dark:text-[#C9B8AA] bg-[#F4ECE0] dark:bg-[#33262A] p-2.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20">
                       <strong>Notunuz:</strong> {q.userNote}
                     </p>
                   )}
                 </div>
 
                 <div className="flex justify-between items-center pt-3 border-t border-black/5 dark:border-white/5">
-                  <span className="text-[10px] text-[#725F55] dark:text-[#C9B8AA]">
+                  <span className="text-[10px] tabular-nums text-[#725F55] dark:text-[#C9B8AA]">
                     {new Date(q.createdAt).toLocaleDateString('tr-TR')}
                   </span>
                 </div>
@@ -320,7 +308,7 @@ export const ArchiveView: React.FC = () => {
                     <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">{r.author}</p>
                   </div>
 
-                  <div className="flex items-center gap-1 bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200 px-2.5 py-1 rounded-full text-xs font-bold">
+                  <div className="flex items-center gap-1.5 text-xs font-bold tabular-nums text-[#9A713C] dark:text-[#E6CA9C]">
                     <Star className="w-3.5 h-3.5 fill-current" />
                     <span>{r.rating} / 5</span>
                   </div>

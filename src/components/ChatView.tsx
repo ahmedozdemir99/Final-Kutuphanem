@@ -619,9 +619,8 @@ export const ChatView: React.FC = () => {
                 <Sparkles className="w-3.5 h-3.5 fill-current" />
                 <span>Robi · Bilge Sincap & Sesli Asistan</span>
               </div>
-              <h1 className="text-xl md:text-2xl font-serif-title font-bold leading-tight flex items-center gap-2">
-                <span>Robi ile Eller Serbest İlim Hasbihali</span>
-                <span className="w-2 h-2 rounded-full bg-[#DABC8D] shrink-0" />
+              <h1 className="text-xl md:text-2xl font-serif-title font-bold leading-tight">
+                Robi ile Eller Serbest İlim Hasbihali
               </h1>
               <p className="text-[11px] text-white/80">
                 12 Kategori, 1920 Eserlik Müfredat, 256 Şiir ve Sesli Diyalog.
@@ -810,7 +809,7 @@ export const ChatView: React.FC = () => {
                       : 'bg-black/30 hover:bg-black/40 text-white/80'
                   }`}
                 >
-                  🧔 3 Erkek Sesi
+                  3 Erkek Sesi
                 </button>
                 <button
                   type="button"
@@ -821,7 +820,7 @@ export const ChatView: React.FC = () => {
                       : 'bg-black/30 hover:bg-black/40 text-white/80'
                   }`}
                 >
-                  🌸 3 Kadın Sesi
+                  3 Kadın Sesi
                 </button>
               </div>
             </div>

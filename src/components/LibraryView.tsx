@@ -22,6 +22,14 @@ const statuses: { value: BookStatus | 'all'; label: string }[] = [
   { value: 'paused', label: 'Yarıda' }, { value: 'want_to_read', label: 'Okunacak' },
 ];
 const statusLabel = (status: BookStatus) => statuses.find(option => option.value === status)?.label || 'Okunacak';
+const statusTone = (status: BookStatus) => {
+  switch (status) {
+    case 'reading': return 'text-[#7B2338] dark:text-[#F2B5C1]';
+    case 'completed': return 'text-[#155E43] dark:text-[#8CD6B5]';
+    case 'paused': return 'text-[#895513] dark:text-[#ECC682]';
+    default: return 'text-[#1C4E78] dark:text-[#9AC8EE]';
+  }
+};
 const BOOK_PAGE_SIZE = 48;
 
 export const LibraryView: React.FC = () => {
@@ -359,8 +367,8 @@ export const LibraryView: React.FC = () => {
             </button>
           ))}
         </div>
-        <button type="button" aria-pressed={onlyWaitingCovers} onClick={() => setOnlyWaitingCovers(value => !value)}
-          className={`${secondary} ${focus} ${onlyWaitingCovers ? 'ring-2 ring-[#742C3C]/70 dark:ring-[#E6CA9C]/70' : ''}`}>
+        <button type="button" data-action-color="gold" aria-pressed={onlyWaitingCovers} onClick={() => setOnlyWaitingCovers(value => !value)}
+          className={`${secondary} ${focus} ${onlyWaitingCovers ? 'ring-2 ring-[#8D5915]/80 dark:ring-[#ECC682]/80' : ''}`}>
           <ImageIcon aria-hidden="true" className="size-4" /> Gerçek kapak eksik ({booksWithoutRealCovers.size.toLocaleString('tr-TR')})
         </button>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
@@ -433,12 +441,12 @@ export const LibraryView: React.FC = () => {
                   <span className="mt-2 block min-w-0 px-1 pb-0.5">
                     <span className="line-clamp-2 block h-[2.5em] break-words font-serif-title text-sm font-bold leading-tight text-[#402A2D] dark:text-[#F4E2D0] sm:text-base" title={book.title}>{book.title}</span>
                     <span className="mt-0.5 block truncate text-xs text-[#6E5A53] dark:text-[#CCB5A5]" title={book.author}>{book.author}</span>
-                    <span className="mt-2 flex min-w-0 items-center justify-between gap-1.5">
-                      <span className="truncate rounded-full bg-[#742C3C]/8 px-1.5 py-0.5 text-[10px] font-semibold text-[#742C3C] dark:bg-[#E6CA9C]/10 dark:text-[#E6CA9C]">{statusLabel(book.status)}</span>
-                      {progress > 0 && <span className="shrink-0 text-[10px] tabular-nums text-[#6E5751] dark:text-[#D8C1A9]">%{progress}</span>}
+                    <span className="mt-2 flex min-w-0 items-center justify-between gap-1.5 text-[11px]">
+                      <span className={`truncate font-semibold ${statusTone(book.status)}`}>{statusLabel(book.status)}</span>
+                      {progress > 0 && <span className="shrink-0 font-semibold tabular-nums text-[#6E5751] dark:text-[#D8C1A9]">%{progress}</span>}
                     </span>
-                    <span className="mt-1.5 block h-0.5 overflow-hidden rounded-full bg-[#742C3C]/12 dark:bg-[#E6CA9C]/16" aria-hidden="true">
-                      <span className="block h-full bg-[#742C3C] dark:bg-[#B79A63]" style={{ width: `${progress}%` }} />
+                    <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-[#742C3C]/12 dark:bg-[#E6CA9C]/16" aria-hidden="true">
+                      <span className="block h-full bg-gradient-to-r from-[#742C3C] to-[#C88E32] dark:from-[#C2A06E] dark:to-[#E8C693]" style={{ width: `${progress}%` }} />
                     </span>
                   </span>
                 </button>
@@ -447,11 +455,68 @@ export const LibraryView: React.FC = () => {
           })}
         </ul>
       ) : (
-        /* DETAILED LIST VIEW */
-        <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl overflow-hidden shadow-md border border-black/5 dark:border-white/5">
-          <div className="overflow-x-auto">
+        /* DETAILED LIST VIEW (Mobile Card Stack + Desktop Table) */
+        <div className="bg-[#FFFCF6] dark:bg-[#221B1D] rounded-2xl overflow-hidden shadow-sm border border-[#A78254]/25 dark:border-[#C2A06E]/25">
+          {/* Mobile List Cards */}
+          <div className="md:hidden divide-y divide-[#A78254]/20 dark:divide-[#C2A06E]/20">
+            {visibleBooks.map(book => {
+              const bookProg = Math.min(100, Math.max(0, Math.round((book.currentPage / Math.max(1, book.totalPages)) * 100)));
+              return (
+                <div key={book.id} className="p-3 flex items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBookForDetail(book)}
+                    className={`flex min-w-0 flex-1 items-center gap-3 text-left ${focus}`}
+                  >
+                    <span className="block w-11 h-16 overflow-hidden rounded-md bg-[#ECDDCF] shrink-0 dark:bg-[#382A2E]">
+                      <BookCoverImage src={shelfCoverSource(book)} alt="" title={book.title} category={book.category}
+                        onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)} compact />
+                    </span>
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <p className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] truncate">
+                        {book.title}
+                      </p>
+                      <p className="text-xs text-[#78635A] dark:text-[#BBA798] truncate">
+                        {book.author}{book.isMultiVolume ? ` · Cilt ${book.volumeNumber}` : ''}
+                      </p>
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                        <span className={statusTone(book.status)}>{statusLabel(book.status)}</span>
+                        <span className="tabular-nums text-[#78635A] dark:text-[#BBA798]">{book.currentPage}/{book.totalPages} (%{bookProg})</span>
+                      </div>
+                      <div className="w-full bg-[#EAE0D0] dark:bg-[#382A2E] h-1 rounded-full overflow-hidden">
+                        <div className="bg-gradient-to-r from-[#742C3C] to-[#C88E32] h-full" style={{ width: `${bookProg}%` }} />
+                      </div>
+                    </div>
+                  </button>
+                  <div className="flex shrink-0 flex-col gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => setActiveBookForReader(book)}
+                      className="grid size-9 place-items-center rounded-lg bg-[#742C3C] text-white hover:bg-[#5B2331]"
+                      aria-label={`${book.title} okuyucuda aç`}
+                      title="Okuyucuda Aç"
+                    >
+                      <Play className="w-3.5 h-3.5 fill-current" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedBookForDetail(book)}
+                      className="grid size-9 place-items-center rounded-lg border border-[#A78254]/30 dark:border-[#C2A06E]/30 text-[#742C3C] dark:text-[#E6CA9C]"
+                      aria-label={`${book.title} ayrıntılar`}
+                      title="Detaylar"
+                    >
+                      <Eye className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Desktop List Table */}
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F8F5EF] dark:bg-[#141414] border-b border-black/5 dark:border-white/5 font-serif-title text-slate-700 dark:text-slate-300 font-bold uppercase tracking-wider">
+              <thead className="bg-[#F4ECE0] dark:bg-[#2A2023] border-b border-[#A78254]/20 dark:border-[#C2A06E]/20 font-serif-title text-[#512632] dark:text-[#F2DDBB] font-bold uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Kitap &amp; Yazar</th>
                   <th className="px-4 py-3">Kategori</th>
@@ -461,11 +526,11 @@ export const LibraryView: React.FC = () => {
                   <th className="px-4 py-3 text-right">İşlemler</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-black/5 dark:divide-white/5">
+              <tbody className="divide-y divide-[#A78254]/15 dark:divide-[#C2A06E]/15">
                 {visibleBooks.map(book => {
-                  const bookProg = Math.round((book.currentPage / book.totalPages) * 100);
+                  const bookProg = Math.min(100, Math.max(0, Math.round((book.currentPage / Math.max(1, book.totalPages)) * 100)));
                   return (
-                    <tr key={book.id} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+                    <tr key={book.id} className="hover:bg-[#F4ECE0]/50 dark:hover:bg-white/5 transition-colors">
                       <td className="px-4 py-3">
                         <button type="button" onClick={() => setSelectedBookForDetail(book)}
                           className={`group flex min-h-11 items-center gap-3 rounded-lg text-left ${focus}`}
@@ -475,50 +540,45 @@ export const LibraryView: React.FC = () => {
                               onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)} compact />
                           </span>
                           <div>
-                            <p className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-[#742C3C] dark:group-hover:text-[#B79A63]">
+                            <p className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C]">
                               {book.title}
                             </p>
-                            <p className="text-[11px] text-slate-500">{book.author} {book.isMultiVolume && `(Cilt ${book.volumeNumber})`}</p>
+                            <p className="text-[11px] text-[#78635A] dark:text-[#BBA798]">{book.author} {book.isMultiVolume && `(Cilt ${book.volumeNumber})`}</p>
                             {booksWithoutRealCovers.has(book.id) && <span className="text-[11px] font-semibold text-[#742C3C] dark:text-[#E6CA9C]">Kapak bekleniyor</span>}
                           </div>
                         </button>
                       </td>
 
-                      <td className="px-4 py-3 text-slate-600 dark:text-slate-400 font-medium">
+                      <td className="px-4 py-3 text-[#5E4A45] dark:text-[#D4C3B4] font-medium">
                         {book.category}
                       </td>
 
                       <td className="px-4 py-3">
-                        <span className={`px-2 py-1 rounded text-[10px] font-bold ${
-                          book.status === 'completed' ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' :
-                          book.status === 'reading' ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300' :
-                          book.status === 'paused' ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300' :
-                          'bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300'
-                        }`}>
-                          {book.status === 'completed' ? 'Tamamlandı' : book.status === 'reading' ? 'Okunuyor' : book.status === 'paused' ? 'Yarıda' : 'Okunacak'}
+                        <span className={`text-xs font-semibold ${statusTone(book.status)}`}>
+                          {statusLabel(book.status)}
                         </span>
                       </td>
 
                       <td className="px-4 py-3">
                         <div className="w-28 space-y-1">
-                          <div className="flex justify-between text-[10px] font-semibold">
+                          <div className="flex justify-between text-[10px] font-semibold tabular-nums">
                             <span>{book.currentPage}/{book.totalPages}</span>
                             <span>%{bookProg}</span>
                           </div>
-                          <div className="w-full bg-gray-200 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
-                            <div className="bg-[#742C3C] dark:bg-[#B79A63] h-full" style={{ width: `${bookProg}%` }} />
+                          <div className="w-full bg-[#EAE0D0] dark:bg-[#382A2E] h-1.5 rounded-full overflow-hidden">
+                            <div className="bg-gradient-to-r from-[#742C3C] to-[#C88E32] h-full" style={{ width: `${bookProg}%` }} />
                           </div>
                         </div>
                       </td>
 
                       <td className="px-4 py-3">
                         {book.fileStorageUrl ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
                             <Paperclip className="w-3.5 h-3.5" />
                             {book.fileType?.toUpperCase()}
                           </span>
                         ) : (
-                          <label className="cursor-pointer text-[11px] text-[#742C3C] dark:text-[#B79A63] hover:underline flex items-center gap-1">
+                          <label className="cursor-pointer text-[11px] text-[#742C3C] dark:text-[#E6CA9C] hover:underline flex items-center gap-1">
                             <FileUp className="w-3.5 h-3.5" />
                             <span>Dosya Bağla</span>
                             <input 
@@ -534,14 +594,14 @@ export const LibraryView: React.FC = () => {
                       <td className="px-4 py-3 text-right space-x-1">
                         <button
                           onClick={() => setActiveBookForReader(book)}
-                          className="p-1.5 rounded bg-[#742C3C] text-white hover:bg-[#4B1E2B]"
+                          className="p-2 rounded-lg bg-[#742C3C] text-white hover:bg-[#5B2331]"
                           title="Okuyucuda Aç"
                         >
                           <Play className="w-3.5 h-3.5 fill-current" />
                         </button>
                         <button
                           onClick={() => setSelectedBookForDetail(book)}
-                          className="p-1.5 rounded border border-gray-300 dark:border-gray-700 hover:bg-black/5"
+                          className="p-2 rounded-lg border border-[#A78254]/30 dark:border-[#C2A06E]/30 hover:bg-[#F4ECE0] dark:hover:bg-white/10"
                           title="Detaylar"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -567,9 +627,9 @@ export const LibraryView: React.FC = () => {
       {/* ADD BOOK MODAL */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
+          <div className="bg-[#FFFCF6] dark:bg-[#221B1D] rounded-3xl p-6 md:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#A78254]/30 dark:border-[#C2A06E]/30 animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#B79A63]">
+              <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#E6CA9C]">
                 Kütüphaneye Manuel Kitap Ekle
               </h3>
               <button onClick={() => setShowAddModal(false)} className="p-1 rounded hover:bg-black/5">
@@ -721,13 +781,13 @@ export const LibraryView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 rounded-xl font-semibold bg-gray-200 dark:bg-gray-800 hover:bg-gray-300"
+                  className="flex-1 py-2.5 rounded-xl font-semibold bg-[#F4ECE0] dark:bg-[#2E2427] text-[#5B4540] dark:text-[#EAD8C9] hover:bg-[#EAE0D0]"
                 >
                   İptal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl font-semibold bg-[#742C3C] text-white hover:bg-[#4B1E2B]"
+                  className="flex-1 py-2.5 rounded-xl font-semibold bg-[#742C3C] text-white hover:bg-[#5B2331]"
                 >
                   Kütüphaneye Ekle
                 </button>

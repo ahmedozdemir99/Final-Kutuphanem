@@ -758,7 +758,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               {showVoiceMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowVoiceMenu(false)} />
-                  <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-3xl bg-white dark:bg-[#1A1A1A] shadow-2xl border border-black/10 dark:border-white/10 p-3 z-50 space-y-2.5 animate-in fade-in zoom-in-95">
+                  <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-[#FFFCF6] dark:bg-[#221B1D] shadow-2xl border border-[#A78254]/25 dark:border-[#C2A06E]/25 p-3 z-50 space-y-2.5 animate-in fade-in zoom-in-95">
                     
                     {/* Header & Quick Play/Stop Action */}
                     <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
@@ -801,8 +801,8 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                     {/* Voice Selection List */}
                     <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1 text-xs">
                       {/* Erkek Sesleri */}
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pt-1 px-1">
-                        🧔 Erkek Ses Tonları
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#78635A] dark:text-[#BBA798] pt-1 px-1">
+                        Erkek Ses Tonları
                       </div>
                       {VOICE_PRESETS.filter(p => p.gender === 'male').map(preset => {
                         const isSelected = preset.id === selectedVoiceId;
@@ -829,8 +829,8 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                       })}
 
                       {/* Kadın Sesleri */}
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 pt-2 px-1">
-                        🌸 Kadın Ses Tonları
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#78635A] dark:text-[#BBA798] pt-2 px-1">
+                        Kadın Ses Tonları
                       </div>
                       {VOICE_PRESETS.filter(p => p.gender === 'female').map(preset => {
                         const isSelected = preset.id === selectedVoiceId;

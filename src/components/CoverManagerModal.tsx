@@ -203,60 +203,58 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
       <div className="bg-[#F8F5EF] dark:bg-[#1E1E1E] w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-[#B79A63]/30 flex flex-col overflow-hidden">
         
         {/* Modal Header */}
-        <div className="bg-[#742C3C] text-white p-6 flex justify-between items-center shadow-md shrink-0">
+        <div className="bg-[#742C3C] text-white p-5 sm:p-6 flex justify-between items-center shadow-md shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#B79A63]/20 text-[#B79A63] border border-[#B79A63]/30">
+            <div className="p-2.5 rounded-xl bg-[#B79A63]/20 text-[#F6E2BA] border border-[#B79A63]/30">
               <ImageIcon className="w-6 h-6" />
             </div>
             <div>
-              <h2 className="font-serif-title text-xl font-bold text-white flex items-center gap-2">
-                <span>Akıllı Kitap Kapağı Yönetim Paneli</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] bg-[#B79A63] text-slate-900 font-sans font-bold">
-                  AI & Google/Open Library API
-                </span>
-              </h2>
-              <p className="text-xs text-white/80">
-                Gömülü kapaklar, Google Books, Galeri yükleme ve kalıcı depolama.
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-[#E9C996]">
+                Gömülü Kapaklar ve Çevrimiçi Arama
               </p>
+              <h2 className="font-serif-title text-lg sm:text-xl font-bold text-white">
+                Kitap Kapağı Yönetim Paneli
+              </h2>
             </div>
           </div>
 
           <button 
             onClick={onClose}
             className="p-2 rounded-full hover:bg-white/10 transition-colors text-white/80 hover:text-white"
+            aria-label="Kapat"
           >
             <X className="w-6 h-6" />
           </button>
         </div>
 
         {/* Modal Body */}
-        <div className="p-6 overflow-y-auto space-y-6 flex-1">
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1 bg-[#F7F2E8] dark:bg-[#191416]">
           
           {/* Dashboard Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm">
-              <p className="text-[11px] text-slate-500 font-semibold">Toplam Kitap</p>
-              <p className="text-2xl font-bold font-serif-title text-[#742C3C] dark:text-[#B79A63]">{totalBooks}</p>
+            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center">
+              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Toplam Kitap</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#742C3C] dark:text-[#E6CA9C]">{totalBooks}</p>
             </div>
 
-            <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm">
-              <p className="text-[11px] text-slate-500 font-semibold">Gerçek Kapak</p>
-              <p className="text-2xl font-bold font-serif-title text-emerald-600 dark:text-emerald-400">{withCoverCount}</p>
+            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center">
+              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Gerçek Kapak</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-emerald-700 dark:text-emerald-400">{withCoverCount}</p>
             </div>
 
-            <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm">
-              <p className="text-[11px] text-slate-500 font-semibold">Gömülü Kapak</p>
-              <p className="text-2xl font-bold font-serif-title text-amber-600 dark:text-amber-400">{embeddedCount}</p>
+            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center">
+              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Gömülü Kapak</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#9A713C] dark:text-[#E6CA9C]">{embeddedCount}</p>
             </div>
 
-            <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm">
-              <p className="text-[11px] text-slate-500 font-semibold">Çevrimiçi Kapak</p>
-              <p className="text-2xl font-bold font-serif-title text-blue-600 dark:text-blue-400">{externalCount}</p>
+            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center">
+              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Çevrimiçi Kapak</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#742C3C] dark:text-[#E6CA9C]">{externalCount}</p>
             </div>
 
-            <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm col-span-2 md:col-span-1">
-              <p className="text-[11px] text-slate-500 font-semibold">Gerçek Kapak Eksik</p>
-              <p className="text-2xl font-bold font-serif-title text-rose-600 dark:text-rose-400">{waitingCount}</p>
+            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center col-span-2 md:col-span-1">
+              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Kapak Eksik</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-rose-700 dark:text-rose-400">{waitingCount}</p>
             </div>
           </div>
 
@@ -471,14 +469,14 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                   }} /> : null;
                 })()}
                 {/* Google Images Direct Search Button */}
-                <div className="p-4 rounded-2xl bg-gradient-to-r from-blue-900/10 to-indigo-900/10 border border-blue-500/20 space-y-2">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 rounded-2xl bg-[#F4ECE0] dark:bg-[#2A2023] border border-[#A78254]/25 dark:border-[#C2A06E]/25 space-y-2">
+                  <div className="flex items-center justify-between gap-3">
                     <div>
-                      <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                        <Search className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                      <span className="font-bold text-[#261E20] dark:text-[#F4E9DD] flex items-center gap-2">
+                        <Search className="w-4 h-4 text-[#742C3C] dark:text-[#E6CA9C]" />
                         <span>Google Görseller'de Kitap Kapağı Ara</span>
                       </span>
-                      <p className="text-[11px] text-slate-500 pt-0.5">
+                      <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] pt-0.5">
                         Tek tıkla Google Görseller araması açılır. Resmi kopyalayıp URL kutusuna yapıştırabilirsiniz.
                       </p>
                     </div>
@@ -486,9 +484,10 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                       href={`https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${editingBook.title} ${editingBook.author} kitap kapağı`)}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-700 hover:from-blue-700 hover:to-indigo-800 text-white font-bold text-xs shadow-md transition-all shrink-0 flex items-center gap-1.5"
+                      className="px-4 py-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5B2331] text-white font-bold text-xs shadow-sm transition-colors shrink-0 flex items-center gap-1.5"
                     >
-                      <span>Google'da Ara 🔍</span>
+                      <Search className="w-3.5 h-3.5 text-[#F6E2BA]" />
+                      <span>Google'da Ara</span>
                     </a>
                   </div>
                 </div>

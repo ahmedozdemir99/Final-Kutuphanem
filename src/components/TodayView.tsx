@@ -514,61 +514,63 @@ export const TodayView: React.FC = () => {
       {/* 40-Page Target Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Main Compact & Elegant Target Progress */}
-        <div data-color="gold" className="dk-color-panel lg:col-span-1 bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-5 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="font-serif-title font-bold text-base text-[#742C3C] dark:text-[#E6CA9C] flex items-center gap-2">
-              <Target className="w-4 h-4 text-[#805A37] dark:text-[#E6CA9C]" />
-              <span>Günlük Hedef (40 Sayfa)</span>
+        <div data-color="gold" className="dk-color-panel lg:col-span-1 rounded-[1.4rem] p-4 sm:p-5 border flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-serif-title font-bold text-base flex items-center gap-2">
+              <Target className="w-4 h-4 text-[#9A713C] dark:text-[#E6CA9C]" />
+              <span>Günlük Hedef ({targetTotal} Sayfa)</span>
             </h3>
-            <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#742C3C]/10 text-[#742C3C] dark:text-[#E6CA9C]">
+            <span className="text-sm font-bold tabular-nums text-[#895513] dark:text-[#ECC682]">
               %{totalPercentage}
             </span>
           </div>
 
           {/* Compact Linear Progress Bar */}
-          <div className="space-y-1.5">
+          <div className="space-y-2">
             <div className="flex justify-between items-baseline text-xs font-semibold">
-              <span className="text-slate-600 dark:text-slate-400">Bugünkü İlerleme</span>
-              <span className="text-[#742C3C] dark:text-[#E6CA9C] font-bold text-sm">{totalPagesToday} <span className="text-xs font-normal text-[#735C5F] dark:text-[#C7B1AE]">/ {targetTotal} syf</span></span>
+              <span className="text-[#78635A] dark:text-[#BBA798]">Bugünkü İlerleme</span>
+              <span className="text-[#742C3C] dark:text-[#E6CA9C] font-bold text-sm tabular-nums">
+                {totalPagesToday} <span className="text-xs font-normal text-[#78635A] dark:text-[#BBA798]">/ {targetTotal} syf</span>
+              </span>
             </div>
-            <div className="w-full bg-gray-100 dark:bg-gray-800 h-3 rounded-full overflow-hidden p-0.5 border border-black/5">
+            <div className="w-full bg-[#EAD9B8] dark:bg-[#3C3022] h-2.5 rounded-full overflow-hidden">
               <div 
-                className="bg-[#742C3C] dark:bg-[#B79A63] h-full rounded-full transition-all duration-500 ease-out"
+                className="bg-gradient-to-r from-[#742C3C] via-[#9E3845] to-[#C88E32] h-full rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${totalPercentage}%` }}
               />
             </div>
           </div>
 
-          {/* Compact Sub Breakdown */}
-          <div className="grid grid-cols-2 gap-3 pt-1 border-t border-[#A78254]/25 dark:border-[#B79A63]/25 text-[11px]">
-            <div className="p-2.5 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] space-y-1">
-              <span className="text-[#735C5F] dark:text-[#C7B1AE] block truncate">Tek Ciltli (4 Kitap)</span>
-              <div className="flex justify-between font-bold text-slate-800 dark:text-slate-200">
+          {/* Clean Hairline Sub Breakdown */}
+          <div className="grid grid-cols-2 divide-x divide-[#A78254]/20 dark:divide-[#C2A06E]/20 pt-3 border-t border-[#A78254]/20 dark:border-[#C2A06E]/20 text-[11px]">
+            <div className="pr-3 space-y-1">
+              <span className="text-[#78635A] dark:text-[#BBA798] block truncate">Tek Ciltli Eser</span>
+              <div className="flex justify-between items-baseline font-bold text-[#261E20] dark:text-[#F4E9DD] tabular-nums">
                 <span>{singleVolumePagesToday} syf</span>
                 <span className="text-[#742C3C] dark:text-[#E6CA9C]">%{singlePercentage}</span>
               </div>
             </div>
 
-            <div className="p-2.5 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] space-y-1">
-              <span className="text-[#735C5F] dark:text-[#C7B1AE] block truncate">Çok Ciltli (1 Cilt)</span>
-              <div className="flex justify-between font-bold text-slate-800 dark:text-slate-200">
+            <div className="pl-3 space-y-1">
+              <span className="text-[#78635A] dark:text-[#BBA798] block truncate">Çok Ciltli Eser</span>
+              <div className="flex justify-between items-baseline font-bold text-[#261E20] dark:text-[#F4E9DD] tabular-nums">
                 <span>{multiVolumePagesToday} syf</span>
-                <span className="text-[#805A37] dark:text-[#E6CA9C]">%{multiPercentage}</span>
+                <span className="text-[#9A713C] dark:text-[#E6CA9C]">%{multiPercentage}</span>
               </div>
             </div>
           </div>
         </div>
 
         {/* Currently Reading Books Carousel / Grid */}
-        <div data-color="blue" className="dk-color-panel lg:col-span-2 bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between">
+        <div data-color="blue" className="dk-color-panel lg:col-span-2 rounded-[1.4rem] p-4 sm:p-6 border flex flex-col justify-between">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#E6CA9C] flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#805A37] dark:text-[#E6CA9C]" />
-              <span>Şu An Okuduklarım ({activeBooks.length})</span>
+            <h3 className="font-serif-title font-bold text-lg flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[#1B4D76] dark:text-[#9AC8EE]" />
+              <span className="tabular-nums">Şu An Okuduklarım ({activeBooks.length})</span>
             </h3>
             <button 
               onClick={() => setActiveTab('library')}
-              className="text-xs font-semibold text-[#742C3C] dark:text-[#E6CA9C] hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-[#1B4D76] dark:text-[#9AC8EE] hover:underline flex items-center gap-1"
             >
               <span>Kütüphaneme Git</span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -576,25 +578,25 @@ export const TodayView: React.FC = () => {
           </div>
 
           {activeBooks.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#735C5F] dark:text-[#C7B1AE]">
-              <BookOpen className="w-12 h-12 stroke-1 text-slate-300 dark:text-slate-700 mb-2" />
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#78635A] dark:text-[#BBA798]">
+              <BookOpen className="w-12 h-12 stroke-1 opacity-40 mb-2" />
               <p className="text-sm">Şu an aktif okuduğunuz kitap bulunmuyor.</p>
               <button
                 onClick={() => setActiveTab('library')}
-                className="mt-3 px-4 py-2 rounded-xl bg-[#742C3C] text-white text-xs font-semibold"
+                className="mt-3 px-4 py-2 rounded-xl bg-[#742C3C] text-white text-xs font-semibold hover:bg-[#5E2330] transition-colors"
               >
                 Kütüphaneden Kitap Seç
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
               {activeBooks.map(book => {
-                const bookProgress = Math.round((book.currentPage / book.totalPages) * 100);
+                const bookProgress = Math.round((book.currentPage / Math.max(1, book.totalPages)) * 100);
                 return (
                   <div 
                     key={book.id}
                     onClick={() => setSelectedBookForDetail(book)}
-                    className="p-4 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 flex gap-4 items-center group hover:border-[#A78254]/50 dark:hover:border-[#B79A63]/50 transition-all cursor-pointer"
+                    className="p-3.5 rounded-2xl bg-[#F4ECE0]/70 dark:bg-[#2A2023] border border-[#A78254]/20 dark:border-[#C2A06E]/20 flex gap-3.5 items-center group hover:border-[#A78254]/50 dark:hover:border-[#C2A06E]/50 transition-colors cursor-pointer"
                     title="Kitap detayları, okuma durumu ve seçenekler için tıklayın"
                   >
                     {/* Book Cover with Fallback */}
@@ -612,19 +614,19 @@ export const TodayView: React.FC = () => {
 
                     {/* Info */}
                     <div className="flex-1 min-w-0 space-y-1.5">
-                      <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 truncate">
+                      <h4 className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] truncate">
                         {book.title}
                       </h4>
-                      <p className="text-xs text-[#735C5F] dark:text-[#C7B1AE] dark:text-slate-400 truncate">{book.author}</p>
+                      <p className="text-xs text-[#78635A] dark:text-[#BBA798] truncate">{book.author}</p>
                       
-                      <div className="flex justify-between items-center text-[11px] font-semibold text-slate-600 dark:text-slate-300">
+                      <div className="flex justify-between items-center text-[11px] font-semibold text-[#5E4A45] dark:text-[#D9C7B8] tabular-nums">
                         <span>{book.currentPage} / {book.totalPages} syf</span>
                         <span>%{bookProgress}</span>
                       </div>
 
-                      <div className="w-full bg-gray-200 dark:bg-gray-800 h-1.5 rounded-full overflow-hidden">
+                      <div className="w-full bg-[#DCE6F0] dark:bg-[#2C3A48] h-1.5 rounded-full overflow-hidden">
                         <div 
-                          className="bg-[#742C3C] dark:bg-[#B79A63] h-full rounded-full" 
+                          className="bg-gradient-to-r from-[#1D4E76] to-[#3B7CB3] dark:from-[#5CA2DE] dark:to-[#E8C693] h-full rounded-full" 
                           style={{ width: `${bookProgress}%` }}
                         />
                       </div>
@@ -635,10 +637,10 @@ export const TodayView: React.FC = () => {
                             e.stopPropagation();
                             setActiveBookForReader(book);
                           }} data-action-color="red"
-                          className="min-h-11 min-w-0 px-1.5 py-1.5 rounded-lg bg-[#742C3C] text-white text-[11px] font-semibold hover:bg-[#4B1E2B] transition-colors flex items-center justify-center gap-1 text-center leading-tight"
+                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg bg-[#742C3C] text-white text-[11px] font-semibold hover:bg-[#5B2331] transition-colors flex items-center justify-center gap-1 text-center leading-tight"
                         >
                           <Play className="w-3 h-3 shrink-0 fill-current" />
-                          <span>Okumaya Devam</span>
+                          <span>Oku</span>
                         </button>
 
                         <button
@@ -646,7 +648,7 @@ export const TodayView: React.FC = () => {
                             e.stopPropagation();
                             handleOpenPageUpdateModal(book);
                           }} data-action-color="blue"
-                          className="min-h-11 min-w-0 px-1.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold hover:bg-black/5 dark:hover:bg-white/5 transition-colors flex items-center justify-center gap-1 text-center leading-tight text-slate-700 dark:text-slate-300"
+                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg border border-[#A78254]/30 dark:border-[#C2A06E]/30 bg-[#FFFCF6] dark:bg-[#221B1D] text-[11px] font-semibold hover:bg-[#EAE0D0] dark:hover:bg-[#382A2E] transition-colors flex items-center justify-center gap-1 text-center leading-tight text-[#4E3538] dark:text-[#EAD8C9]"
                         >
                           <Edit3 className="w-3 h-3 shrink-0" />
                           <span>Sayfa</span>
@@ -664,47 +666,44 @@ export const TodayView: React.FC = () => {
       {/* SMART AI BOOK RECOMMENDATIONS */}
       <SmartBookRecommendations />
 
-      {/* FEATURED MONTHLY AUTHOR & POPULAR 4 WORKS (Bulunduğumuz Ay Okuma Önerileri) */}
-      <div data-color="plum" className="dk-color-panel bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 lg:p-8 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#A78254]/25 dark:border-[#B79A63]/25 pb-4">
+      {/* FEATURED MONTHLY AUTHOR & POPULAR 4 WORKS */}
+      <div data-color="plum" className="dk-color-panel rounded-[1.4rem] p-4 sm:p-6 lg:p-8 border space-y-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D5B8CE]/50 dark:border-[#5D3E59]/60 pb-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#805A37] dark:text-[#E6CA9C] mb-1">
-              <Sparkles className="w-4 h-4 text-[#805A37] dark:text-[#E6CA9C]" />
-              <span>Bulunduğumuz Ay İçin Okuma Önerileri & Öne Çıkan Yazar</span>
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#642856] dark:text-[#E5B8DE] mb-1">
+              <Sparkles className="w-4 h-4" />
+              <span>Ayın Okuma Seçkisi</span>
             </div>
-            <h2 className="font-serif-title font-bold text-xl md:text-2xl text-[#742C3C] dark:text-[#E6CA9C]">
+            <h2 className="font-serif-title font-bold text-xl md:text-2xl">
               Ayın Popüler Yazarı: {activeFeaturedAuthor.name}
             </h2>
-            <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
-              {activeFeaturedAuthor.title} — 1 Çok Ciltli Eser ve 4 Popüler Tek Ciltli Kitap Önerisi
+            <p className="text-xs text-[#78635A] dark:text-[#BBA798] mt-1">
+              {activeFeaturedAuthor.title}
             </p>
           </div>
 
-          {/* Change the featured author. */}
           <button
             onClick={handleNextAuthor} data-action-color="blue"
-            className="min-h-11 px-3 rounded-lg border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] hover:bg-[#F3E7D5] dark:bg-[#2B2125] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] flex items-center justify-center gap-2 shrink-0"
+            className="min-h-11 px-3.5 rounded-xl border border-[#A78254]/30 dark:border-[#C2A06E]/25 bg-[#F4ECE0] hover:bg-[#EAE0D0] dark:bg-[#2A2023] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A713C] flex items-center justify-center gap-2 shrink-0"
             title="Farklı bir öneri yazarı göster"
           >
-            <RefreshCw className="w-4 h-4 animate-spin-once" />
+            <RefreshCw className="w-4 h-4" />
             <span>Yazarı Değiştir</span>
           </button>
         </div>
 
-        {/* Author Quote & Bio Banner */}
-        <div className="p-4 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col md:flex-row items-center gap-4">
-          <div className="flex-1 space-y-1">
-            <p className="font-serif italic text-sm text-[#742C3C] dark:text-[#E6CA9C] font-bold">
-              "{activeFeaturedAuthor.quote}"
-            </p>
-            <p className="text-xs text-slate-600 dark:text-slate-400">
-              {activeFeaturedAuthor.bio}
-            </p>
-          </div>
+        {/* Author Quote & Bio */}
+        <div className="px-4 py-3 rounded-xl bg-[#F4ECE0]/70 dark:bg-[#2A2023] border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1">
+          <p className="font-serif italic text-sm text-[#742C3C] dark:text-[#E6CA9C] font-semibold">
+            "{activeFeaturedAuthor.quote}"
+          </p>
+          <p className="text-xs text-[#78635A] dark:text-[#BBA798]">
+            {activeFeaturedAuthor.bio}
+          </p>
         </div>
 
-        {/* 4 Popular Books Grid with Covers & 1-Click Kütüphaneme Ekle */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
+        {/* 4 Popular Books Grid */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           {activeFeaturedAuthor.topBooks.map((book, idx) => {
             const matchedBook = findLibraryMatch(book.title);
             const isAdded = Boolean(matchedBook);
@@ -713,11 +712,10 @@ export const TodayView: React.FC = () => {
               <div 
                 key={idx}
                 onClick={() => handleOpenRecommendedBook(book, activeFeaturedAuthor.name)}
-                className="bg-[#FCF6EC] dark:bg-[#2B2125] rounded-xl p-2 sm:p-4 border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between group hover:border-[#A78254]/50 dark:hover:border-[#B79A63]/50 transition-all cursor-pointer"
+                className="bg-[#F4ECE0]/60 dark:bg-[#2A2023] rounded-xl p-2.5 sm:p-3.5 border border-[#A78254]/20 dark:border-[#C2A06E]/20 flex flex-col justify-between group hover:border-[#A78254]/50 dark:hover:border-[#C2A06E]/50 transition-colors cursor-pointer"
               >
-                <div className="space-y-3">
-                  {/* Book Cover */}
-                  <div className="w-full aspect-[2/3] rounded-xl overflow-hidden  relative">
+                <div className="space-y-2.5">
+                  <div className="w-full aspect-[2/3] rounded-lg overflow-hidden relative">
                     <BookCoverImage
                       src={displayCoverUrl}
                       alt={book.title}
@@ -729,39 +727,37 @@ export const TodayView: React.FC = () => {
                     />
                   </div>
 
-                  {/* Book Title & Category */}
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-[#805A37] dark:text-[#E6CA9C]">
+                    <span className="text-[10px] font-bold uppercase text-[#9A713C] dark:text-[#E6CA9C]">
                       {book.category} {book.isMultiVolume ? '· Çok Ciltli' : '· Tek Ciltli'}
                     </span>
-                    <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
+                    <h4 className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
                       {book.title}
                     </h4>
-                    <p className="text-[11px] text-[#735C5F] dark:text-[#C7B1AE] line-clamp-2 mt-1">
+                    <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] line-clamp-2 mt-1">
                       {book.description}
                     </p>
                   </div>
                 </div>
 
-                {/* Add/Remove to library button */}
                 <div className="pt-2" onClick={e => e.stopPropagation()}>
                   <button
                     onClick={(e) => handleToggleRecommendedBook(book, activeFeaturedAuthor.name, e)}
-                    className={`w-full mt-2 py-2 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 shadow-sm active:scale-95 cursor-pointer ${
+                    className={`w-full mt-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                       isAdded
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-[#735C5F] dark:text-[#C7B1AE] hover:bg-rose-500/20 hover:text-rose-700 dark:hover:text-rose-300 border border-emerald-500/30'
-                        : 'bg-[#742C3C] hover:bg-[#4B1E2B] text-white shadow-rose-900/20'
+                        ? 'bg-[#EAE0D0] text-[#5B4540] hover:bg-rose-100 hover:text-rose-800 dark:bg-[#35282C] dark:text-[#E6CA9C] dark:hover:bg-rose-950/50 dark:hover:text-rose-200 border border-[#A78254]/25'
+                        : 'bg-[#742C3C] hover:bg-[#5B2331] text-white'
                     }`}
                     title={isAdded ? 'Tıklayarak Kütüphaneden Çıkar' : 'Kütüphaneme Ekle'}
                   >
                     {isAdded ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
+                        <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                         <span>Kütüphanemde</span>
                       </>
                     ) : (
                       <>
-                        <Plus className="w-3.5 h-3.5 text-[#805A37] dark:text-[#E6CA9C]" />
+                        <Plus className="w-3.5 h-3.5 text-[#F6E2BA]" />
                         <span>Kütüphaneme Ekle</span>
                       </>
                     )}
@@ -776,54 +772,54 @@ export const TodayView: React.FC = () => {
       {/* Reading Calendar & Quick Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Calendar Strip */}
-        <div className="lg:col-span-2 bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25">
+        <div data-color="rose" className="dk-color-panel lg:col-span-2 rounded-[1.4rem] p-4 sm:p-6 border">
           <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#E6CA9C] flex items-center gap-2">
-              <CalendarIcon className="w-5 h-5 text-[#805A37] dark:text-[#E6CA9C]" />
+            <h3 className="font-serif-title font-bold text-lg flex items-center gap-2">
+              <CalendarIcon className="w-5 h-5 text-[#792237] dark:text-[#F2B5C1]" />
               <span>Okuma Takvimi ve Günlük Kayıtlar</span>
             </h3>
-            <span className="text-xs text-[#735C5F] dark:text-[#C7B1AE]">Son 14 Gün</span>
+            <span className="text-xs text-[#78635A] dark:text-[#BBA798]">Son 14 Gün</span>
           </div>
 
-          <div className="flex gap-2 overflow-x-auto pb-3 pt-1 scrollbar-thin">
+          <div className="flex gap-1.5 overflow-x-auto pb-2.5 pt-1 scrollbar-thin">
             {calendarDays.map((cd, idx) => (
               <button
                 key={idx}
                 onClick={() => setSelectedCalendarDate(cd.date)}
-                className={`flex-1 min-w-[54px] p-2.5 rounded-2xl flex flex-col items-center justify-between border transition-all ${
+                className={`flex-1 min-w-[52px] p-2.5 rounded-xl flex flex-col items-center justify-between border transition-colors ${
                   selectedCalendarDate === cd.date
-                    ? 'bg-[#742C3C] text-white border-[#742C3C] shadow-md scale-105'
+                    ? 'bg-[#742C3C] text-white border-[#742C3C] shadow-sm'
                     : cd.pages > 0
-                    ? 'bg-[#742C3C]/10 text-[#742C3C] dark:text-[#E6CA9C] border-[#742C3C]/20'
-                    : 'bg-[#FCF6EC] dark:bg-[#2B2125] text-slate-600 dark:text-slate-400 border-transparent'
+                    ? 'bg-[#742C3C]/10 text-[#742C3C] dark:bg-[#E6CA9C]/10 dark:text-[#E6CA9C] border-[#742C3C]/20 dark:border-[#E6CA9C]/20'
+                    : 'bg-[#F4ECE0]/70 dark:bg-[#2A2023] text-[#6B5A53] dark:text-[#BBA798] border-transparent hover:border-[#A78254]/25'
                 }`}
               >
                 <span className="text-[10px] font-medium uppercase">{cd.dayName}</span>
-                <span className="text-base font-bold my-1">{cd.dayNum}</span>
-                <span className="text-[10px] font-semibold">{cd.pages > 0 ? `${cd.pages} syf` : '-'}</span>
+                <span className="text-base font-bold my-1 tabular-nums">{cd.dayNum}</span>
+                <span className="text-[10px] font-semibold tabular-nums">{cd.pages > 0 ? `${cd.pages} syf` : '—'}</span>
               </button>
             ))}
           </div>
 
           {/* Details for Selected Date */}
-          <div className="mt-4 p-4 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25">
+          <div className="mt-4 p-4 rounded-xl bg-[#F4ECE0]/70 dark:bg-[#2A2023] border border-[#A78254]/20 dark:border-[#C2A06E]/20">
             <div className="flex justify-between items-center mb-2">
               <span className="text-xs font-semibold text-[#742C3C] dark:text-[#E6CA9C]">
                 {selectedCalendarDate === todayStr ? 'Bugünkü Okumalarınız' : `${selectedCalendarDate} Okuma Detayı`}
               </span>
-              <span className="text-xs font-bold bg-[#742C3C]/10 text-[#742C3C] dark:text-[#E6CA9C] px-2 py-0.5 rounded">
+              <span className="text-xs font-bold text-[#742C3C] dark:text-[#E6CA9C] tabular-nums">
                 Toplam: {selectedDateTotalPages} Sayfa
               </span>
             </div>
 
             {selectedDateSessions.length === 0 ? (
-              <p className="text-xs text-[#735C5F] dark:text-[#C7B1AE] italic py-2">Bu tarihte henüz okuma kaydı bulunmuyor.</p>
+              <p className="text-xs text-[#78635A] dark:text-[#BBA798] italic py-1.5">Bu tarihte henüz okuma kaydı bulunmuyor.</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-1.5">
                 {selectedDateSessions.map(sess => (
-                  <div key={sess.id} className="flex justify-between items-center text-xs py-1 border-b border-[#A78254]/25 dark:border-[#B79A63]/25 last:border-0">
+                  <div key={sess.id} className="flex justify-between items-center text-xs py-1 border-b border-[#A78254]/20 dark:border-[#C2A06E]/20 last:border-0">
                     <span className="font-serif-title font-medium truncate max-w-[240px]">{sess.bookTitle}</span>
-                    <span className="font-semibold text-[#742C3C] dark:text-[#E6CA9C]">+{sess.pagesRead} sayfa</span>
+                    <span className="font-semibold tabular-nums text-[#742C3C] dark:text-[#E6CA9C]">+{sess.pagesRead} sayfa</span>
                   </div>
                 ))}
               </div>
@@ -832,40 +828,40 @@ export const TodayView: React.FC = () => {
         </div>
 
         {/* Key Statistics Summary */}
-        <div className="bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 flex flex-col justify-between">
-          <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#E6CA9C] flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-indigo-500" />
+        <div data-color="gold" className="dk-color-panel rounded-[1.4rem] p-4 sm:p-6 border flex flex-col justify-between">
+          <h3 className="font-serif-title font-bold text-lg flex items-center gap-2 mb-4">
+            <TrendingUp className="w-5 h-5 text-[#895513] dark:text-[#ECC682]" />
             <span>Okuma İstatistikleri</span>
           </h3>
 
-          <div className="space-y-3.5">
-            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25">
-              <div className="p-3 rounded-xl bg-[#6B2735] text-[#F3DDAD]">
+          <div className="space-y-3">
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/75 dark:bg-[#231C15]/80 border border-[#DFC186]/50 dark:border-[#675031]/60">
+              <div className="p-2.5 rounded-lg bg-[#8D5915] text-[#FFF8E8] shadow-xs">
                 <Award className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#735C5F] dark:text-[#C7B1AE]">Tamamlanan Kitaplar</p>
-                <p className="text-xl font-bold font-serif-title text-[#512632] dark:text-[#F3E1D3]">{totalCompletedBooks} Eser</p>
+                <p className="text-xs font-semibold text-[#78635A] dark:text-[#BBA798]">Tamamlanan Kitaplar</p>
+                <p className="text-xl font-bold font-serif-title tabular-nums text-[#512632] dark:text-[#F3E1D3]">{totalCompletedBooks} Eser</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25">
-              <div className="p-3 rounded-xl bg-[#6B2735] text-[#F3DDAD]">
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/75 dark:bg-[#1B232D]/80 border border-[#B8CEE3]/60 dark:border-[#3C566E]/60">
+              <div className="p-2.5 rounded-lg bg-[#1C4E78] text-[#EEF6FC] shadow-xs">
                 <Layers className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#735C5F] dark:text-[#C7B1AE]">Bu Hafta Okunan</p>
-                <p className="text-xl font-bold font-serif-title text-[#512632] dark:text-[#F3E1D3]">{pagesThisWeek} Sayfa</p>
+                <p className="text-xs font-semibold text-[#78635A] dark:text-[#BBA798]">Bu Hafta Okunan</p>
+                <p className="text-xl font-bold font-serif-title tabular-nums text-[#1B4D76] dark:text-[#9AC8EE]">{pagesThisWeek} Sayfa</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25">
-              <div className="p-3 rounded-xl bg-[#6B2735] text-[#F3DDAD]">
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/75 dark:bg-[#192620]/80 border border-[#B5D9C4]/60 dark:border-[#3B5F4E]/60">
+              <div className="p-2.5 rounded-lg bg-[#155E43] text-[#ECF8F2] shadow-xs">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#735C5F] dark:text-[#C7B1AE]">Hedef İlerleme Başarısı</p>
-                <p className="text-xl font-bold font-serif-title text-[#512632] dark:text-[#F3E1D3]">%{totalPercentage}</p>
+                <p className="text-xs font-semibold text-[#78635A] dark:text-[#BBA798]">Hedef İlerleme Başarısı</p>
+                <p className="text-xl font-bold font-serif-title tabular-nums text-[#155E43] dark:text-[#8CD6B5]">%{totalPercentage}</p>
               </div>
             </div>
           </div>
@@ -875,11 +871,11 @@ export const TodayView: React.FC = () => {
       {/* Page Update Modal */}
       {selectedBookForUpdate && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-[#FFFBF4] dark:bg-[#21191C] rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-[#A78254]/25 dark:border-[#B79A63]/25">
+          <div className="bg-[#FFFCF6] dark:bg-[#221B1D] rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-[#A78254]/30 dark:border-[#C2A06E]/30">
             <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#E6CA9C] mb-1">
               Sayfa İlerlemesini Güncelle
             </h3>
-            <p className="text-xs text-[#735C5F] dark:text-[#C7B1AE] mb-4">{selectedBookForUpdate.title}</p>
+            <p className="text-xs text-[#78635A] dark:text-[#BBA798] mb-4">{selectedBookForUpdate.title}</p>
 
             <form onSubmit={handleSavePageUpdate} className="space-y-4">
               <div>
@@ -890,7 +886,7 @@ export const TodayView: React.FC = () => {
                   max={selectedBookForUpdate.totalPages}
                   value={inputPage}
                   onChange={e => setInputPage(parseInt(e.target.value, 10) || 0)}
-                  className="w-full px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-[#A78254]/25 dark:border-[#B79A63]/25 text-center font-bold text-lg focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F4ECE0] dark:bg-[#2A2023] border border-[#A78254]/30 dark:border-[#C2A06E]/30 text-center font-bold text-lg tabular-nums focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
                 />
               </div>
 
@@ -898,13 +894,13 @@ export const TodayView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedBookForUpdate(null)}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-gray-200 dark:bg-gray-800 hover:bg-gray-300"
+                  className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#F4ECE0] dark:bg-[#2E2427] text-[#5B4540] dark:text-[#EAD8C9] hover:bg-[#EAE0D0] dark:hover:bg-[#3A2D31]"
                 >
                   İptal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#742C3C] text-white hover:bg-[#4B1E2B]"
+                  className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#742C3C] text-white hover:bg-[#5B2331]"
                 >
                   Kaydet
                 </button>
