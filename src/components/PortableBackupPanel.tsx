@@ -10,7 +10,8 @@ export const PortableBackupPanel = () => {
   const inFlight = useRef(false);
 
   const [busy, setBusy] = useState(false);
-  const [preview, setPreview] = useState<PreparedBackup>();
+  const [zipProgress, setZipProgress] = useState<{ completed: number; total: number } | null>(null);
+  const [previews, setPreviews] = useState<PreparedBackup[]>([]);
   const [note, setNote] = useState('');
   const [partial, setPartial] = useState(false);
   const [showPhonePdfs, setShowPhonePdfs] = useState(false);
@@ -22,6 +23,7 @@ export const PortableBackupPanel = () => {
     if (inFlight.current || disabled) return;
     inFlight.current = true;
     setBusy(true);
+    setZipProgress(null);
     setError('');
     setNote('');
     setPartial(false);
@@ -33,6 +35,7 @@ export const PortableBackupPanel = () => {
     } finally {
       inFlight.current = false;
       setBusy(false);
+      setZipProgress(null);
     }
   };
 
@@ -48,10 +51,14 @@ export const PortableBackupPanel = () => {
   };
 
   const handleDownloadFullBackup = () => {
-    setPreview(undefined);
+    setPreviews([]);
     void run(async () => {
       const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
-      const generator = exportPortableBackupParts();
+      const generator = exportPortableBackupParts((completed, total) => {
+        setZipProgress({ completed, total });
+        const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+        setNote(`Yedek paketi hazırlanıyor… %${pct} (${completed}/${total} kitap)`);
+      });
       let partNum = 0;
       let totalMissingFiles = 0;
       let totalMissingLinkedPdfs = 0;
@@ -60,7 +67,11 @@ export const PortableBackupPanel = () => {
 
       try {
         while (true) {
-          setNote(partNum === 0 ? 'Yedek paketi hazırlanıyor…' : `Parça ${partNum + 1} hazırlanıyor…`);
+          if (partNum > 0) {
+            setNote(`Parça ${partNum + 1} hazırlanıyor…`);
+          } else {
+            setNote('Yedek paketi hazırlanıyor…');
+          }
           const step = await generator.next();
           if (step.done) break;
 
@@ -91,7 +102,7 @@ export const PortableBackupPanel = () => {
       const details = [
         incomplete ? 'ZIP indirildi, ancak yedekte eksikler var.' : partNum <= 1
           ? 'Tam kütüphane yedeğiniz (.ZIP) cihazınıza indirildi.'
-          : `${partNum} parçalık tam kütüphane yedeğiniz (.ZIP) indirildi. Geri yüklerken bu parçaların tamamını sırayla seçebilirsiniz.`,
+          : `${partNum} parçalık tam kütüphane yedeğiniz (.ZIP) indirildi. Geri yüklerken bu parçaların tamamını birlikte seçebilirsiniz.`,
         incomplete && partNum > 1 ? `İndirilen ${partNum} parçayı birlikte saklayın.` : '',
         totalMissingFiles ? `${totalMissingFiles} kitabın e-kitap dosyası henüz bu cihaza eklenmemiş.` : '',
         totalMissingLinkedPdfs ? `${totalMissingLinkedPdfs} bağlı PDF okunamadı ve bu yedeğe alınmadı. Klasör erişimini yeniden verip yedeği tekrar alabilirsiniz.` : '',
@@ -105,32 +116,56 @@ export const PortableBackupPanel = () => {
   };
 
   const handleChooseFile = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
+    const files = Array.from(event.target.files || []);
     event.target.value = '';
-    if (!file) return;
-    setPreview(undefined);
+    if (files.length === 0) return;
+    setPreviews([]);
 
     void run(async () => {
-      const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
-      const isZipSignature = header[0] === 0x50 && header[1] === 0x4b && header[2] === 0x03 && header[3] === 0x04;
-      if (/\.zip$/i.test(file.name) || /zip/i.test(file.type) || isZipSignature) {
-        setNote('ZIP yedeği doğrulanıyor…');
-        const prepared = await preparePortableBackup(file);
-        setPreview(prepared);
-        setNote('');
+      const preparedParts: PreparedBackup[] = [];
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const header = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+        const isZipSignature = header[0] === 0x50 && header[1] === 0x4b && header[2] === 0x03 && header[3] === 0x04;
+        if (/\.zip$/i.test(file.name) || /zip/i.test(file.type) || isZipSignature) {
+          setNote(files.length > 1
+            ? `ZIP yedeği doğrulanıyor… (${i + 1}/${files.length})`
+            : 'ZIP yedeği doğrulanıyor…');
+          const prepared = await preparePortableBackup(file);
+          preparedParts.push(prepared);
+          continue;
+        }
+
+        if (files.length > 1) {
+          throw new Error('JSON yedeği tek dosya olarak seçilmelidir.');
+        }
+
+        const result = await importUserDataJSON(await file.text(), (percent) => {
+          setNote(`JSON yedeği yükleniyor… %${percent}`);
+        });
+        if (!result.success) {
+          setNote('');
+          throw new Error(result.message);
+        }
+        setNote(result.message);
         return;
       }
 
-      const result = await importUserDataJSON(await file.text(), (percent) => {
-        setNote(`JSON yedeği yükleniyor… %${percent}`);
-      });
-      if (!result.success) {
+      if (preparedParts.length > 0) {
+        setPreviews(preparedParts);
         setNote('');
-        throw new Error(result.message);
       }
-      setNote(result.message);
     });
   };
+
+  const previewSummary = previews.reduce(
+    (acc, item) => ({
+      books: acc.books + item.catalog.books.length,
+      files: acc.files + [...item.media.values()].filter((x) => x.file).length,
+      covers: acc.covers + [...item.media.values()].filter((x) => x.cover).length,
+    }),
+    { books: 0, files: 0, covers: 0 }
+  );
 
   const btnBase =
     'inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-center text-xs font-bold transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer';
@@ -150,7 +185,7 @@ export const PortableBackupPanel = () => {
       </div>
 
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Kitaplar, okuma ilerlemesi, notlar, cihaza kayıtlı kapaklar ve erişilebilen PDF/EPUB dosyaları ZIP yedeğine eklenir. İnternetteki kapaklar mümkünse görsel olarak eklenir; indirilemeyenlerin bağlantısı saklanır. Kitap_pdf klasöründeki bağlı PDF’ler yalnızca bu cihaz yedeğine girer. Geri yükleme .ZIP ve .JSON dosyalarını destekler.
+        Kitaplar, okuma ilerlemesi, notlar, Kur&apos;an takibi, cihaza kayıtlı kapaklar ve erişilebilen PDF/EPUB dosyaları ZIP yedeğine eklenir. İnternetteki kapaklar mümkünse görsel olarak eklenir; indirilemeyenlerin bağlantısı saklanır. Kitap_pdf klasöründeki bağlı PDF’ler yalnızca bu cihaz yedeğine girer. Geri yükleme çok parçalı .ZIP ve .JSON dosyalarını destekler.
       </p>
 
       <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">
@@ -177,8 +212,9 @@ export const PortableBackupPanel = () => {
         <input
           ref={inputRef}
           hidden
+          multiple
           type="file"
-          accept=".json,.zip,application/json,application/zip"
+          accept=".json,.zip,application/json,application/zip,application/x-zip-compressed"
           onChange={handleChooseFile}
           aria-label="ZIP veya JSON yedeği seç"
         />
@@ -191,13 +227,13 @@ export const PortableBackupPanel = () => {
       </button>
       {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
 
-      {preview && (
+      {previews.length > 0 && (
         <div className="space-y-2.5 rounded-xl border border-[#B79A63]/35 bg-white p-3.5 dark:bg-[#1C1C1C]">
           <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
-            Yedek İçeriği Doğrulandı
+            {previews.length > 1 ? `${previews.length} Parçalı Yedek İçeriği Doğrulandı` : 'Yedek İçeriği Doğrulandı'}
           </p>
           <p className="text-xs text-slate-600 dark:text-slate-300">
-            {preview.catalog.books.length} kitap · {[...preview.media.values()].filter((x) => x.file).length} e-kitap (PDF/EPUB) · {[...preview.media.values()].filter((x) => x.cover).length} kapak
+            {previewSummary.books} kitap · {previewSummary.files} e-kitap (PDF/EPUB) · {previewSummary.covers} kapak
           </p>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Mevcut kitaplarınız, notlarınız ve PDF/kapak dosyalarınız silinmeden birleştirilir.
@@ -209,10 +245,20 @@ export const PortableBackupPanel = () => {
               disabled={disabled}
               onClick={() => {
                 void run(async () => {
-                  const res = await restorePortableBackup(preview);
-                  setPreview(undefined);
+                  const totals = { booksAdded: 0, filesAdded: 0, coversAdded: 0, mediaKept: 0 };
+                  for (let i = 0; i < previews.length; i++) {
+                    if (previews.length > 1) {
+                      setNote(`Parça ${i + 1}/${previews.length} geri yükleniyor…`);
+                    }
+                    const res = await restorePortableBackup(previews[i]);
+                    totals.booksAdded += res.booksAdded;
+                    totals.filesAdded += res.filesAdded;
+                    totals.coversAdded += res.coversAdded;
+                    totals.mediaKept += res.mediaKept;
+                  }
+                  setPreviews([]);
                   setNote(
-                    `${res.booksAdded} yeni kitap, ${res.filesAdded} e-kitap ve ${res.coversAdded} kapak eklendi.${res.mediaKept > 0 ? ` Mevcut ${res.mediaKept} dosya korundu.` : ''}`
+                    `${totals.booksAdded} yeni kitap, ${totals.filesAdded} e-kitap ve ${totals.coversAdded} kapak eklendi.${totals.mediaKept > 0 ? ` Mevcut ${totals.mediaKept} dosya korundu.` : ''}`
                   );
                 });
               }}
@@ -223,7 +269,7 @@ export const PortableBackupPanel = () => {
               type="button"
               className={`${btnBase} border border-black/15 bg-slate-100 text-slate-700 hover:bg-slate-200 dark:border-white/10 dark:bg-white/5 dark:text-slate-200`}
               disabled={disabled}
-              onClick={() => setPreview(undefined)}
+              onClick={() => setPreviews([])}
             >
               Vazgeç
             </button>
@@ -231,8 +277,23 @@ export const PortableBackupPanel = () => {
         </div>
       )}
 
-      {busy && !note && <p role="status" className="text-xs font-medium text-slate-600 dark:text-slate-300">Yedek hazırlanıyor…</p>}
-      {note && (
+      {busy && zipProgress && zipProgress.total > 0 && (
+        <div className="space-y-1.5 rounded-xl border border-[#B79A63]/25 bg-white p-3 dark:bg-[#1C1C1C]">
+          <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-200">
+            <span>{note || 'Yedek hazırlanıyor…'}</span>
+            <span>%{Math.round((zipProgress.completed / zipProgress.total) * 100)}</span>
+          </div>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+            <div
+              className="h-full rounded-full bg-[#742C3C] transition-all duration-300 dark:bg-[#B79A63]"
+              style={{ width: `${Math.max(4, Math.round((zipProgress.completed / zipProgress.total) * 100))}%` }}
+            />
+          </div>
+        </div>
+      )}
+
+      {busy && !note && !zipProgress && <p role="status" className="text-xs font-medium text-slate-600 dark:text-slate-300">Yedek hazırlanıyor…</p>}
+      {note && !(busy && zipProgress) && (
         <p role="status" className={`flex items-start gap-2 rounded-xl p-2.5 text-xs font-medium ${partial ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200' : 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'}`}>
           {partial ? <AlertCircle className="mt-0.5 size-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0" />}
           <span>{note}</span>

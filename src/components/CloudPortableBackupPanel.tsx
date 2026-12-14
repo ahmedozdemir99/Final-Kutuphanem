@@ -16,17 +16,19 @@ export function CloudPortableBackupPanel() {
     lastCloudSyncAt
   } = useApp();
 
-  const [busy, setBusy] = useState(false);
+  const [activeAction, setActiveAction] = useState<'backup' | 'restore' | null>(null);
+  const [legacyProgress, setLegacyProgress] = useState<{ pct: number; stage: string } | null>(null);
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
 
-  const isSyncing = busy || cloudSyncStatus === 'syncing';
+  const isSyncing = activeAction !== null || cloudSyncStatus === 'syncing';
   const currentUser = auth.currentUser;
   const isGoogleLinked = !!(currentUser && !currentUser.isAnonymous);
 
   const handleCloudBackup = async () => {
     if (isSyncing) return;
-    setBusy(true);
+    setActiveAction('backup');
+    setLegacyProgress(null);
     setError('');
     setNote('');
     try {
@@ -39,13 +41,14 @@ export function CloudPortableBackupPanel() {
     } catch (e: any) {
       setError(e?.message || 'Bulut yedeklemesi tamamlanamadı.');
     } finally {
-      setBusy(false);
+      setActiveAction(null);
     }
   };
 
   const handleCloudRestore = async () => {
     if (isSyncing) return;
-    setBusy(true);
+    setActiveAction('restore');
+    setLegacyProgress(null);
     setError('');
     setNote('');
     try {
@@ -60,7 +63,12 @@ export function CloudPortableBackupPanel() {
           const store = firebaseArchiveStore(db, user.uid);
           const idxRaw = (await store.readIndex()) as { active?: unknown } | undefined;
           if (idxRaw && idxRaw.active) {
-            const { blob } = await loadCloudPortableBackup(store);
+            setLegacyProgress({ pct: 5, stage: 'Eski bulut medya arşivi indiriliyor…' });
+            const { blob } = await loadCloudPortableBackup(store, (done, total) => {
+              const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+              setLegacyProgress({ pct, stage: `Eski bulut medya arşivi indiriliyor (${done}/${total})…` });
+            });
+            setLegacyProgress({ pct: 95, stage: 'Eski medya arşivi birleştiriliyor…' });
             const prepared = await preparePortableBackup(blob);
             const mergedMedia = await restorePortableBackup(prepared);
             if (mergedMedia.filesAdded > 0 || mergedMedia.coversAdded > 0 || mergedMedia.booksAdded > 0) {
@@ -69,6 +77,8 @@ export function CloudPortableBackupPanel() {
           }
         } catch {
           // Optional compatibility check: never block catalog restore or fail if Spark limits/rules prevent reading legacy portableMedia
+        } finally {
+          setLegacyProgress(null);
         }
       }
 
@@ -82,9 +92,13 @@ export function CloudPortableBackupPanel() {
     } catch (e: any) {
       setError(e?.message || 'Buluttan geri yükleme tamamlanamadı.');
     } finally {
-      setBusy(false);
+      setActiveAction(null);
+      setLegacyProgress(null);
     }
   };
+
+  const displayProgress = legacyProgress ? legacyProgress.pct : cloudSyncProgress;
+  const displayStage = legacyProgress ? legacyProgress.stage : cloudSyncStage;
 
   const btnBase =
     'inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-center text-xs font-bold transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer';
@@ -132,7 +146,7 @@ export function CloudPortableBackupPanel() {
           onClick={handleCloudBackup}
         >
           <CloudUpload className="size-4 shrink-0 text-[#B79A63]" aria-hidden="true" />
-          <span>{isSyncing && cloudSyncProgress > 0 ? `Eşitleniyor… %${cloudSyncProgress}` : 'Buluta Yedekle'}</span>
+          <span>{activeAction === 'backup' && displayProgress > 0 ? `Eşitleniyor… %${displayProgress}` : 'Buluta Yedekle'}</span>
         </button>
 
         <button
@@ -142,20 +156,24 @@ export function CloudPortableBackupPanel() {
           onClick={handleCloudRestore}
         >
           <CloudDownload className="size-4 shrink-0 text-[#742C3C] dark:text-[#B79A63]" aria-hidden="true" />
-          <span>Buluttan Geri Yükle</span>
+          <span>
+            {(activeAction === 'restore' || (activeAction === null && cloudSyncStatus === 'syncing')) && displayProgress > 0
+              ? `Geri yükleniyor… %${displayProgress}`
+              : 'Buluttan Geri Yükle'}
+          </span>
         </button>
       </div>
 
       {isSyncing && (
         <div className="space-y-1.5 rounded-xl border border-[#B79A63]/25 bg-white p-3 dark:bg-[#1C1C1C]">
           <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-            <span>{cloudSyncStage || 'Bulut ile iletişim kuruluyor…'}</span>
-            <span>%{cloudSyncProgress}</span>
+            <span>{displayStage || 'Bulut ile iletişim kuruluyor…'}</span>
+            <span>%{displayProgress}</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
             <div
               className="h-full rounded-full bg-[#742C3C] transition-all duration-300 dark:bg-[#B79A63]"
-              style={{ width: `${Math.max(8, cloudSyncProgress)}%` }}
+              style={{ width: `${Math.max(8, displayProgress)}%` }}
             />
           </div>
         </div>

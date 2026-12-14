@@ -12,13 +12,16 @@ import { UserBook } from '../types';
 import { listPhonePdfBookIds } from '../lib/phonePdfFolder';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
 import { PhonePdfCoverPreview } from './PhonePdfCoverPreview';
+import { resolveCoverImageSource } from '../lib/coverImageSource';
 
 async function verifyOnlineImage(url: string) {
-  if (!url.startsWith('https://')) return false;
+  const resolved = resolveCoverImageSource(url) || url;
+  if (!resolved.startsWith('https://')) return false;
   const image = new Image();
+  image.referrerPolicy = 'no-referrer';
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    image.src = url;
+    image.src = resolved;
     return await Promise.race([image.decode().then(() => image.naturalWidth >= 100 && image.naturalHeight >= 125),
       new Promise<false>(resolve => { timer = setTimeout(() => resolve(false), 7000); })]);
   } catch { return false; }
@@ -52,22 +55,25 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
   const [apiResults, setApiResults] = useState<any[]>([]);
 
   const [phoneBooks, setPhoneBooks] = useState<Set<string>>(new Set());
+  const [brokenThumbs, setBrokenThumbs] = useState<Set<string>>(new Set());
+  const [scanTick, setScanTick] = useState(0);
   const temporaryIds = useMemo(() => isOpen
     ? new Set(userBooks.filter(b => isTemporaryBookCover(b.coverUrl)).map(b => b.id))
     : new Set<string>(), [userBooks, isOpen]);
   useEffect(() => {
     if (!isOpen) return;
     let disposed = false;
+    setBrokenThumbs(new Set());
     listPhonePdfBookIds().then(ids => { if (!disposed) setPhoneBooks(ids); });
     return () => { disposed = true; };
   }, [isOpen]);
   if (!isOpen) return null;
 
-  // Stats calculation using isBookMissingCover
+  // Stats calculation using isBookMissingCover + broken/temporary detection
   const totalBooks = userBooks.length;
-  const missingCount = userBooks.filter(b => isBookMissingCover(b)).length;
+  const isBrokenWaiting = (book: UserBook) => !!waitingCoverIds?.has(book.id) || brokenThumbs.has(book.id);
   const isWaiting = (book: UserBook) =>
-    !!waitingCoverIds?.has(book.id) || isBookMissingCover(book) || temporaryIds.has(book.id);
+    isBrokenWaiting(book) || isBookMissingCover(book) || temporaryIds.has(book.id);
   const isEmbeddedCover = (book: UserBook) => !!book.coverUrl?.startsWith('data:') || book.coverSource === 'embedded';
   const realCoverBooks = userBooks.filter(b => !isWaiting(b));
   const withCoverCount = realCoverBooks.length;
@@ -75,6 +81,10 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
   const embeddedCount = realCoverBooks.filter(isEmbeddedCover).length;
   const externalCount = withCoverCount - embeddedCount;
   const normalizedQuery = normalizeLibrarySearch(searchTerm);
+  const onlineRemainingCount = (() => {
+    void scanTick;
+    return userBooks.filter(b => isWaiting(b) && !onlineChecked.current.has(b.id)).length;
+  })();
 
   // Filter books
   const filteredBooks = userBooks.filter(b => {
@@ -97,41 +107,61 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
     setProgressPercent(0);
     setAutoReport(null);
     const booksMissing = useOnline
-      ? userBooks.filter(book => (isBookMissingCover(book) || temporaryIds.has(book.id)) && !onlineChecked.current.has(book.id))
+      ? userBooks.filter(book => isWaiting(book) && !onlineChecked.current.has(book.id))
           .sort((a, b) => Number(b.status === 'reading') - Number(a.status === 'reading')).slice(0, 20)
-      : userBooks.filter(isBookMissingCover);
+      : userBooks.filter(isWaiting);
     let found = 0;
     try {
       for (let i = 0; i < booksMissing.length; i++) {
         const book = booksMissing[i];
+        const replaceMode = isBrokenWaiting(book) ? 'waiting' : 'temporary-or-missing';
         try {
           if (useOnline) {
             onlineChecked.current.add(book.id);
+            setScanTick(t => t + 1);
             const match = await findSmartCoverForBook(book, true);
             if (match && match.confidence >= 80 && match.coverUrl && await verifyOnlineImage(match.coverUrl)) {
-              if (await updateBookCover(book.id, match.coverUrl, match.source, match.confidence, 'temporary-or-missing')) found++;
+              const resolvedUrl = resolveCoverImageSource(match.coverUrl) || match.coverUrl;
+              if (await updateBookCover(book.id, resolvedUrl, match.source, match.confidence, replaceMode)) {
+                setBrokenThumbs(prev => {
+                  if (!prev.has(book.id)) return prev;
+                  const next = new Set(prev);
+                  next.delete(book.id);
+                  return next;
+                });
+                found++;
+              }
             }
             continue;
           }
-          // The old cover might still be stored under this book or a merged book's ID.
+          // The old cover might still be stored under this book or a merged book's ID (including linked phone PDFs).
           const hydrated = await restoreLocalBookMedia(book);
           if (hydrated.fileStorageUrl?.startsWith('blob:') && hydrated.fileStorageUrl !== book.fileStorageUrl) {
             URL.revokeObjectURL(hydrated.fileStorageUrl);
           }
           let saved = false;
           if (hydrated.coverUrl?.startsWith('data:image/') &&
-              !hydrated.coverUrl.startsWith('data:image/svg')) {
-            saved = await updateBookCover(book.id, hydrated.coverUrl, book.coverSource === 'user' ? 'user' : 'embedded', 100, true);
+              !hydrated.coverUrl.startsWith('data:image/svg') &&
+              !isTemporaryBookCover(hydrated.coverUrl)) {
+            saved = await updateBookCover(book.id, hydrated.coverUrl, book.coverSource === 'user' ? 'user' : 'embedded', 100, replaceMode);
           }
           if (!saved) {
             const localPage = await recoverCoverFromAttachedPdf(book);
-            if (localPage) saved = await updateBookCover(book.id, localPage, 'embedded', 100, true);
+            if (localPage) saved = await updateBookCover(book.id, localPage, 'embedded', 100, replaceMode);
           }
-          if (saved) found++;
+          if (saved) {
+            setBrokenThumbs(prev => {
+              if (!prev.has(book.id)) return prev;
+              const next = new Set(prev);
+              next.delete(book.id);
+              return next;
+            });
+            found++;
+          }
         } catch {
           // A damaged PDF or one failed write must not stop other books.
         } finally {
-          setProgressPercent(Math.round(((i + 1) / booksMissing.length) * 100));
+          setProgressPercent(Math.round(((i + 1) / Math.max(1, booksMissing.length)) * 100));
         }
       }
     } finally {
@@ -242,19 +272,36 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                 </p>
               </div>
 
-              <button
-                onClick={() => void handleRunAutoCompletion(false)}
-                disabled={isAutoRunning || !missingCount}
-                className="px-5 py-3 rounded-xl bg-white text-[#742C3C] font-bold text-xs disabled:opacity-50"
-              >PDF ve kayıtlı kapaklardan tamamla</button>
-              <button
-                onClick={() => void handleRunAutoCompletion(true)}
-                disabled={isAutoRunning || !userBooks.some(b => (isBookMissingCover(b) || temporaryIds.has(b.id)) && !onlineChecked.current.has(b.id))}
-                className="px-5 py-3 rounded-xl bg-[#B79A63] text-slate-900 font-bold text-xs hover:bg-[#a38752] transition-colors flex items-center justify-center gap-2 shrink-0 shadow-lg"
-              >
-                <RefreshCw className={`w-4 h-4 ${isAutoRunning ? 'animate-spin' : ''}`} />
-                <span>{isAutoRunning ? 'Kapaklar Taranıyor...' : 'Çevrimiçi kapak tara (20 kitap)'}</span>
-              </button>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => void handleRunAutoCompletion(false)}
+                  disabled={isAutoRunning || !waitingCount}
+                  className="px-4 py-3 rounded-xl bg-white text-[#742C3C] font-bold text-xs disabled:opacity-50 cursor-pointer"
+                >PDF ve kayıtlı kapaklardan tamamla</button>
+                <button
+                  type="button"
+                  onClick={() => void handleRunAutoCompletion(true)}
+                  disabled={isAutoRunning || onlineRemainingCount === 0}
+                  className="px-4 py-3 rounded-xl bg-[#B79A63] text-slate-900 font-bold text-xs hover:bg-[#a38752] transition-colors flex items-center justify-center gap-2 shrink-0 shadow-lg disabled:opacity-50 cursor-pointer"
+                >
+                  <RefreshCw className={`w-4 h-4 ${isAutoRunning ? 'animate-spin' : ''}`} />
+                  <span>{isAutoRunning && runMode === 'online' ? 'Kapaklar Taranıyor...' : `Çevrimiçi kapak tara (${Math.min(20, onlineRemainingCount)} kitap)`}</span>
+                </button>
+                {onlineChecked.current.size > 0 && !isAutoRunning && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onlineChecked.current.clear();
+                      setScanTick(t => t + 1);
+                      setAutoReport(null);
+                    }}
+                    className="px-3 py-3 rounded-xl border border-white/25 text-white/90 hover:bg-white/10 text-xs font-semibold cursor-pointer"
+                  >
+                    Taramayı Sıfırla
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Progress Bar */}
@@ -345,7 +392,20 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                 >
                   <div className="w-14 h-20 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 book-shadow book-spine-effect relative shrink-0">
                     {book.coverUrl && !isMissing && !failed ? (
-                      <img src={book.coverUrl} alt={book.title} className="w-full h-full object-cover" />
+                      <img
+                        src={resolveCoverImageSource(book.coverUrl) || book.coverUrl}
+                        alt={book.title}
+                        referrerPolicy="no-referrer"
+                        onError={() => {
+                          setBrokenThumbs(prev => {
+                            if (prev.has(book.id)) return prev;
+                            const next = new Set(prev);
+                            next.add(book.id);
+                            return next;
+                          });
+                        }}
+                        className="w-full h-full object-cover"
+                      />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center p-1 text-center bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63]">
                         <ImageIcon className="w-5 h-5 opacity-40 mb-1" />
@@ -401,10 +461,10 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
 
               {/* Cover options */}
               <div className="space-y-4 text-xs">
-                {(isBookMissingCover(editingBook) || temporaryIds.has(editingBook.id)) && (() => {
+                {isWaiting(editingBook) && (() => {
                   const phoneId = [editingBook.id, ...(editingBook.localMediaIds ?? [])].find(id => phoneBooks.has(id));
                   return phoneId ? <PhonePdfCoverPreview key={editingBook.id} bookId={phoneId} onApply={async cover => {
-                    const ok = await updateBookCover(editingBook.id, cover, 'embedded', 100, 'temporary-or-missing');
+                    const ok = await updateBookCover(editingBook.id, cover, 'embedded', 100, isBrokenWaiting(editingBook) ? 'waiting' : 'temporary-or-missing');
                     if (ok) setEditingBook(null);
                     return ok;
                   }} /> : null;
@@ -511,14 +571,14 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                     <div className="pt-2 space-y-2">
                       {apiResults.map((item, idx) => (
                         <div key={idx} className="p-2 bg-white dark:bg-[#1E1E1E] rounded-xl flex items-center justify-between border">
-                          <img src={item.coverUrl} alt="Cover" className="w-10 h-14 object-cover rounded" />
+                          <img src={resolveCoverImageSource(item.coverUrl) || item.coverUrl} alt="Cover" referrerPolicy="no-referrer" className="w-10 h-14 object-cover rounded" />
                           <div className="flex-1 px-3 text-[11px]">
                             <p className="font-bold">{item.matchedTitle || editingBook.title}</p>
                             <p className="text-slate-400">Eşleşme Oranı: %{item.confidence}</p>
                           </div>
                           <button
                             onClick={() => {
-                              updateBookCover(editingBook.id, item.coverUrl, item.source, item.confidence);
+                              void updateBookCover(editingBook.id, resolveCoverImageSource(item.coverUrl) || item.coverUrl, item.source, item.confidence);
                               setEditingBook(null);
                             }}
                             className="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold"
@@ -546,11 +606,17 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                       className="flex-1 px-3 py-2 rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10"
                     />
                     <button
-                      onClick={() => {
-                        if (customCoverUrl) {
-                          updateBookCover(editingBook.id, customCoverUrl, 'user', 100);
-                          setEditingBook(null);
+                      onClick={async () => {
+                        const trimmed = customCoverUrl.trim();
+                        if (!trimmed) return;
+                        if (!/^https?:\/\//i.test(trimmed)) {
+                          window.alert('Lütfen geçerli bir https:// veya http:// kapak bağlantısı girin.');
+                          return;
                         }
+                        const safeUrl = resolveCoverImageSource(trimmed.startsWith('http://') ? `https://${trimmed.slice(7)}` : trimmed) || trimmed;
+                        await updateBookCover(editingBook.id, safeUrl, 'user', 100);
+                        setCustomCoverUrl('');
+                        setEditingBook(null);
                       }}
                       className="px-4 py-2 bg-[#742C3C] text-white font-semibold rounded-xl"
                     >

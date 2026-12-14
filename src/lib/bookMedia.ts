@@ -1,5 +1,6 @@
 import type { UserBook } from '../types';
 import { getBookFileFromIDB, getCoverFromIDB } from './indexedDb';
+import { isTemporaryBookCover } from './temporaryBookCovers';
 
 function localMediaIds(book: UserBook): string[] {
   return Array.isArray(book.localMediaIds) ? book.localMediaIds.filter(
@@ -18,6 +19,7 @@ export function portableFileUrl(value?: string): string | undefined {
 
 export function coverPriority(url?: string): number {
   if (typeof url !== 'string' || !url || url.startsWith('blob:') || url.includes('placeholder')) return 0;
+  if (isTemporaryBookCover(url)) return 1;
   if (url.startsWith('data:image/')) return 3;
   if (url.includes('images.unsplash.com/')) return 1;
   return 2;

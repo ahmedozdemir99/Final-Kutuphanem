@@ -59,7 +59,7 @@ export function validateBackupJSON(jsonString: string): ValidationResult {
           errors.push(`Kitap #${index + 1}: Geçersiz veya eksik "title" başlığı.`);
         }
         if (!b.author || typeof b.author !== 'string') {
-          errors.push(`Kitap #${index + 1}: Geçersiz veya eksik "author" yazarı.`);
+          warnings.push(`Kitap #${index + 1} (${b.title || 'İsimsiz'}): Yazar alanı "Bilinmiyor" olarak ayarlandı.`);
         }
         const total = typeof b.totalPages === 'number' ? b.totalPages : (typeof b.pageCount === 'number' ? b.pageCount : 0);
         if (total <= 0) {

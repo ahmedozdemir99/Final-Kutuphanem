@@ -1,5 +1,5 @@
 import JSZip from 'jszip';
-import type { UserBook, BookReview, Quotation, ReadingSession, VocabularyItem } from '../types';
+import type { UserBook, BookReview, Quotation, ReadingSession, VocabularyItem, UserProfile, QuranProgress } from '../types';
 import type { PortableMediaRecord } from './indexedDb';
 import { isBookMissingCover } from './coverFetcher';
 import { resolveCoverImageSource } from './coverImageSource';
@@ -17,17 +17,24 @@ const tooLarge = () => new Error('ZIP, 192 MB sınırını aşıyor. Özgün dos
 const subkeyList = (v: unknown): v is string[] => Array.isArray(v) && v.length <= 100 && v.every(s => str(s, 500));
 const fileExt = (format: string) => format === 'image/png' ? 'png' : format === 'image/jpeg' ? 'jpg' : format === 'image/gif' ? 'gif' : 'webp';
 
+export interface PortableExtras {
+  userProfile?: Partial<UserProfile>;
+  quranProgress?: Partial<QuranProgress>;
+  deletedBookIds?: string[];
+}
+
 export interface PortableCatalog {
   books: UserBook[];
   sessions: ReadingSession[];
   reviews: BookReview[];
   quotes: Quotation[];
   words: VocabularyItem[];
+  extras?: PortableExtras;
 }
 interface FileEntry { path: string; name: string; type: 'pdf' | 'epub'; }
 interface CoverEntry { path: string; mime: 'image/png' | 'image/jpeg' | 'image/gif' | 'image/webp'; }
 interface BookAssets { id: string; file?: FileEntry; cover?: CoverEntry; }
-export interface PreparedBackup { catalog: PortableCatalog; media: Map<string, PortableMediaRecord>; }
+export interface PreparedBackup { catalog: PortableCatalog; media: Map<string, PortableMediaRecord>; extras?: PortableExtras; }
 
 function cleanBook(raw: unknown): UserBook {
   if (!obj(raw) || !id(raw.id) || !str(raw.title) || !raw.title.trim() || !str(raw.author) || !str(raw.category) ||
@@ -81,6 +88,66 @@ function cleanCatalog(raw: unknown): PortableCatalog {
     })
   };
   return catalog;
+}
+
+function cleanExtras(raw: unknown): PortableExtras | undefined {
+  if (!obj(raw)) return undefined;
+  const extras: PortableExtras = {};
+  if (obj(raw.userProfile)) {
+    const p = raw.userProfile;
+    const profile: Partial<UserProfile> = {};
+    if (str(p.displayName, 200)) profile.displayName = p.displayName;
+    if (count(p.dailyTargetPages)) profile.dailyTargetPages = p.dailyTargetPages;
+    if (count(p.singleVolumeTargetPages)) profile.singleVolumeTargetPages = p.singleVolumeTargetPages;
+    if (count(p.multiVolumeTargetPages)) profile.multiVolumeTargetPages = p.multiVolumeTargetPages;
+    if (typeof p.autoBackupEnabled === 'boolean') profile.autoBackupEnabled = p.autoBackupEnabled;
+    if (p.theme === 'light' || p.theme === 'dark' || p.theme === 'system') profile.theme = p.theme;
+    if (str(p.joinedDate, 100)) profile.joinedDate = p.joinedDate;
+    if (typeof p.reminderEnabled === 'boolean') profile.reminderEnabled = p.reminderEnabled;
+    if (subkeyList(p.reminderTimes)) profile.reminderTimes = p.reminderTimes;
+    if (typeof p.reminderSound === 'boolean') profile.reminderSound = p.reminderSound;
+    if (subkeyList(p.badges)) profile.badges = p.badges;
+    if (Object.keys(profile).length > 0) extras.userProfile = profile;
+  }
+  if (obj(raw.quranProgress)) {
+    const q = raw.quranProgress;
+    const qp: Partial<QuranProgress> = {};
+    for (const k of ['lastReadSurah', 'lastReadAyah', 'lastReadPage', 'lastMushafPdfPage', 'lastAudioPosition', 'pagesReadToday', 'versesReadToday', 'completedHatimCount', 'dailyHizbGoal', 'dailyPageGoal'] as const) {
+      if (count(q[k])) qp[k] = q[k];
+    }
+    if (str(q.lastActiveTab, 60)) qp.lastActiveTab = q.lastActiveTab;
+    if (Array.isArray(q.completedJuzs)) qp.completedJuzs = q.completedJuzs.filter((n: unknown): n is number => count(n) && n >= 1 && n <= 30).slice(0, 30);
+    if (obj(q.readingCalendar)) {
+      const cal: Record<string, number> = {};
+      for (const [k, v] of Object.entries(q.readingCalendar).slice(0, 2000)) {
+        if (str(k, 40) && count(v)) cal[k] = v;
+      }
+      qp.readingCalendar = cal;
+    }
+    if (Array.isArray(q.bookmarkedAyahs)) {
+      qp.bookmarkedAyahs = q.bookmarkedAyahs.filter((b: unknown) => obj(b) && count(b.surahNumber) && count(b.ayahNumber) && str(b.createdAt, 100))
+        .slice(0, 2000)
+        .map((b: any) => ({ surahNumber: b.surahNumber, ayahNumber: b.ayahNumber, createdAt: b.createdAt }));
+    }
+    if (Array.isArray(q.favoriteAyahs)) {
+      qp.favoriteAyahs = q.favoriteAyahs.filter((f: unknown) => obj(f) && count(f.surahNumber) && count(f.ayahNumber) && str(f.textArabic, 4000) && str(f.translationTurkish, 4000) && str(f.createdAt, 100))
+        .slice(0, 2000)
+        .map((f: any) => ({ surahNumber: f.surahNumber, ayahNumber: f.ayahNumber, textArabic: f.textArabic, translationTurkish: f.translationTurkish, createdAt: f.createdAt }));
+    }
+    if (obj(q.ayahNotes)) {
+      const notes: Record<string, string> = {};
+      for (const [k, v] of Object.entries(q.ayahNotes).slice(0, 4000)) {
+        if (str(k, 40) && str(v, 10000)) notes[k] = v;
+      }
+      qp.ayahNotes = notes;
+    }
+    if (Object.keys(qp).length > 0) extras.quranProgress = qp;
+  }
+  if (Array.isArray(raw.deletedBookIds)) {
+    const cleanedIds = raw.deletedBookIds.filter(id).slice(0, PORTABLE_LIMITS.entries);
+    if (cleanedIds.length > 0) extras.deletedBookIds = cleanedIds;
+  }
+  return Object.keys(extras).length > 0 ? extras : undefined;
 }
 
 function pngOrImage(bytes: Uint8Array, mime: string): boolean {
@@ -145,7 +212,10 @@ export async function makePortableBackup(catalog: PortableCatalog, rawMedia: Map
     }
     if (entry.file || entry.cover) assets.push(entry);
   }
-  const manifest=JSON.stringify({format:'dijital-kutuphanem-portable',version:1,catalog:meta,assets});
+  const cleanedExtras = cleanExtras(catalog.extras);
+  const manifestObj: Record<string, unknown> = { format: 'dijital-kutuphanem-portable', version: 1, catalog: meta, assets };
+  if (cleanedExtras) manifestObj.extras = cleanedExtras;
+  const manifest=JSON.stringify(manifestObj);
   const size=new TextEncoder().encode(manifest).byteLength;
   if (size>PORTABLE_LIMITS.manifest) throw new Error('Kitaplık kayıtları 16 MB sınırını aşıyor. ZIP oluşturulmadı.');
   if (bytes+size>PORTABLE_LIMITS.archive) throw tooLarge();
@@ -227,7 +297,8 @@ export async function preparePortableBackup(file: Blob): Promise<PreparedBackup>
     media.set(entry.id,result);
   }
   if([...bounds.keys()].some(path=>!used.has(path))) throw bad();
-  return {catalog,media};
+  const extras = raw.extras !== undefined ? cleanExtras(raw.extras) : undefined;
+  return extras ? {catalog,media,extras} : {catalog,media};
 }
 
 export interface PortableBackupPart {
@@ -404,13 +475,13 @@ async function fetchPortableCover(url: string, fallback?: (url: string, signal: 
   if (!safeUrl(url)) return;
   const limit = 2 * 1024 * 1024;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 14500);
+  const timer = setTimeout(() => controller.abort(), 7000);
   try {
     const source = new URL(resolveCoverImageSource(url) || url);
     if (source.username || source.password || source.port) return;
     let response: Response | undefined;
     try {
-      response = await fetch(source, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4200)]), credentials: 'omit',
+      response = await fetch(source, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(2500)]), credentials: 'omit',
         referrerPolicy: 'no-referrer', redirect: 'follow', mode: 'cors' });
     } catch { /* Source is not readable from this browser. */ }
     if ((!response?.ok || !response.headers.get('content-type')?.startsWith('image/')) && fallback) {
@@ -453,6 +524,7 @@ export async function* makePortableBackupParts(
   targetBytes = 48 * 1024 * 1024,
   localLinkedPdfs?: { ids: ReadonlySet<string>; read: (id: string) => Promise<File | null> },
   fetchRemoteCovers: boolean | ((url: string, signal: AbortSignal) => Promise<Response>) = false,
+  onProgress?: (completed: number, total: number) => void,
 ): AsyncGenerator<PortableBackupPart> {
   const catalog = normalizeCatalogForExport(rawCatalog);
   const known = new Set(catalog.books.map(book => book.id));
@@ -469,7 +541,14 @@ export async function* makePortableBackupParts(
     return { byId, other };
   };
   const sessions = group(catalog.sessions), reviews = group(catalog.reviews), quotes = group(catalog.quotes);
-  let part: PortableCatalog = { books: [], sessions: sessions.other, reviews: reviews.other, quotes: quotes.other, words: catalog.words };
+  let part: PortableCatalog = {
+    books: [],
+    sessions: sessions.other,
+    reviews: reviews.other,
+    quotes: quotes.other,
+    words: catalog.words,
+    ...(rawCatalog.extras ? { extras: rawCatalog.extras } : {})
+  };
   let records = new Map<string, PortableMediaRecord>();
   let size = JSON.stringify(part).length * 3;
   let count = 0;
@@ -491,8 +570,11 @@ export async function* makePortableBackupParts(
   };
   async function* readBooks() {
     const concurrency = fetchRemoteCovers ? 8 : 1;
-    for (let start = 0; start < catalog.books.length; start += concurrency) {
-      const batch = await Promise.all(catalog.books.slice(start, start + concurrency).map(async book => {
+    const totalBooks = catalog.books.length;
+    if (totalBooks > 0) onProgress?.(0, totalBooks);
+    for (let start = 0; start < totalBooks; start += concurrency) {
+      const slice = catalog.books.slice(start, start + concurrency);
+      const batch = await Promise.all(slice.map(async book => {
         const media = await readMedia(sourceIds(book));
         let saved = false, skipped = false;
         if (fetchRemoteCovers && !isBookMissingCover(book) && safeUrl(book.coverUrl) && !hasLocalMedia(book, media).cover) {
@@ -504,6 +586,7 @@ export async function* makePortableBackupParts(
         }
         return {book, media, saved, skipped};
       }));
+      onProgress?.(Math.min(start + slice.length, totalBooks), totalBooks);
       yield* batch;
     }
   }

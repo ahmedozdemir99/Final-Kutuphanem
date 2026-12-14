@@ -47,19 +47,28 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
     const file = e.target.files?.[0];
     if (file) {
       const reader = new FileReader();
-      reader.onload = (event) => {
+      reader.onload = async (event) => {
         const dataUrl = event.target?.result as string;
         if (dataUrl) {
-          updateBookCover(bookId, dataUrl, 'custom', 1.0);
+          const ok = await updateBookCover(bookId, dataUrl, 'user', 100);
+          if (!ok) {
+            window.alert('Kapak görseli kaydedilemedi. Cihaz depolama alanını kontrol edin.');
+          }
         }
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const handleCustomCoverUrlSubmit = (bookId: string) => {
-    if (!customCoverUrl.trim()) return;
-    updateBookCover(bookId, customCoverUrl.trim(), 'custom', 1.0);
+  const handleCustomCoverUrlSubmit = async (bookId: string) => {
+    const trimmed = customCoverUrl.trim();
+    if (!trimmed) return;
+    if (!/^https?:\/\//i.test(trimmed)) {
+      window.alert('Lütfen geçerli bir https:// veya http:// kapak bağlantısı girin.');
+      return;
+    }
+    const safeHttps = trimmed.startsWith('http://') ? `https://${trimmed.slice(7)}` : trimmed;
+    await updateBookCover(bookId, safeHttps, 'user', 100);
     setCustomCoverUrl('');
     setShowCoverInput(false);
   };
@@ -92,6 +101,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
         await attachBookFile(currentBook.id, file);
       } catch (err) {
         console.error('File attach error:', err);
+        window.alert(err instanceof Error ? err.message : 'Dosya bağlanamadı. Geçerli bir PDF veya EPUB seçtiğinizden emin olun.');
       }
     }
   };

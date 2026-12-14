@@ -1,11 +1,17 @@
 import type { UserBook } from '../types';
 import { readPortableMedia } from './indexedDb';
+import { getPhonePdfFile } from './phonePdfFolder';
 
 export async function recoverCoverFromAttachedPdf(book: UserBook): Promise<string | null> {
   const ids = [book.id, ...(book.localMediaIds ?? [])];
   const media = await readPortableMedia(ids);
   const file = ids.map(id => media.get(id)?.file).find(file => file?.fileType === 'pdf');
-  return file ? renderPdfFirstPageAsCover(file.blob) : null;
+  if (file) return renderPdfFirstPageAsCover(file.blob);
+  for (const id of ids) {
+    const phonePdf = await getPhonePdfFile(id);
+    if (phonePdf) return renderPdfFirstPageAsCover(phonePdf);
+  }
+  return null;
 }
 
 export async function renderPdfFirstPageAsCover(blob: Blob): Promise<string | null> {

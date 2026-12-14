@@ -144,3 +144,42 @@ test('full device ZIP embeds readable remote cover bytes and keeps the URL when 
   assert.equal(restored.media.get('bad'), undefined);
   await generator.return(undefined);
 });
+
+test('ZIP backup preserves optional extras (quranProgress, userProfile, deletedBookIds) and reports progress', async () => {
+  const { isSafePublicHttpsUrl } = await import('../server/backupCover.ts');
+  assert.equal(await isSafePublicHttpsUrl('http://127.0.0.1/a.jpg'), null);
+  assert.equal(await isSafePublicHttpsUrl('https://169.254.169.254/latest'), null);
+  assert.equal(await isSafePublicHttpsUrl('https://192.168.1.1/cover.png'), null);
+  assert.equal(await isSafePublicHttpsUrl('https://localhost/cover.png'), null);
+
+  const books = [makeBook('b1', 'Deneme Kitap 1'), makeBook('b2', 'Deneme Kitap 2')];
+  const progressCalls: Array<[number, number]> = [];
+  const iter = makePortableBackupParts(
+    {
+      books,
+      ...blank,
+      extras: {
+        userProfile: { displayName: 'Okur', dailyTargetPages: 50, badges: ['b-1'] },
+        quranProgress: { lastReadPage: 120, completedJuzs: [1, 2, 3], completedHatimCount: 2 },
+        deletedBookIds: ['bk-old']
+      }
+    },
+    async () => new Map(),
+    undefined,
+    undefined,
+    false,
+    (done, total) => { progressCalls.push([done, total]); }
+  );
+  const first = await iter.next();
+  assert.equal(first.done, false);
+  if (first.done) throw new Error('Expected ZIP part');
+  assert.ok(progressCalls.some(([done, total]) => done === 2 && total === 2));
+
+  const restored = await preparePortableBackup(first.value.blob);
+  assert.equal(restored.extras?.userProfile?.dailyTargetPages, 50);
+  assert.equal(restored.extras?.quranProgress?.lastReadPage, 120);
+  assert.deepEqual(restored.extras?.quranProgress?.completedJuzs, [1, 2, 3]);
+  assert.deepEqual(restored.extras?.deletedBookIds, ['bk-old']);
+  await iter.return(undefined);
+});
+

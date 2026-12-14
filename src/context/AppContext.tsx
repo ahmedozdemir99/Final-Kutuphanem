@@ -73,7 +73,7 @@ interface AppContextType {
   deleteBookFromLibrary: (bookId: string) => void;
   logReadingSession: (bookId: string, pagesRead: number) => void;
   attachBookFile: (bookId: string, fileBlob: File) => Promise<string>;
-  updateBookCover: (bookId: string, newCoverUrl: string, source?: string, confidence?: number, missingOnly?: boolean | 'temporary-or-missing') => Promise<boolean>;
+  updateBookCover: (bookId: string, newCoverUrl: string, source?: string, confidence?: number, missingOnly?: boolean | 'temporary-or-missing' | 'waiting') => Promise<boolean>;
   updateBookTags: (bookId: string, tags: string[]) => void;
 
   // Archive Handlers
@@ -88,7 +88,7 @@ interface AppContextType {
   // Backup & Data Sync
   exportUserDataJSON: () => string;
   exportPortableBackup: () => Promise<{ blob: Blob; missingFiles: number; missingCovers: number; missingPersonalCovers: number; mediaCounts: { files: number; covers: number } }>;
-  exportPortableBackupParts: () => AsyncGenerator<PortableBackupPart>;
+  exportPortableBackupParts: (onProgress?: (completed: number, total: number) => void) => AsyncGenerator<PortableBackupPart>;
   restorePortableBackup: (backup: PreparedBackup) => Promise<{booksAdded: number; filesAdded: number; coversAdded: number; mediaKept: number}>;
   importUserDataJSON: (jsonString: string, onProgress?: (progress: number) => void) => Promise<{ success: boolean; validation?: ValidationResult; message: string }>;
   syncAllDataToCloud: (onProgress?: (progress: number) => void, forceSync?: boolean) => Promise<{ success: boolean; message: string }>;
@@ -228,6 +228,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   });
   const [isHydrated, setIsHydrated] = useState<boolean>(false);
+  const isHydratedRef = useRef<boolean>(false);
+  const pendingCloudRestoreUidRef = useRef<string | null>(null);
   const [storagePersisted, setStoragePersisted] = useState<boolean>(false);
   const hasCheckedCloudRestoreRef = useRef<string | null>(null);
 
@@ -282,6 +284,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   useEffect(() => {
     userBooksRef.current = userBooks;
   }, [userBooks]);
+
+  const mergeRecordsById = <T extends { id: string }>(current: T[], incoming: T[]): T[] => {
+    const known = new Set(current.map(item => item.id));
+    return [...current, ...incoming.filter(item => item && typeof item.id === 'string' && !known.has(item.id))];
+  };
 
   const [readingSessions, setReadingSessions] = useState<ReadingSession[]>(() => {
     try {
@@ -686,15 +693,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           setUserProfile(prev => ({ ...prev, ...savedProfile }));
         }
 
-        // Mark as hydrated so future state changes trigger saves
+        // Mark as hydrated so future state changes trigger saves and deferred auto cloud restore can run safely
+        isHydratedRef.current = true;
         setIsHydrated(true);
       } catch (err) {
         console.warn('Persistence hydration warning:', err);
+        isHydratedRef.current = true;
         setIsHydrated(true); // Proceed anyway to avoid locking the app
       }
     }
     loadAllData();
   }, []);
+
+  useEffect(() => {
+    if (!isHydrated || !pendingCloudRestoreUidRef.current) return;
+    const uid = pendingCloudRestoreUidRef.current;
+    pendingCloudRestoreUidRef.current = null;
+    restoreFromCloud(uid).catch(() => {});
+  }, [isHydrated]);
 
   const [newBadgeNotification, setNewBadgeNotification] = useState<Badge | null>(null);
 
@@ -750,7 +766,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           // Single-read check ONLY when local user has no restored backup yet or freshly signed in
           const hasLocalRestore = !!localStorage.getItem('dk_last_backup_restore_at') || !!localStorage.getItem('dk_last_sync_time');
           if (!hasLocalRestore) {
-            restoreFromCloud(user.uid).catch(() => {});
+            if (isHydratedRef.current) {
+              restoreFromCloud(user.uid).catch(() => {});
+            } else {
+              pendingCloudRestoreUidRef.current = user.uid;
+            }
           }
         }
       } else {
@@ -857,8 +877,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     // Firestore writes are now deferred to throttled background sync
   };
 
-  const updateBookCover = async (bookId: string, newCoverUrl: string, source: string = 'user', confidence: number = 100, missingOnly: boolean | 'temporary-or-missing' = false) => {
-    const canWrite = () => userBooksRef.current.some(book => book.id === bookId && (!missingOnly || isBookMissingCover(book) || (missingOnly === 'temporary-or-missing' && isTemporaryBookCover(book.coverUrl))));
+  const updateBookCover = async (bookId: string, newCoverUrl: string, source: string = 'user', confidence: number = 100, missingOnly: boolean | 'temporary-or-missing' | 'waiting' = false) => {
+    const canWrite = () => userBooksRef.current.some(book => book.id === bookId && (
+      !missingOnly ||
+      isBookMissingCover(book) ||
+      (missingOnly === 'temporary-or-missing' && isTemporaryBookCover(book.coverUrl)) ||
+      (missingOnly === 'waiting' && (isTemporaryBookCover(book.coverUrl) || !book.coverUrl?.startsWith('data:image/')))
+    ));
     if (!canWrite()) return false;
     let finalCoverUrl = newCoverUrl;
     if (newCoverUrl && typeof newCoverUrl === 'string' && newCoverUrl.startsWith('data:image')) {
@@ -1287,11 +1312,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
 
     if (auth.currentUser) {
-      try {
-        await deleteDoc(doc(db, 'userBooks', bookId));
-      } catch (err) {
-        console.error('deleteBookFromLibrary firestore error:', err);
-      }
+      await safeFirestoreDelete(doc(db, 'userBooks', bookId));
     }
   };
 
@@ -1314,11 +1335,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setReadingSessions(prev => [newSession, ...prev]);
 
     if (auth.currentUser) {
-      try {
-        await setDoc(doc(db, 'readingSessions', newSession.id), newSession);
-      } catch (err) {
-        console.error(err);
-      }
+      await safeFirestoreSet(doc(db, 'readingSessions', newSession.id), newSession);
     }
   };
 
@@ -1334,22 +1351,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setReviews(prev => [newReview, ...prev]);
 
     if (auth.currentUser) {
-      try {
-        await setDoc(doc(db, 'reviews', newReview.id), newReview);
-      } catch (err) {
-        console.error(err);
-      }
+      await safeFirestoreSet(doc(db, 'reviews', newReview.id), newReview);
     }
   };
 
   const deleteReview = async (id: string) => {
     setReviews(prev => prev.filter(r => r.id !== id));
     if (auth.currentUser) {
-      try {
-        await deleteDoc(doc(db, 'reviews', id));
-      } catch (err) {
-        console.error(err);
-      }
+      await safeFirestoreDelete(doc(db, 'reviews', id));
     }
   };
 
@@ -1376,22 +1385,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setQuotations(prev => [newQuote, ...prev]);
 
     if (auth.currentUser) {
-      try {
-        await setDoc(doc(db, 'quotations', newQuote.id), newQuote);
-      } catch (err) {
-        console.error(err);
-      }
+      await safeFirestoreSet(doc(db, 'quotations', newQuote.id), newQuote);
     }
   };
 
   const deleteQuotation = async (id: string) => {
     setQuotations(prev => prev.filter(q => q.id !== id));
     if (auth.currentUser) {
-      try {
-        await deleteDoc(doc(db, 'quotations', id));
-      } catch (err) {
-        console.error(err);
-      }
+      await safeFirestoreDelete(doc(db, 'quotations', id));
     }
   };
 
@@ -1409,33 +1410,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setVocabulary(prev => [newWord, ...prev]);
 
     if (auth.currentUser) {
-      try {
-        await setDoc(doc(db, 'vocabulary', newWord.id), newWord);
-      } catch (err) {
-        console.error(err);
-      }
+      await safeFirestoreSet(doc(db, 'vocabulary', newWord.id), newWord);
     }
   };
 
   const toggleVocabularyLearned = async (id: string) => {
+    let updatedWord: VocabularyItem | null = null;
     setVocabulary(prev => prev.map(v => {
       if (v.id === id) {
-        const updated = { ...v, isLearned: !v.isLearned };
-        if (auth.currentUser) setDoc(doc(db, 'vocabulary', id), updated);
-        return updated;
+        updatedWord = { ...v, isLearned: !v.isLearned };
+        return updatedWord;
       }
       return v;
     }));
+    if (auth.currentUser && updatedWord) {
+      await safeFirestoreSet(doc(db, 'vocabulary', id), updatedWord);
+    }
   };
 
   const deleteVocabularyItem = async (id: string) => {
     setVocabulary(prev => prev.filter(v => v.id !== id));
     if (auth.currentUser) {
-      try {
-        await deleteDoc(doc(db, 'vocabulary', id));
-      } catch (err) {
-        console.error(err);
-      }
+      await safeFirestoreDelete(doc(db, 'vocabulary', id));
     }
   };
 
@@ -1459,13 +1455,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     return { blob, missingFiles, missingCovers, missingPersonalCovers, mediaCounts };
   };
 
-  const exportPortableBackupParts = async function* () {
+  const exportPortableBackupParts = async function* (onProgress?: (completed: number, total: number) => void) {
     if (!isHydrated) throw new Error('Kitaplık hazırlanıyor. Biraz sonra tekrar deneyin.');
-    const catalog = { books: userBooks.slice(), sessions: readingSessions.slice(), reviews: reviews.slice(),
-      quotes: quotations.slice(), words: vocabulary.slice() };
-    yield* makePortableBackupParts(catalog, readPortableMedia, undefined, {
-      ids: await listPhonePdfBookIds(), read: getPhonePdfFile,
-    }, (url, signal) => ownerApiFetch('/api/backup-cover?url=' + encodeURIComponent(url), { signal }));
+    const catalog = {
+      books: userBooks.slice(),
+      sessions: readingSessions.slice(),
+      reviews: reviews.slice(),
+      quotes: quotations.slice(),
+      words: vocabulary.slice(),
+      extras: {
+        userProfile,
+        quranProgress,
+        deletedBookIds: [...readDeletedBookIds()]
+      }
+    };
+    yield* makePortableBackupParts(
+      catalog,
+      readPortableMedia,
+      undefined,
+      {
+        ids: await listPhonePdfBookIds(),
+        read: getPhonePdfFile,
+      },
+      (url, signal) => ownerApiFetch('/api/backup-cover?url=' + encodeURIComponent(url), { signal }),
+      onProgress
+    );
   };
 
   const restorePortableBackup = async (backup: PreparedBackup) => {
@@ -1501,12 +1515,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             target.totalPages = Math.max(target.totalPages, backupBook.totalPages);
             if (target.status === 'want_to_read') target.status = backupBook.status;
           }
+          if (backupBook.status === 'completed' && target.status !== 'completed') {
+            target.status = 'completed';
+          }
           if (!target.userNotes && backupBook.userNotes) target.userNotes = backupBook.userNotes;
           if (!target.userRating && backupBook.userRating) target.userRating = backupBook.userRating;
           if (!target.fileStorageUrl && backupBook.fileStorageUrl) {
             target.fileStorageUrl = backupBook.fileStorageUrl;
             target.fileName = backupBook.fileName;
             target.fileType = backupBook.fileType;
+          }
+          if (
+            (isBookMissingCover(target) || isTemporaryBookCover(target.coverUrl)) &&
+            backupBook.coverUrl &&
+            !isBookMissingCover(backupBook) &&
+            !isTemporaryBookCover(backupBook.coverUrl) &&
+            !backup.media.get(backupBook.id)?.cover
+          ) {
+            target.coverUrl = backupBook.coverUrl;
+            target.coverSource = backupBook.coverSource;
+            target.coverMatchScore = backupBook.coverMatchScore;
           }
         }
         destinationBySource.set(backupBook.id, target.id);
@@ -1520,16 +1548,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         if (item?.cover) {
           const localIds = portableSourceIds([target]);
           const candidates = [...new Set([
-            target.coverUrl?.startsWith('data:image/') ? target.coverUrl : undefined,
+            target.coverUrl?.startsWith('data:image/') && !isTemporaryBookCover(target.coverUrl) ? target.coverUrl : undefined,
             ...localIds.flatMap(id => {
               const local = media.get(id);
-              return [local?.cover, local?.coverBlob];
+              return [
+                local?.cover && !isTemporaryBookCover(local.cover) ? local.cover : undefined,
+                local?.coverBlob
+              ];
             })
           ].filter((value): value is string | Blob => !!value &&
             (typeof value !== 'string' || value.startsWith('data:image/'))))];
           const usable = (await Promise.all(candidates.map(canDecodeLocalCover))).some(Boolean);
           const current = media.get(target.id);
-          if (usable || current?.coverBlob) stats.mediaKept++;
+          if (usable) stats.mediaKept++;
           else if (await canDecodeLocalCover(item.cover)) {
             added.cover = item.cover;
             added.replaceBrokenCover = current?.cover?.startsWith('data:image/') ? current.cover : undefined;
@@ -1553,9 +1584,31 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const nextReviews = mergeRows(reviews, backup.catalog.reviews);
       const nextQuotes = mergeRows(quotations, backup.catalog.quotes);
       const nextWords = mergeRows(vocabulary, backup.catalog.words);
+
+      const extraQuran = backup.extras?.quranProgress;
+      const mergedQuran: QuranProgress | undefined = extraQuran ? {
+        ...quranProgress,
+        ...extraQuran,
+        completedJuzs: Array.from(new Set([...(quranProgress.completedJuzs || []), ...(extraQuran.completedJuzs || [])])).sort((a, b) => a - b),
+        readingCalendar: { ...(quranProgress.readingCalendar || {}), ...(extraQuran.readingCalendar || {}) },
+        ayahNotes: { ...(quranProgress.ayahNotes || {}), ...(extraQuran.ayahNotes || {}) },
+        completedHatimCount: Math.max(quranProgress.completedHatimCount || 0, extraQuran.completedHatimCount || 0)
+      } : undefined;
+      const extraProfile = backup.extras?.userProfile;
+      const mergedProfile: UserProfile | undefined = extraProfile ? {
+        ...userProfile,
+        ...extraProfile,
+        badges: Array.from(new Set([...(userProfile.badges || []), ...(extraProfile.badges || [])]))
+      } : undefined;
+
+      const extraSnapshots: Record<string, unknown> = {};
+      if (mergedQuran) extraSnapshots.dk_quran_progress = mergedQuran;
+      if (mergedProfile) extraSnapshots.dk_user_profile = mergedProfile;
+
       await commitPortableRestore({}, {
         dk_user_books: nextBooks.map(book => ({ ...book, fileStorageUrl: portableFileUrl(book.fileStorageUrl) })),
-        dk_reading_sessions: nextSessions, dk_reviews: nextReviews, dk_quotations: nextQuotes, dk_vocabulary: nextWords
+        dk_reading_sessions: nextSessions, dk_reviews: nextReviews, dk_quotations: nextQuotes, dk_vocabulary: nextWords,
+        ...extraSnapshots
       }, toStore);
       const hydrated = await Promise.all(nextBooks.map(restoreLocalBookMedia));
       const next = hydrated.map(book => ({ ...book, coverUrl: book.coverUrl || DEFAULT_BOOK_COVERS[book.category] || DEFAULT_BOOK_COVERS['Edebiyat'] }));
@@ -1565,6 +1618,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setReviews(nextReviews);
       setQuotations(nextQuotes);
       setVocabulary(nextWords);
+      if (mergedQuran) {
+        setQuranProgress(mergedQuran);
+        safeLocalStorageSet('dk_quran_progress', mergedQuran);
+      }
+      if (mergedProfile) {
+        setUserProfile(mergedProfile);
+        safeLocalStorageSet('dk_user_profile', mergedProfile);
+      }
       safeLocalStorageSet('dk_user_books', next);
       safeLocalStorageSet('dk_reading_sessions', nextSessions);
       safeLocalStorageSet('dk_reviews', nextReviews);
@@ -1695,9 +1756,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               target.fileName = nb.fileName;
               target.fileType = nb.fileType;
             }
-            if (nb.coverUrl && !nb.coverUrl.includes('placeholder')) {
-              if (!target.coverUrl || target.coverUrl.includes('placeholder') || nb.coverUrl.startsWith('data:')) {
+            if (nb.coverUrl && !isBookMissingCover(nb) && !isTemporaryBookCover(nb.coverUrl)) {
+              if (isBookMissingCover(target) || isTemporaryBookCover(target.coverUrl) || nb.coverUrl.startsWith('data:')) {
                 target.coverUrl = nb.coverUrl;
+                target.coverSource = nb.coverSource;
+                target.coverMatchScore = nb.coverMatchScore;
               }
             }
             target.tags = Array.from(new Set([...(target.tags || []), ...(nb.tags || [])]));
@@ -1718,30 +1781,39 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setUserProfile(importedProfile);
         safeLocalStorageSet('dk_user_profile', importedProfile);
       }
-      const importedSessions = Array.isArray(data.readingSessions) ? data.readingSessions : readingSessions;
+      const importedSessions = Array.isArray(data.readingSessions) ? mergeRecordsById(readingSessions, data.readingSessions) : readingSessions;
       if (Array.isArray(data.readingSessions)) {
-        setReadingSessions(data.readingSessions);
-        safeLocalStorageSet('dk_reading_sessions', data.readingSessions);
+        setReadingSessions(importedSessions);
+        safeLocalStorageSet('dk_reading_sessions', importedSessions);
       }
-      const importedReviews = Array.isArray(data.reviews) ? data.reviews : reviews;
+      const importedReviews = Array.isArray(data.reviews) ? mergeRecordsById(reviews, data.reviews) : reviews;
       if (Array.isArray(data.reviews)) {
-        setReviews(data.reviews);
-        safeLocalStorageSet('dk_reviews', data.reviews);
+        setReviews(importedReviews);
+        safeLocalStorageSet('dk_reviews', importedReviews);
       }
-      const importedQuotations = Array.isArray(data.quotations) ? data.quotations : quotations;
+      const importedQuotations = Array.isArray(data.quotations) ? mergeRecordsById(quotations, data.quotations) : quotations;
       if (Array.isArray(data.quotations)) {
-        setQuotations(data.quotations);
-        safeLocalStorageSet('dk_quotations', data.quotations);
+        setQuotations(importedQuotations);
+        safeLocalStorageSet('dk_quotations', importedQuotations);
       }
-      const importedVocabulary = Array.isArray(data.vocabulary) ? data.vocabulary : vocabulary;
+      const importedVocabulary = Array.isArray(data.vocabulary) ? mergeRecordsById(vocabulary, data.vocabulary) : vocabulary;
       if (Array.isArray(data.vocabulary)) {
-        setVocabulary(data.vocabulary);
-        safeLocalStorageSet('dk_vocabulary', data.vocabulary);
+        setVocabulary(importedVocabulary);
+        safeLocalStorageSet('dk_vocabulary', importedVocabulary);
       }
-      const importedQuran = data.quranProgress || quranProgress;
-      if (data.quranProgress) {
-        setQuranProgress(data.quranProgress);
-        safeLocalStorageSet('dk_quran_progress', data.quranProgress);
+      const importedQuran = (data.quranProgress && typeof data.quranProgress === 'object')
+        ? {
+            ...quranProgress,
+            ...data.quranProgress,
+            completedJuzs: Array.from(new Set([...(quranProgress.completedJuzs || []), ...(data.quranProgress.completedJuzs || [])])).sort((a, b) => a - b),
+            readingCalendar: { ...(quranProgress.readingCalendar || {}), ...(data.quranProgress.readingCalendar || {}) },
+            ayahNotes: { ...(quranProgress.ayahNotes || {}), ...(data.quranProgress.ayahNotes || {}) },
+            completedHatimCount: Math.max(quranProgress.completedHatimCount || 0, data.quranProgress.completedHatimCount || 0)
+          }
+        : quranProgress;
+      if (data.quranProgress && typeof data.quranProgress === 'object') {
+        setQuranProgress(importedQuran);
+        safeLocalStorageSet('dk_quran_progress', importedQuran);
       }
 
       try {
@@ -1818,7 +1890,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     const modifiedOrCustomBooks = mergeAndDeduplicateBooksList(srcBooks)
       .filter(b => {
-        const key = `${normalizeBookKey(b.title)}___${normalizeBookKey(b.author)}`;
+        const key = bookMergeKey(b);
         const def = permanentDefaults.get(key);
         if (!def) return true; // user-added or imported custom book
         return (
@@ -1858,7 +1930,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       reviews: cleanForFirestore(srcReviews),
       quotations: cleanForFirestore(srcQuotes),
       vocabulary: cleanForFirestore(srcVocab),
-      customBooks: cleanForFirestore(modifiedOrCustomBooks)
+      customBooks: cleanForFirestore(modifiedOrCustomBooks),
+      deletedBookIds: cleanForFirestore([...readDeletedBookIds()])
     };
   };
 
@@ -2137,6 +2210,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       setCloudSyncProgress(85);
       setCloudSyncStage('Kütüphane birleştiriliyor...');
 
+      if (Array.isArray(data.deletedBookIds)) {
+        const mergedDeleted = readDeletedBookIds();
+        data.deletedBookIds.forEach((did: unknown) => {
+          if (typeof did === 'string' && did) mergedDeleted.add(did);
+        });
+        try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...mergedDeleted])); } catch {}
+      }
+
       let restoredCount = 0;
       if (Array.isArray(data.customBooks)) {
         const merged = await Promise.all(mergeAndDeduplicateBooksList(userBooksRef.current, data.customBooks).map(restoreLocalBookMedia));
@@ -2147,29 +2228,57 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
 
       if (Array.isArray(data.readingSessions)) {
-        setReadingSessions(data.readingSessions);
-        safeLocalStorageSet('dk_reading_sessions', data.readingSessions);
+        setReadingSessions(prev => {
+          const next = mergeRecordsById(prev, data.readingSessions);
+          safeLocalStorageSet('dk_reading_sessions', next);
+          return next;
+        });
       }
       if (Array.isArray(data.reviews)) {
-        setReviews(data.reviews);
-        safeLocalStorageSet('dk_reviews', data.reviews);
+        setReviews(prev => {
+          const next = mergeRecordsById(prev, data.reviews);
+          safeLocalStorageSet('dk_reviews', next);
+          return next;
+        });
       }
       if (Array.isArray(data.quotations)) {
-        setQuotations(data.quotations);
-        safeLocalStorageSet('dk_quotations', data.quotations);
+        setQuotations(prev => {
+          const next = mergeRecordsById(prev, data.quotations);
+          safeLocalStorageSet('dk_quotations', next);
+          return next;
+        });
       }
       if (Array.isArray(data.vocabulary)) {
-        setVocabulary(data.vocabulary);
-        safeLocalStorageSet('dk_vocabulary', data.vocabulary);
+        setVocabulary(prev => {
+          const next = mergeRecordsById(prev, data.vocabulary);
+          safeLocalStorageSet('dk_vocabulary', next);
+          return next;
+        });
       }
       if (data.quranProgress && typeof data.quranProgress === 'object') {
-        setQuranProgress(data.quranProgress);
-        safeLocalStorageSet('dk_quran_progress', data.quranProgress);
+        setQuranProgress(prev => {
+          const next: QuranProgress = {
+            ...prev,
+            ...data.quranProgress,
+            completedJuzs: Array.from(new Set([...(prev.completedJuzs || []), ...(data.quranProgress.completedJuzs || [])])).sort((a, b) => a - b),
+            readingCalendar: { ...(prev.readingCalendar || {}), ...(data.quranProgress.readingCalendar || {}) },
+            ayahNotes: { ...(prev.ayahNotes || {}), ...(data.quranProgress.ayahNotes || {}) },
+            completedHatimCount: Math.max(prev.completedHatimCount || 0, data.quranProgress.completedHatimCount || 0)
+          };
+          safeLocalStorageSet('dk_quran_progress', next);
+          return next;
+        });
       }
       if (data.userProfile && typeof data.userProfile === 'object') {
-        const mergedProf = { ...userProfile, ...data.userProfile };
-        setUserProfile(mergedProf);
-        safeLocalStorageSet('dk_user_profile', mergedProf);
+        setUserProfile(prev => {
+          const mergedProf = {
+            ...prev,
+            ...data.userProfile,
+            badges: Array.from(new Set([...(prev.badges || []), ...(data.userProfile.badges || [])]))
+          };
+          safeLocalStorageSet('dk_user_profile', mergedProf);
+          return mergedProf;
+        });
       }
 
       const syncIso = typeof data.updatedAt === 'string' ? data.updatedAt : new Date().toISOString();

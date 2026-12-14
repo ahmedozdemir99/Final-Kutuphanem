@@ -1,6 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
-import { downloadBackupCover } from './server/backupCover.ts';
+import { downloadBackupCover, isSafePublicHttpsUrl } from './server/backupCover.ts';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import fs from 'fs';
 import path from 'path';
@@ -75,34 +75,80 @@ async function startServer() {
         return res.status(400).send('Image URL required');
       }
 
-      // Only allow http/https
-      if (!rawUrl.startsWith('http://') && !rawUrl.startsWith('https://')) {
-        return res.status(400).send('Invalid image URL protocol');
+      const normalizedUrl = rawUrl.startsWith('http://') ? `https://${rawUrl.slice(7)}` : rawUrl;
+      let currentTarget = await isSafePublicHttpsUrl(normalizedUrl);
+      if (!currentTarget) {
+        return res.status(400).send('Invalid or unsafe image URL');
       }
 
       const controller = new AbortController();
       const timeout = setTimeout(() => controller.abort(), 6000);
+      const maxProxyBytes = 4 * 1024 * 1024;
 
-      const upstream = await fetch(rawUrl, {
-        signal: controller.signal,
-        headers: {
-          'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+      try {
+        let upstream: Response | null = null;
+        for (let hop = 0; hop < 3; hop++) {
+          const resp = await fetch(currentTarget.href, {
+            signal: controller.signal,
+            redirect: 'manual',
+            headers: {
+              'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'
+            }
+          });
+          if (resp.status >= 300 && resp.status < 400) {
+            await resp.body?.cancel().catch(() => {});
+            const loc = resp.headers.get('location');
+            if (!loc) return res.status(400).send('Invalid redirect');
+            const resolved = new URL(loc, currentTarget).href;
+            currentTarget = await isSafePublicHttpsUrl(resolved);
+            if (!currentTarget) return res.status(400).send('Unsafe redirect');
+            continue;
+          }
+          upstream = resp;
+          break;
         }
-      });
-      clearTimeout(timeout);
 
-      if (!upstream.ok) {
-        return res.status(upstream.status).send('Upstream image error');
+        if (!upstream || !upstream.ok || !upstream.body) {
+          return res.status(upstream?.status || 502).send('Upstream image error');
+        }
+
+        const contentType = (upstream.headers.get('content-type') || 'image/jpeg').split(';', 1)[0].trim().toLowerCase();
+        if (!contentType.startsWith('image/')) {
+          await upstream.body.cancel().catch(() => {});
+          return res.status(415).send('Unsupported content type');
+        }
+        const declaredLen = Number(upstream.headers.get('content-length'));
+        if (Number.isFinite(declaredLen) && declaredLen > maxProxyBytes) {
+          await upstream.body.cancel().catch(() => {});
+          return res.status(413).send('Image too large');
+        }
+
+        const reader = upstream.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let total = 0;
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+            total += value.byteLength;
+            if (total > maxProxyBytes) {
+              await reader.cancel().catch(() => {});
+              return res.status(413).send('Image too large');
+            }
+            chunks.push(value);
+          }
+        } finally {
+          reader.releaseLock();
+        }
+
+        res.setHeader('Content-Type', contentType);
+        res.setHeader('Access-Control-Allow-Origin', '*');
+        res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
+        res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
+        res.send(Buffer.concat(chunks.map((c) => Buffer.from(c.buffer, c.byteOffset, c.byteLength)), total));
+      } finally {
+        clearTimeout(timeout);
       }
-
-      const contentType = upstream.headers.get('content-type') || 'image/jpeg';
-      const buffer = await upstream.arrayBuffer();
-
-      res.setHeader('Content-Type', contentType);
-      res.setHeader('Access-Control-Allow-Origin', '*');
-      res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin');
-      res.setHeader('Cache-Control', 'public, max-age=604800, immutable');
-      res.send(Buffer.from(buffer));
     } catch (err: any) {
       console.warn('Proxy image error:', err?.message || err);
       // Return a 1x1 transparent GIF fallback so images don't break UI

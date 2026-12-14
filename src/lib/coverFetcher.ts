@@ -1,4 +1,5 @@
 import { UserBook, CoverFetchResult } from '../types';
+import { resolveCoverImageSource } from './coverImageSource';
 
 export function cleanTitleForSearch(title: string): string {
   return title
@@ -101,7 +102,7 @@ export async function fetchCoverFromGoogleBooks(book: UserBook): Promise<CoverFe
           if (confidence >= 80) {
             return {
               bookId: book.id,
-              coverUrl: imageUrl,
+              coverUrl: resolveCoverImageSource(imageUrl) || imageUrl,
               source: 'google_books',
               confidence,
               matchedTitle: volumeInfo.title,
@@ -126,18 +127,34 @@ export async function fetchCoverFromOpenLibrary(book: UserBook): Promise<CoverFe
     if (book.isbn && book.isbn.trim().length >= 10) {
       const cleanIsbn = book.isbn.trim().replace(/[-\s]/g, '');
       if (/^(?:\d{9}[\dXx]|\d{13})$/.test(cleanIsbn)) {
-      const coverUrl = `https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg?default=false`;
-      
-      const testRes = await fetchCatalog(coverUrl, 'HEAD');
-      if (testRes.ok) {
-        return {
-          bookId: book.id,
-          coverUrl,
-          source: 'open_library',
-          confidence: 100,
-          matchedIsbn: cleanIsbn
-        };
-      }
+        const coverUrl = resolveCoverImageSource(`https://covers.openlibrary.org/b/isbn/${cleanIsbn}-L.jpg?default=false`)!;
+        const testRes = await fetchCatalog(coverUrl, 'HEAD');
+        if (testRes.ok) {
+          return {
+            bookId: book.id,
+            coverUrl,
+            source: 'open_library',
+            confidence: 100,
+            matchedIsbn: cleanIsbn
+          };
+        }
+        const isbnSearch = await fetchCatalog(`https://openlibrary.org/search.json?isbn=${encodeURIComponent(cleanIsbn)}&limit=3`);
+        if (isbnSearch.ok) {
+          const isbnData = await isbnSearch.json();
+          const hit = Array.isArray(isbnData?.docs) ? isbnData.docs.find((d: any) => d?.cover_i) : undefined;
+          if (hit?.cover_i) {
+            const hitUrl = resolveCoverImageSource(`https://covers.openlibrary.org/b/id/${hit.cover_i}-L.jpg?default=false`)!;
+            return {
+              bookId: book.id,
+              coverUrl: hitUrl,
+              source: 'open_library',
+              confidence: 100,
+              matchedTitle: hit.title,
+              matchedAuthor: Array.isArray(hit.author_name) ? hit.author_name.join(', ') : undefined,
+              matchedIsbn: cleanIsbn
+            };
+          }
+        }
       }
     }
 
@@ -149,7 +166,7 @@ export async function fetchCoverFromOpenLibrary(book: UserBook): Promise<CoverFe
     if (data.docs && data.docs.length > 0) {
       for (const docItem of data.docs) {
         if (docItem.cover_i) {
-          const coverUrl = `https://covers.openlibrary.org/b/id/${docItem.cover_i}-L.jpg?default=false`;
+          const coverUrl = resolveCoverImageSource(`https://covers.openlibrary.org/b/id/${docItem.cover_i}-L.jpg?default=false`)!;
           const confidence = calculateMatchConfidence(
             book.title,
             book.author,
