@@ -1,10 +1,11 @@
 import React, { useRef, useState } from 'react';
 import { AlertCircle, CheckCircle2, Download, HardDrive, Upload } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { PhonePdfFolderPanel } from './PhonePdfFolderPanel';
 import { preparePortableBackup, type PreparedBackup } from '../lib/portableBackup';
 
 export const PortableBackupPanel = () => {
-  const { exportPortableBackupParts, importUserDataJSON, restorePortableBackup, cloudSyncStatus } = useApp();
+  const { exportPortableBackupParts, importUserDataJSON, restorePortableBackup, cloudSyncStatus, userBooks } = useApp();
   const inputRef = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
 
@@ -12,6 +13,7 @@ export const PortableBackupPanel = () => {
   const [preview, setPreview] = useState<PreparedBackup>();
   const [note, setNote] = useState('');
   const [partial, setPartial] = useState(false);
+  const [showPhonePdfs, setShowPhonePdfs] = useState(false);
   const [error, setError] = useState('');
 
   const disabled = busy || cloudSyncStatus === 'syncing';
@@ -90,6 +92,7 @@ export const PortableBackupPanel = () => {
         incomplete ? 'ZIP indirildi, ancak yedekte eksikler var.' : partNum <= 1
           ? 'Tam kütüphane yedeğiniz (.ZIP) cihazınıza indirildi.'
           : `${partNum} parçalık tam kütüphane yedeğiniz (.ZIP) indirildi. Geri yüklerken bu parçaların tamamını sırayla seçebilirsiniz.`,
+        incomplete && partNum > 1 ? `İndirilen ${partNum} parçayı birlikte saklayın.` : '',
         totalMissingFiles ? `${totalMissingFiles} kitabın e-kitap dosyası henüz bu cihaza eklenmemiş.` : '',
         totalMissingLinkedPdfs ? `${totalMissingLinkedPdfs} bağlı PDF okunamadı ve bu yedeğe alınmadı. Klasör erişimini yeniden verip yedeği tekrar alabilirsiniz.` : '',
         totalMissingCovers ? `${totalMissingCovers} özel kapak dosyası okunamadı.` : '',
@@ -180,6 +183,13 @@ export const PortableBackupPanel = () => {
           aria-label="ZIP veya JSON yedeği seç"
         />
       </div>
+
+      <button type="button" disabled={disabled} aria-expanded={showPhonePdfs}
+        className={`${btnBase} border border-black/15 bg-white text-slate-800 dark:border-white/15 dark:bg-[#1E1E1E] dark:text-slate-100`}
+        onClick={() => setShowPhonePdfs(value => !value)}>
+        Telefon PDF’lerini yedeğe hazırla
+      </button>
+      {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
 
       {preview && (
         <div className="space-y-2.5 rounded-xl border border-[#B79A63]/35 bg-white p-3.5 dark:bg-[#1C1C1C]">
