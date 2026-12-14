@@ -16,7 +16,6 @@ import {
 import { getFull256PoetryCollection } from '../data/poetryData';
 import { QuranSection } from './QuranSection';
 import { BookCoverImage } from './BookCoverImage';
-import { isBookMissingCover } from '../lib/coverFetcher';
 import { notifyAppToast } from '../lib/appToast';
 
 // Avatar component with graceful fallback to initials badge
@@ -512,15 +511,12 @@ export const ExploreView: React.FC = () => {
                                         className="bg-[#FFFBF4] dark:bg-[#21191C] h-full p-3.5 rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 flex gap-3 items-center justify-between shadow-xs hover:border-[#B79A63]/50 cursor-pointer transition-all group"
                                       >
                                         <div className="flex gap-3 items-start min-w-0 flex-1">
-                                          <div className="relative w-12 h-16 rounded-md overflow-hidden bg-[#ECDDCF] dark:bg-[#382A2E] shrink-0 book-shadow">
-                                            <BookCoverImage
-                                              src={userBookObj?.coverUrl && !isBookMissingCover(userBookObj) ? userBookObj.coverUrl : wb.coverUrl}
+                                          <div className="relative w-12 h-16 rounded-md overflow-hidden bg-slate-200 shrink-0 book-shadow">
+                                            <img 
+                                              src={wb.coverUrl} 
                                               alt={wb.title}
-                                              title={wb.title}
-                                              author={wb.author}
-                                              category={wb.category}
-                                              variant="catalog"
-                                              compact
+                                              className="w-full h-full object-cover" 
+                                              referrerPolicy="no-referrer"
                                             />
                                           </div>
                                           <div className="min-w-0 flex-1">
@@ -628,7 +624,6 @@ export const ExploreView: React.FC = () => {
               {paginatedCatalog.map(catBook => {
                 const existing = userBooks.find(b => b.title.toLowerCase().trim() === catBook.title.toLowerCase().trim());
                 const inLib = Boolean(existing);
-                const displayCoverUrl = existing?.coverUrl && !isBookMissingCover(existing) ? existing.coverUrl : catBook.coverUrl;
                 return (
                   <div 
                     key={catBook.id}
@@ -638,13 +633,12 @@ export const ExploreView: React.FC = () => {
                     {/* Visual 3D Book Cover matching LibraryView */}
                     <div className="w-full aspect-[2/3] rounded-md overflow-hidden relative shrink-0">
                       <BookCoverImage 
-                        src={displayCoverUrl} 
+                        src={catBook.coverUrl} 
                         alt={catBook.title}
                         title={catBook.title}
                         author={catBook.author}
                         category={catBook.category}
                         isMultiVolume={catBook.isMultiVolume}
-                        variant="catalog"
                       />
                       
                       {/* Category Badge */}

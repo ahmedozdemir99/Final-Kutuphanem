@@ -95,7 +95,7 @@ export default defineConfig(() => {
           ],
         } as any,
         workbox: {
-          maximumFileSizeToCacheInBytes: 8 * 1024 * 1024, // 8MB limit
+          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB limit
           importScripts: ['/notifications-sw.js'],
           globPatterns: ['**/*.{js,mjs,css,ico,png,svg,woff,woff2}'],
           cleanupOutdatedCaches: true,

@@ -5,7 +5,7 @@ export const POETS_COLLECTION_FULL: Poet[] = [
     id: "poet-yunus-emre",
     name: "Yunus Emre",
     period: "13. Yüzyıl (Tasavvuf Şiiri)",
-    portraitUrl: "",
+    portraitUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=400&auto=format&fit=crop",
     bio: "Anadolu Türk edebiyatının kurucu ismi, ilahi aşkın ve Türkçe şiirin ulu çınarı.",
     poems: [
       {
@@ -54,7 +54,7 @@ export const POETS_COLLECTION_FULL: Poet[] = [
     id: "poet-mevlana",
     name: "Mevlânâ Celâleddîn-i Rûmî",
     period: "13. Yüzyıl (Tasavvuf ve Hikmet)",
-    portraitUrl: "",
+    portraitUrl: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=400&auto=format&fit=crop",
     bio: "İlahi aşkın, sema'ın ve insan sevgisinin evrensel mürşidi ve büyük şairi.",
     poems: [
       {
@@ -103,7 +103,7 @@ export const POETS_COLLECTION_FULL: Poet[] = [
     id: "poet-fuzuli",
     name: "Fuzûlî",
     period: "16. Yüzyıl (Divan Şiiri)",
-    portraitUrl: "",
+    portraitUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=400&auto=format&fit=crop",
     bio: "Aşkın, hüznün ve ızdırabın şairi; Klasik Türk Edebiyatının en büyük zirvesi.",
     poems: [
       {
@@ -152,7 +152,7 @@ export const POETS_COLLECTION_FULL: Poet[] = [
     id: "poet-necip-fazil",
     name: "Necip Fazıl Kısakürek",
     period: "Cumhuriyet Dönemi & Büyük Doğu",
-    portraitUrl: "",
+    portraitUrl: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=400&auto=format&fit=crop",
     bio: "Şairler Sultanı, mistik ve metafizik Türk şiirinin dev ismi.",
     poems: [
       {
@@ -211,7 +211,7 @@ export const POETS_COLLECTION_FULL: Poet[] = [
     id: "poet-sezai-karakoc",
     name: "Sezai Karakoç",
     period: "İkinci Yeni & Diriliş Nesli",
-    portraitUrl: "",
+    portraitUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=400&auto=format&fit=crop",
     bio: "Diriliş akımının kurucusu, medeniyet ve mistisizmin büyük şairi.",
     poems: [
       {
@@ -270,7 +270,7 @@ export const POETS_COLLECTION_FULL: Poet[] = [
     id: "poet-cahit-zarifoglu",
     name: "Cahit Zarifoğlu",
     period: "Yedi Güzel Adam & Mistik Şiir",
-    portraitUrl: "",
+    portraitUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=400&auto=format&fit=crop",
     bio: "Yedi Güzel Adam'ın zarif şairi; çocuk kalpli ve derin metafizik şaheserlerin mimarı.",
     poems: [
       {
@@ -319,7 +319,7 @@ export const POETS_COLLECTION_FULL: Poet[] = [
     id: "poet-ismet-ozel",
     name: "İsmet Özel",
     period: "Modern Türk Şiiri & Başkaldırı",
-    portraitUrl: "",
+    portraitUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=400&auto=format&fit=crop",
     bio: "Coşkun dili, sarsıcı imgelemi ve tavizsiz hakikat arayışıyla çağdaş Türk şiirinin anıt ismi.",
     poems: [
       {
@@ -368,7 +368,7 @@ export const POETS_COLLECTION_FULL: Poet[] = [
     id: "poet-yahya-kemal",
     name: "Yahya Kemal Beyatlı",
     period: "Neo-Klasik & Neoklasisizm",
-    portraitUrl: "",
+    portraitUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=400&auto=format&fit=crop",
     bio: "Osmanlı medeniyeti, İstanbul ve Türkçe aruzunun muhteşem mimarı.",
     poems: [
       {
@@ -468,7 +468,7 @@ export function getFull256PoetryCollection(): Poet[] {
       id: poetId,
       name: pInfo.name,
       period: pInfo.period,
-      portraitUrl: "",
+      portraitUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=400&auto=format&fit=crop",
       bio: pInfo.bio,
       poems: poemsList
     });

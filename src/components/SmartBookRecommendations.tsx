@@ -255,7 +255,6 @@ export const SmartBookRecommendations: React.FC = () => {
                   title={rec.title}
                   author={rec.author}
                   category={rec.category}
-                  variant="catalog"
                 />
                 
                 {/* Category Badge */}

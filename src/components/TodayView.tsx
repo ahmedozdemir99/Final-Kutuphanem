@@ -13,11 +13,6 @@ import { useDailyWisdom } from '../data/useDailyWisdom';
 import { normalizeLibrarySearch } from '../lib/librarySearch';
 import { isBookMissingCover } from '../lib/coverFetcher';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
-import { DEFAULT_BOOK_COVERS, generateFull1024Catalog } from '../data/catalogData';
-
-const CATALOG_COVER_BY_TITLE = new Map(
-  generateFull1024Catalog().map(b => [normalizeLibrarySearch(b.title), b.coverUrl] as const)
-);
 
 interface FeaturedAuthor {
   id: string;
@@ -42,35 +37,35 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'tanpinar',
     name: 'Ahmet Hamdi Tanpınar',
     title: 'Türk Edebiyatı ve Doğu-Batı Sentezinin Şairi',
-    avatarUrl: '',
+    avatarUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=300&auto=format&fit=crop',
     bio: 'Şiir, roman, deneme ve edebiyat tarihi alanlarında Türkçe edebiyatın en derin zihinlerinden biridir.',
     quote: 'Ne içindeyim zamanın, ne de büsbütün dışında...',
     topBooks: [
       {
         title: 'Saatleri Ayarlama Enstitüsü',
         category: 'Edebiyat',
-        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
+        coverUrl: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop',
         description: 'Doğu ve Batı medeniyetleri arasındaki bocalayan insan tipimizi mizahi ve derin bir üslupla tahlil eden roman.',
         totalPages: 382
       },
       {
         title: 'Huzur',
         category: 'Edebiyat',
-        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
+        coverUrl: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?q=80&w=600&auto=format&fit=crop',
         description: 'İstanbul medeniyeti, musiki, estetik ve Mümtaz ile Nuran aşkının etrafında şekillenen klasik roman.',
         totalPages: 420
       },
       {
         title: 'Beş Şehir',
         category: 'Kültür, Sanat ve Medeniyet',
-        coverUrl: DEFAULT_BOOK_COVERS['Kültür, Sanat ve Medeniyet'],
+        coverUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop',
         description: 'Ankara, Erzurum, Konya, Bursa ve İstanbul üzerinden bir medeniyet ve şehir muhasebesi.',
         totalPages: 240
       },
       {
         title: 'Sahnenin Dışındakiler',
         category: 'Edebiyat',
-        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
+        coverUrl: 'https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop',
         description: 'Milli Mücadele yıllarında İstanbul zihniyet yapısını ve aydın krizini ele alan eser.',
         totalPages: 310
       }
@@ -80,35 +75,35 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'necip-fazil',
     name: 'Necip Fazıl Kısakürek',
     title: 'Üstat ve Mistik Şiirin Zirvesi',
-    avatarUrl: '',
+    avatarUrl: 'https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=300&auto=format&fit=crop',
     bio: 'Şiiri, fikir dünyası, tiyatro eserleri ve aksiyon dolu hayatıyla 20. yüzyılın çilekeş mütefekkiri.',
     quote: 'Sonsuzluk kervanı, peşinizde ben varım!',
     topBooks: [
       {
         title: 'Çile',
         category: 'Şiir',
-        coverUrl: DEFAULT_BOOK_COVERS['Şiir'],
+        coverUrl: 'https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop',
         description: 'Üstadın bütün şiirlerini ve Şiirlerim ile Sanatım tahlilini içeren dev abide eser.',
         totalPages: 512
       },
       {
         title: 'İdeolocya Örgüsü',
         category: 'Felsefe',
-        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
+        coverUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop',
         description: 'Büyük Doğu mimarisinin esaslarını teferruatıyla ortaya koyan fikir eseri.',
         totalPages: 390
       },
       {
         title: 'Bir Adam Yaratmak',
         category: 'Edebiyat',
-        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
+        coverUrl: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop',
         description: 'Varoluş, zihin cinneti ve yaratma tutkusu üzerine Türk tiyatrosunun başyapıt piyesi.',
         totalPages: 160
       },
       {
         title: 'Aynadaki Yalan',
         category: 'Edebiyat',
-        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
+        coverUrl: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=600&auto=format&fit=crop',
         description: 'Felsefe profesörü Naci Çora\'nın hakikat arayışını ve içsel bunalımlarını anlatan roman.',
         totalPages: 280
       }
@@ -118,35 +113,35 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'sezai-karakoc',
     name: 'Sezai Karakoç',
     title: 'Diriliş Düşüncesinin ve Şiirinin Kurucusu',
-    avatarUrl: '',
+    avatarUrl: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=300&auto=format&fit=crop',
     bio: 'Şiiri medeniyet tasavvuru ile yoğuran, Diriliş dergisi ve akımıyla nesillere yön vermiş mütefekkir şair.',
     quote: 'Kaderin üstünde bir kader vardır...',
     topBooks: [
       {
         title: 'Monna Rosa & Bütün Şiirleri',
         category: 'Şiir',
-        coverUrl: DEFAULT_BOOK_COVERS['Şiir'],
+        coverUrl: 'https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop',
         description: 'Türk şiirinin efsaneleşmiş aşk ve idealizm destanı.',
         totalPages: 320
       },
       {
         title: 'Yitik Cennet',
         category: 'Felsefe',
-        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
+        coverUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop',
         description: 'Peygamberler tarihi üzerinden insanlığın yükseliş ve düşüş krizlerinin felsefi tahlili.',
         totalPages: 210
       },
       {
         title: 'İnsan ve Sanat',
         category: 'Kültür, Sanat ve Medeniyet',
-        coverUrl: DEFAULT_BOOK_COVERS['Kültür, Sanat ve Medeniyet'],
+        coverUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop',
         description: 'Doğunun ve Batının sanat telakkilerini ruh ve madde boyutuyla irdeleyen estetik eseri.',
         totalPages: 180
       },
       {
         title: 'İslamın Dirilişi',
         category: 'Din ve İlahiyat',
-        coverUrl: DEFAULT_BOOK_COVERS['Din ve İlahiyat'],
+        coverUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop',
         description: 'İslam dünyasının zihni ve ameli diriliş yollarını gösteren manifesto niteliğindeki kitap.',
         totalPages: 140
       }
@@ -156,35 +151,35 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'cemil-meric',
     name: 'Cemil Meriç',
     title: 'Fikir Çilesinin ve Kültür Hafızasının Abidesi',
-    avatarUrl: '',
+    avatarUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=300&auto=format&fit=crop',
     bio: 'Kütüphanelerin içinde bir ömür tüketen, Türk aydınının Doğu-Batı krizini cesaretle kaleme alan mütefekkir.',
     quote: 'Kamus bir milletin namusudur.',
     topBooks: [
       {
         title: 'Bu Ülke',
         category: 'Kültür, Sanat ve Medeniyet',
-        coverUrl: DEFAULT_BOOK_COVERS['Kültür, Sanat ve Medeniyet'],
+        coverUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop',
         description: 'Yerli düşüncenin nirengi noktası; aydın krizleri, kültür ve dil muhasebesi.',
         totalPages: 340
       },
       {
         title: 'Jurnal (1. ve 2. Cilt)',
         category: 'Biyografi ve Hatırat',
-        coverUrl: DEFAULT_BOOK_COVERS['Biyografi ve Hatırat'],
+        coverUrl: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=600&auto=format&fit=crop',
         description: 'Üstadın hususi dünyasına, entelektüel fırtınalarına tanıklık eden itiraflar.',
         totalPages: 480
       },
       {
         title: 'Mağara Dışındakiler',
         category: 'Felsefe',
-        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
+        coverUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop',
         description: 'Aydın sosyolojisi ve Batılılaşma illüzyonlarının eleştirel incelemesi.',
         totalPages: 360
       },
       {
         title: 'Kırk Ambar',
         category: 'Kültür, Sanat ve Medeniyet',
-        coverUrl: DEFAULT_BOOK_COVERS['Kültür, Sanat ve Medeniyet'],
+        coverUrl: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop',
         description: 'Doğu ve Batı klasiklerinin derinlemesine kültür ve edebiyat hazinesi.',
         totalPages: 450
       }
@@ -194,14 +189,14 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'gazali',
     name: 'İmâm-ı Gazâlî',
     title: 'Hüccetü\'l-İslâm ve Hakikat Arayıcısı',
-    avatarUrl: '',
+    avatarUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=300&auto=format&fit=crop',
     bio: 'İslam ilimlerinde fıkıh, kelam, felsefe ve tasavvufu harmanlayarak akıl ile kalbi buluşturan büyük imam.',
     quote: 'İlmin meyvesi tefekkür ve güzel ahlaktır.',
     topBooks: [
       {
         title: 'İhyâu \'Ulûmi\'d-Dîn (1. Cilt)',
         category: 'Din ve İlahiyat',
-        coverUrl: DEFAULT_BOOK_COVERS['Din ve İlahiyat'],
+        coverUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop',
         description: 'İbadetlerin içsel sırları ve ahlaki dönüşümün 4 ciltlik şaheserinin 1. cildi.',
         totalPages: 520,
         isMultiVolume: true,
@@ -210,21 +205,21 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
       {
         title: 'El-Munkızu mine\'d-Dalâl',
         category: 'Felsefe',
-        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
+        coverUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop',
         description: 'Gazâli\'nin kendi entelektüel krizini ve hakikate ulaşma yolculuğunu anlattığı otobiyografi.',
         totalPages: 160
       },
       {
         title: 'Kimyâ-yı Saâdet',
         category: 'Din ve İlahiyat',
-        coverUrl: DEFAULT_BOOK_COVERS['Din ve İlahiyat'],
+        coverUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop',
         description: 'İnsanın kendini bilmesi, Rabbini tanıması ve ebedi saadet ilkeleri.',
         totalPages: 410
       },
       {
         title: 'Tehâfütü\'l-Felâsife',
         category: 'Felsefe',
-        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
+        coverUrl: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?q=80&w=600&auto=format&fit=crop',
         description: 'Felsefecilerin meşşai tutarsızlıklarına karşı kaleme alınan eleştirel felsefe klasiği.',
         totalPages: 290
       }
@@ -270,13 +265,9 @@ export const TodayView: React.FC = () => {
     return userBooks.find(b => normalizeLibrarySearch(b.title) === normalizedTitle);
   };
 
-  const resolveRecommendedCover = (recommendedCover: string, existing?: UserBook, title?: string) => {
+  const resolveRecommendedCover = (recommendedCover: string, existing?: UserBook) => {
     if (existing && !isBookMissingCover(existing) && !isTemporaryBookCover(existing.coverUrl)) {
       return existing.coverUrl;
-    }
-    if (title) {
-      const catalogCover = CATALOG_COVER_BY_TITLE.get(normalizeLibrarySearch(title));
-      if (catalogCover) return catalogCover;
     }
     return recommendedCover;
   };
@@ -290,7 +281,7 @@ export const TodayView: React.FC = () => {
       publisher: 'Klasik Yayınları',
       totalPages: book.totalPages,
       currentPage: existing ? existing.currentPage : 0,
-      coverUrl: resolveRecommendedCover(book.coverUrl, existing, book.title),
+      coverUrl: resolveRecommendedCover(book.coverUrl, existing),
       description: book.description,
       status: existing ? existing.status : 'reading',
       isMultiVolume: book.isMultiVolume,
@@ -315,7 +306,7 @@ export const TodayView: React.FC = () => {
         publisher: 'Klasik Yayınları',
         totalPages: book.totalPages,
         currentPage: 0,
-        coverUrl: resolveRecommendedCover(book.coverUrl, undefined, book.title),
+        coverUrl: book.coverUrl,
         description: book.description,
         status: 'reading',
         isMultiVolume: book.isMultiVolume,
@@ -718,7 +709,7 @@ export const TodayView: React.FC = () => {
           {activeFeaturedAuthor.topBooks.map((book, idx) => {
             const matchedBook = findLibraryMatch(book.title);
             const isAdded = Boolean(matchedBook);
-            const displayCoverUrl = resolveRecommendedCover(book.coverUrl, matchedBook, book.title);
+            const displayCoverUrl = resolveRecommendedCover(book.coverUrl, matchedBook);
             return (
               <div 
                 key={idx}
@@ -735,7 +726,6 @@ export const TodayView: React.FC = () => {
                       category={book.category}
                       isMultiVolume={book.isMultiVolume}
                       volumeNumber={book.volumeNumber}
-                      variant="catalog"
                     />
                   </div>
 

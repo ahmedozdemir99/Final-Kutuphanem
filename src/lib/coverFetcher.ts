@@ -196,7 +196,6 @@ export async function fetchCoverFromOpenLibrary(book: UserBook): Promise<CoverFe
 export function isBookMissingCover(book: UserBook): boolean {
   if (!book.coverUrl || book.coverUrl.trim() === '') return true;
   if (book.coverSource === 'missing') return true;
-  if (book.coverUrl.includes('data-dk-default')) return true;
   if (book.coverUrl.startsWith('data:image/')) return false;
   // Open Library's ?default=false means reject a missing image, not that
   // a successful cover URL is a default/placeholder illustration.

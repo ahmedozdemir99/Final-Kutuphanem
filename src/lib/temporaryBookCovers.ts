@@ -4,9 +4,8 @@ const repairCoverSignatures = new Set(
 );
 
 function isLegacyDesignCover(svg: string): boolean {
-  // Two old catalog templates had artwork but no "Kapak bekleniyor" text, plus default category SVG bindings.
+  // Two old catalog templates had artwork but no "Kapak bekleniyor" text.
   if (!svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')) return false;
-  if (svg.includes('data-dk-default="1"')) return true;
   return (
     svg.includes('width="360" height="540"') &&
     svg.includes('x="20" y="20" width="320" height="500" rx="5" fill="none" stroke="#c9ac70"') &&
