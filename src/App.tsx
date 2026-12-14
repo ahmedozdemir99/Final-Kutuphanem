@@ -35,7 +35,7 @@ const sections = [
 
 const mobilePrimarySections: Array<{ id: Extract<MainTab, 'today' | 'library' | 'explore' | 'chat'>; label: string; icon: typeof Flame }> = [
   { id: 'today', label: 'Bugün', icon: Flame },
-  { id: 'library', label: 'Kütüphanem', icon: BookOpen },
+  { id: 'library', label: 'Kütüphane', icon: BookOpen },
   { id: 'explore', label: 'Keşfet', icon: Compass },
   { id: 'chat', label: 'Robi', icon: MessageSquare },
 ];
@@ -69,7 +69,7 @@ function SectionNavigation({
               key={id}
               type="button"
               onClick={() => select(id)}
-              aria-label={id === 'chat' ? 'Robi, yapay zekâ asistanı' : label}
+              aria-label={id === 'chat' ? 'Robi, yapay zekâ asistanı' : id === 'library' ? 'Kütüphanem' : label}
               aria-current={id === current && !menuOpen ? 'page' : undefined}
               data-section={id}
               className="dk-nav-link"
@@ -242,7 +242,7 @@ function MainAppContent() {
             <div className="relative">
               <button
                 onClick={() => setIsAddMenuOpen(!isAddMenuOpen)} data-action-color="red"
-                className="min-h-10 px-2.5 sm:px-3.5 rounded-xl bg-[#742C3C] text-white text-xs font-bold shadow-sm hover:bg-[#5D2330] transition-all flex items-center gap-1.5 active:scale-95 border border-[#B79A63]/30"
+                className="h-10 px-2.5 sm:px-3.5 rounded-xl bg-[#742C3C] text-white text-xs font-bold shadow-sm hover:bg-[#5D2330] transition-all flex items-center gap-1.5 active:scale-95 border border-[#B79A63]/30"
                 title="İçerik Ekle Menüsü"
                 aria-expanded={isAddMenuOpen}
               >

@@ -31,7 +31,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tefsir & Meal",
     description: "Cumhuriyet döneminin en kapsamlı, felsefi ve edebi vukufiyetle hazırlanan Kur'an-ı Kerim tefsir ve meali.",
     totalPages: 604,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-2',
@@ -44,7 +44,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Hadis & Ahlak",
     description: "İslam ahlak ve amel hayatının temel hadis kaynaklarını toplayan, her Müslümanın evinde bulunması gereken rehber eser.",
     totalPages: 750,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-3',
@@ -57,7 +57,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Ahlak & Tasavvuf",
     description: "İbadet ve ahlakın manevi boyutunu ele alan, kalbi tezkiye eden ve nefis terbiyesini özetleyen ölümsüz şaheser.",
     totalPages: 480,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12252268-L.jpg?default=false"
   },
   {
     id: 'mto-4',
@@ -70,7 +70,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Kelam & Epistemoloji",
     description: "Gazâlî'nin hakikati arayış yolculuğunda felsefe, kelam ve tasavvufu harmanlayarak içsel tecrübesini anlattığı otobiyografi.",
     totalPages: 160,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-5',
@@ -83,7 +83,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Siyer & Edebiyat",
     description: "Hz. Peygamber Efendimiz'in (s.a.v.) kutlu hayatını lirik, çarpıcı ve yüksek edebi bir üslupla anlatan modern siyer klasiği.",
     totalPages: 432,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12352405-L.jpg?default=false"
   },
   {
     id: 'mto-6',
@@ -96,7 +96,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Düşünce & Aksiyon",
     description: "İman idrakini kuru bilgi olmaktan çıkarıp şuura, harekete ve medeniyet inşasına dönüştürme çağrısı.",
     totalPages: 130,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-7',
@@ -109,7 +109,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Diriliş Düşüncesi",
     description: "Yeni bir medeniyet ufkuna yürüyen gençliğin inanç, ahlak ve varoluş manifestosu.",
     totalPages: 80,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12272203-L.jpg?default=false"
   },
   {
     id: 'mto-8',
@@ -122,7 +122,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Medeniyet Felsefesi",
     description: "Doğu ve Batı medeniyetlerinin krizleri karşısında İslam'ın diriltici ruhunu ve insanlığın kurtuluş yolunu çizen temel eser.",
     totalPages: 160,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12272209-L.jpg?default=false"
   },
   {
     id: 'mto-9',
@@ -135,7 +135,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Peygamberler Tarihi Felsefesi",
     description: "Hz. Adem'den Hz. Muhammed'e (s.a.v.) uzanan peygamberler silsilesinin insanlık tarihindeki diriliş halkalarını tahlil eden eser.",
     totalPages: 144,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12318882-L.jpg?default=false"
   },
   {
     id: 'mto-10',
@@ -148,7 +148,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İslam Sosyolojisi",
     description: "İslam toplumunu ayakta tutan metafizik zemin, ahlak ve düşünce yapısının derin sosyolojik analizi.",
     totalPages: 120,
-    coverUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-11',
@@ -161,7 +161,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Düşünce & Tenkit",
     description: "Doğu ile Batı arasında arafta kalan Türk aydınının kimlik, dil, kültür ve haysiyet arayışının zirve eseri.",
     totalPages: 340,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/isbn/9789754700077-L.jpg?default=false"
   },
   {
     id: 'mto-12',
@@ -174,7 +174,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Medeniyet & Tarih",
     description: "İbn Haldun'un 'umran' kavramından Batı'nın sömürgeci 'civilisation' anlayışına kadar uzanan kavramsal hesaplaşma.",
     totalPages: 410,
-    coverUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-13',
@@ -187,7 +187,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Aydın Eleştirisi",
     description: "Platon'un mağara istiaresinden yola çıkarak Doğu ve Batı aydınının kendi toplumuna yabancılaşmasını irdeleyen başyapıt.",
     totalPages: 380,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-14',
@@ -200,7 +200,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Ansiklopedik Denemeler",
     description: "Dünya edebiyatı, dil, felsefe ve kültür tarihinin devasa birikimini cömertçe sergileyen dev eser.",
     totalPages: 490,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12319378-L.jpg?default=false"
   },
   {
     id: 'mto-15',
@@ -213,7 +213,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Medeniyet & Varlık",
     description: "Madde ve mana, din ve bilim, ahlak ve sanat dengesinde 20. yüzyılın en derinlikli felsefi ve medeniyet tahlili.",
     totalPages: 380,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/7320949-L.jpg?default=false"
   },
   {
     id: 'mto-16',
@@ -226,7 +226,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Siyaset & Diriliş",
     description: "İslam dünyasının yeniden silkinişi, hürriyeti ve ahlaki uyanışı için yazılmış tarihi manifesto.",
     totalPages: 110,
-    coverUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-17',
@@ -239,7 +239,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Felsefi Günlük",
     description: "Komünist Yugoslavya zindanlarında geçen yıllarda tutulan, varoluş, iman, özgürlük ve insanlık üzerine notlar.",
     totalPages: 520,
-    coverUrl: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-18',
@@ -252,7 +252,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tarih & Umran İlmi",
     description: "Sosyolojinin ve tarih felsefesinin kurucu eseri; asabiyet, medeniyetlerin doğuşu, yükselişi ve çöküş yasaları.",
     totalPages: 850,
-    coverUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12309649-L.jpg?default=false"
   },
   {
     id: 'mto-19',
@@ -265,7 +265,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Bilim Tarihi",
     description: "İslam dünyasının 800 yıl boyunca matematik, astronomi, tıp ve denizcilikte dünya bilimine öncülük ettiğini belgeleyen abidevi çalışma.",
     totalPages: 360,
-    coverUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-20',
@@ -278,7 +278,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İlim Metodolojisi",
     description: "Büyük ilim adamı Fuat Sezgin'in kendi hayat hikayesi, ilim ahlakı ve gençlere bıraktığı medeniyet şuuru mirası.",
     totalPages: 210,
-    coverUrl: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-21',
@@ -291,7 +291,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Şair Günlüğü",
     description: "Cahit Zarifoğlu'nun iç dünyasını, duyarlılığını ve şiirsel tefekkürünü yansıtan benzersiz bir hatırat ve deneme.",
     totalPages: 240,
-    coverUrl: "https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12314478-L.jpg?default=false"
   },
   {
     id: 'mto-22',
@@ -304,7 +304,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Deneme & Duruş",
     description: "İslam dünyasının meseleleri, Müslümanca duruş ve gençliğin manevi sorumluluklarına dair çarpıcı yazılar.",
     totalPages: 270,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12243490-L.jpg?default=false"
   },
   {
     id: 'mto-23',
@@ -317,7 +317,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Modern Türk Şiiri",
     description: "Gelenek ile modernliği buluşturan, diriliş ve dava dostluğunu mısralara döken çığır açıcı şiir kitabı.",
     totalPages: 160,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-24',
@@ -330,7 +330,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Roman & Düşünce",
     description: "Batılılaşma sürecinin getirdiği yabancılaşmaya karşı bir gül gibi vakarla direnen bir müminin sembolik hikayesi.",
     totalPages: 150,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12309898-L.jpg?default=false"
   },
   {
     id: 'mto-25',
@@ -343,7 +343,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Epistemoloji & Zihniyet",
     description: "Batılı kavramlarla İslam'ı anlama yanılgısına son veren, Müslümanca düşünmenin temel parametrelerini belirleyen rehber.",
     totalPages: 180,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12309896-L.jpg?default=false"
   },
   {
     id: 'mto-26',
@@ -356,7 +356,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Edebiyat & İrfan",
     description: "Sanatın, edebiyatın ve dilin insanın ruh dünyasını nasıl şekillendirdiğini inceleyen enfes poetika denemeleri.",
     totalPages: 210,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-27',
@@ -369,7 +369,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Kavram Analizi",
     description: "Kelimelerin tahrif edilmesiyle zihinlerin nasıl bulandırıldığını deşifre eden kavramsal aydınlanma metni.",
     totalPages: 220,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-28',
@@ -382,7 +382,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İman & Şuur",
     description: "İmanımızın üzerindeki alışkanlık tozlarını temizleyerek taze ve dinamik bir inanç bilincine ulaşma arayışı.",
     totalPages: 160,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-29',
@@ -395,7 +395,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Sosyal Hiciv & Roman",
     description: "Zaman, insan psikolojisi ve Doğu ile Batı arasında bocalayan modernleşme komedisini işleyen Türk edebiyatı zirvesi.",
     totalPages: 382,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12354821-L.jpg?default=false"
   },
   {
     id: 'mto-30',
@@ -408,7 +408,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Şehir & Medeniyet",
     description: "Ankara, Erzurum, Konya, Bursa ve İstanbul üzerinden medeniyetimizin ruhunu, mimarisini ve tarihini solutan şaheser.",
     totalPages: 260,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12354805-L.jpg?default=false"
   },
   {
     id: 'mto-31',
@@ -421,7 +421,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Müzik & Roman",
     description: "Klasik Türk musikisi, aşk ve İstanbul manzaraları eşliğinde 2. Dünya Savaşı arifesinde huzur arayan aydının trajedisi.",
     totalPages: 420,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/6878782-L.jpg?default=false"
   },
   {
     id: 'mto-32',
@@ -434,7 +434,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tarihi Roman",
     description: "Kurtuluş Savaşı yıllarında İstanbul'da işgal gölgesinde yaşanan tereddütleri ve aydınların iç çatışmalarını anlatan roman.",
     totalPages: 350,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-33',
@@ -447,7 +447,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Milli Şiir & Destan",
     description: "Bir milletin ıstırabını, Çanakkale destanını, Asım'ın neslini ve medeniyet davamızı ebedileştiren milli şiir külliyatı.",
     totalPages: 560,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12314599-L.jpg?default=false"
   },
   {
     id: 'mto-34',
@@ -460,7 +460,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Mistik & Felsefi Şiir",
     description: "İnsan ruhunun metafizik çilesini, madde ve mana çatışmasını doruk noktasında işleyen Türkçe şiirin zirvesi.",
     totalPages: 480,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/34411-L.jpg?default=false"
   },
   {
     id: 'mto-35',
@@ -473,7 +473,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Klasik & Medeniyet Şiiri",
     description: "Osmanlı-Türk medeniyetinin musiki, mimari, fetih ve iman ruhunu saf Türkçe ile terennüm eden şiir başyapıtı.",
     totalPages: 190,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
 
   // ==================== KADEME 2: FELSEFE, TEFEKKÜR & İRFAN MEKTEBİ (36-70) ====================
@@ -488,7 +488,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İslam Hikmeti & İşrakilik",
     description: "Doğu ve Batı felsefe dünyasında İslam irfanının, Şiî ve Sünnî hikmet geleneklerinin köklerini derinlemesine inceleyen abidevi eser.",
     totalPages: 480,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-37',
@@ -501,7 +501,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İslam Modernizmi & İrade",
     description: "İslam düşüncesini modern felsefe, kuantum teorisi ve varoluşçuluk ışığında yeniden yorumlayan dahi mütefekkirin eseri.",
     totalPages: 240,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-38',
@@ -514,7 +514,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Felsefi Mesnevi & Destan",
     description: "İkbal'in Mevlânâ rehberliğinde gök katlarına yaptığı manevi miraç yolculuğunu ve Doğu-Batı hesaplaşmasını anlatan manzum şaheser.",
     totalPages: 320,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-39',
@@ -527,7 +527,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Gelenekselcilik (Tradisyonalizm)",
     description: "Modern Batı dünyasının metafizik körlüğünü ifşa ederek Doğu'nun saf irfan ve vahiy köklerine dönüş çağrısı.",
     totalPages: 210,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/7320949-L.jpg?default=false"
   },
   {
     id: 'mto-40',
@@ -540,7 +540,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Modernite Eleştirisi",
     description: "Karanlık Çağ (Kali Yuga) tahlili; modern bilimin, hümanizmin ve materyalizmin insanlığı sürüklediği manevi uçurum.",
     totalPages: 160,
-    coverUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12348026-L.jpg?default=false"
   },
   {
     id: 'mto-41',
@@ -553,7 +553,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Metafizik & Ontoloji",
     description: "Nitelikten niceliğe geçişin dünyayı nasıl ruhsuzlaştırdığını ortaya koyan 20. yüzyılın en sarsıcı metafizik incelemesi.",
     totalPages: 340,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-42',
@@ -566,7 +566,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Gelenek & Çevre Felsefesi",
     description: "Modern insanın kutsaldan kopuşuyla başlayan varoluşsal ve çevresel krizine İslam'ın kadim hikmetiyle sunulan çıkış yolu.",
     totalPages: 240,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-43',
@@ -579,7 +579,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İslam Hikmet Geleneği",
     description: "Meşşaî, İşrâkî ve Tasavvufî mekteplerin kurucu devleri olan üç büyük bilgenin düşünce sistematiğini haritalandıran başvuru eseri.",
     totalPages: 190,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-44',
@@ -592,7 +592,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Kutsal Bilim & Tabiat",
     description: "Bilimin sekülerleşerek tabiatı tahrip eden bir sömürü aracına dönüşmesini eleştirip vahiy merkezli kutsal bilim tasavvurunu savunan eser.",
     totalPages: 280,
-    coverUrl: "https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-45',
@@ -605,7 +605,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Bilimler Tasnifi & Mantık",
     description: "İslam felsefesinde mantık, dil, matematik, fizik, metafizik ve siyaset ilimlerini ilk defa metodik olarak sınıflandıran kurucu metin.",
     totalPages: 160,
-    coverUrl: "https://images.unsplash.com/photo-1509228468518-180dd4864904?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-46',
@@ -618,7 +618,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Siyaset Felsefesi",
     description: "İdeal toplumun ve adil yöneticinin ahlaki ve ontolojik vasıflarını ortaya koyan İslam siyaset felsefesinin ana kaynağı.",
     totalPages: 210,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-47',
@@ -631,7 +631,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Felsefi Roman & Akıl-Vahiy",
     description: "Issız bir adada tek başına büyüyen bir insanın saf aklı ve tefekkürüyle Allah'ın varlığına ve birliğine ulaşmasını anlatan ilk felsefi roman.",
     totalPages: 170,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-48',
@@ -644,7 +644,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Varlık & Ontoloji",
     description: "Batı'da 'Avicenna' olarak bilinen dahi hekim ve filozofun mantık, fizik, matematik ve ilahiyatı kapsayan devasa felsefi ansiklopedisi.",
     totalPages: 420,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-49',
@@ -657,7 +657,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Kelam & Akıl Eleştirisi",
     description: "Aristo ve Farabi/İbn Sina felsefesinin metafizik iddialarını mantık kurallarıyla çürüten, düşünce tarihinin en tesirli polemik eseri.",
     totalPages: 310,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-50',
@@ -670,7 +670,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Akıl & Felsefe Savunusu",
     description: "Endülüslü büyük filozof İbn Rüşd'ün Gazâlî'nin eleştirilerine Aristocu mantık ve felsefi titizlikle verdiği tarihi cevap.",
     totalPages: 360,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-51',
@@ -683,7 +683,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Ahlak & Nefis Terbiyesi",
     description: "Kendini bilmek, Allah'ı bilmek, dünyayı bilmek ve ahireti bilmek ilkeleri üzerine kurulu saadet ve kalp rehberi.",
     totalPages: 450,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-52',
@@ -696,7 +696,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tasavvuf & İlahi Aşk",
     description: "Kur'an hakikatlerini hikayeler, temsiller ve derin irfan mısralarıyla insan ruhuna işleyen 6 ciltlik hikmet ummanı.",
     totalPages: 520,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/10538160-L.jpg?default=false"
   },
   {
     id: 'mto-53',
@@ -709,7 +709,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İrfani Sohbetler",
     description: "Hz. Mevlânâ'nın müridleriyle yaptığı samimi, felsefi ve irfani sohbetlerini içeren mensur başyapıtı.",
     totalPages: 310,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-54',
@@ -722,7 +722,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İlahi Aşk Şiirleri",
     description: "Cezbe, aşk, vuslat ve vecd halinin en coşkun gazellerini ve rubailerini bir araya getiren devasa divan.",
     totalPages: 380,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-55',
@@ -735,7 +735,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Doğu Klasikleri & Hikmet",
     description: "Doğu edebiyatının adalet, cömertlik, ahlak ve edep kurallarını nefis hikayelerle öğreten iki ebedi başyapıtı.",
     totalPages: 350,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/5888419-L.jpg?default=false"
   },
   {
     id: 'mto-56',
@@ -748,7 +748,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tasavvufi Temsil",
     description: "Otuz kuşun Simurg'u aramak için yedi vadiyi aştığı ve sonunda aradıkları hakikatin kendi özleri olduğunu anladıkları alegorik şaheser.",
     totalPages: 280,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-57',
@@ -761,7 +761,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Vahdet-i Vücûd",
     description: "27 peygamberin tecelli ettiği ilahi hikmetleri ve vahdet-i vücûd ontolojisini temellendiren tasavvuf zirvesi.",
     totalPages: 320,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12207898-L.jpg?default=false"
   },
   {
     id: 'mto-58',
@@ -774,7 +774,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İrfani Ansiklopedi",
     description: "İslam tasavvufunun kozmoloji, metafizik, melekût ve sırlar alemini kucaklayan devasa 18 ciltlik anıt eserinin özeti.",
     totalPages: 520,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-59',
@@ -787,7 +787,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Ansiklopedi & Kozmoloji",
     description: "Anatomi, astronomi, tıp, psikoloji ve tasavvufu 'Mevlâ görelim neyler, neylerse güzel eyler' teslimiyetiyle birleştiren 18. yüzyıl klasiği.",
     totalPages: 640,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-60',
@@ -800,7 +800,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tahkiki İman & Tefsir",
     description: "Modern çağın pozitivizm ve inkarcılığına karşı Kur'an hakikatlerini, haşri ve tevhidi akli ve mantıki delillerle ispat eden tefsir şaheseri.",
     totalPages: 795,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-61',
@@ -813,7 +813,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tefsir & Düşünce",
     description: "Ölüm, kader, mucizeler, vahdetü'l-vücûd ve içtimai meselelere dair sorulan suallere hikmetli ve ikna edici cevaplar.",
     totalPages: 580,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-62',
@@ -826,7 +826,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İhlas & Manevi Terbiye",
     description: "Hastalar Risalesi, İhlas Risalesi ve İktisat Risalesi gibi müminin iç dünyasını aydınlatan nurani dersler.",
     totalPages: 460,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-63',
@@ -839,7 +839,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Medeniyet Epigrafi & Şiir",
     description: "İslam medeniyetinin tarih boyunca Hızır nefesiyle nasıl diri kaldığını anlatan kırk saatlik manevi şiir şöleni.",
     totalPages: 160,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-64',
@@ -852,7 +852,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Mistik Doğu Şiiri",
     description: "Doğu insanının Batı karşısındaki uyanışını, modern esaretten kurtuluşunu ve kutlu diriliş muştusunu mısralara döken destan.",
     totalPages: 150,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-65',
@@ -865,7 +865,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Lirik & Aşk Şiiri",
     description: "Türk edebiyatının efsaneleşen lirik aşk şiiri Monna Rosa ve Sezai Karakoç'un bütün usta işi şiirleri.",
     totalPages: 240,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12309179-L.jpg?default=false"
   },
   {
     id: 'mto-66',
@@ -878,7 +878,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tarih & Medeniyet Coğrafyası",
     description: "İstanbul'u bir taş ve toprak yığını değil, bir inancın, ezanın, mimarinin ve fethin ebedi mekânı olarak tahlil eden abidevi denemeler.",
     totalPages: 230,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-67',
@@ -891,7 +891,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Türk Destanı & Halk Hikayesi",
     description: "Oğuz Türklerinin mertliğini, aile yapısını, ahlakını ve alp-erenlik ruhunu yansıtan milli destan külliyatı.",
     totalPages: 280,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/1021865-L.jpg?default=false"
   },
   {
     id: 'mto-68',
@@ -904,7 +904,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Siyasetnâme & Ahlak",
     description: "İslamiyet etkisindeki ilk Türk klasiği; adalet, akıl, kut ve kanaat timsali dört kahramanın devlet idaresi ve saadet diyaloğu.",
     totalPages: 420,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12198829-L.jpg?default=false"
   },
   {
     id: 'mto-69',
@@ -917,7 +917,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Tasavvuf & Hikmet",
     description: "Anadolu'nun İslamlaşmasını sağlayan manevi mayayı çalan Pîr-i Türkistan'ın hikmetli ve duru şiirleri.",
     totalPages: 310,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12254432-L.jpg?default=false"
   },
   {
     id: 'mto-70',
@@ -930,7 +930,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Halk Tasavvufu & Türkçe",
     description: "'Sevelim sevilelim, bu dünya kimseye kalmaz' çağrısıyla Türkçeyi aşkın ve vahdetin dili kılan ölümsüz divan.",
     totalPages: 360,
-    coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12366111-L.jpg?default=false"
   },
 
   // ==================== KADEME 3: TARİH, MEDENİYET & DÜNYA KLASİKLERİ (71-100) ====================
@@ -945,7 +945,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Ahlak Mesnevisi",
     description: "Nefis ve ruh arasındaki mücadeleyi alegorik bir savaş olarak işleyen Yûnus Emre'nin didaktik mesnevisi.",
     totalPages: 160,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-72',
@@ -958,7 +958,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Coğrafya & Seyahat",
     description: "14. yüzyılda Fas'tan Çin'e, Anadolu'dan Afrika'ya kadar İslam dünyasının sosyal ve kültürel zenginliğini anlatan seyahat klasiği.",
     totalPages: 680,
-    coverUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-73',
@@ -971,7 +971,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Osmanlı Coğrafyası & Kültür",
     description: "Osmanlı medeniyetinin 17. yüzyıldaki mimarisini, gündelik hayatını, efsanelerini ve dil zenginliğini mizahi bir dille anlatan şaheser.",
     totalPages: 540,
-    coverUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-74',
@@ -984,7 +984,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Osmanlı Kurumları",
     description: "Tarihçilerin kutbu Halil İnalcık'ın Osmanlı devlet mekanizmasını, tımar sistemini ve adalet dairesini anlattığı temel başvuru kitabı.",
     totalPages: 320,
-    coverUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12273674-L.jpg?default=false"
   },
   {
     id: 'mto-75',
@@ -997,7 +997,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Sosyal & İktisadi Tarih",
     description: "Osmanlı'nın bir beylikten cihan imparatorluğuna dönüşmesinin iktisadi, hukuki ve siyasi dinamiklerini inceleyen külliyat.",
     totalPages: 410,
-    coverUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/14418448-L.jpg?default=false"
   },
   {
     id: 'mto-76',
@@ -1010,7 +1010,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Medeniyet Teorisi",
     description: "21 dünya medeniyetinin 'meydan okuma ve cevap verme' dinamikleriyle nasıl doğup çöktüğünü inceleyen anıtsal tarih tahlili.",
     totalPages: 580,
-    coverUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-77',
@@ -1023,7 +1023,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Küresel Medeniyet",
     description: "Batı'nın dünyayı tek tipleştirme tehlikesi karşısında İslam medeniyetinin taşıdığı potansiyeli tarafsızca değerlendiren çalışma.",
     totalPages: 240,
-    coverUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-78',
@@ -1036,7 +1036,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Sömürgecilik & Kültür Eleştirisi",
     description: "Batı'nın Doğu'yu nasıl kurguladığını ve sömürgeciliği meşrulaştırmak için ürettiği bilgi-iktidar ağını çökerten devrimci kitap.",
     totalPages: 420,
-    coverUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12308791-L.jpg?default=false"
   },
   {
     id: 'mto-79',
@@ -1049,7 +1049,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Karşılaştırmalı Edebiyat",
     description: "Batı romanının (Jane Austen, Conrad, Camus) sömürgeci yayılmacılıkla olan derin bağını ortaya koyan edebi tahlil.",
     totalPages: 450,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-80',
@@ -1062,7 +1062,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Semantik Analiz",
     description: "Japon dilbilimci Izutsu'nun semantik tahlil yöntemiyle Kur'an'ın kelime dünyasını ve ontolojik yapısını incelediği başyapıt.",
     totalPages: 320,
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-81',
@@ -1075,7 +1075,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Varlık & Karşılaştırmalı Felsefe",
     description: "İbn Arabi'nin vahdet-i vücûd öğretisini Taoizm ve Budizm ile mukayese ederek evrensel felsefe diline aktaran muazzam çalışma.",
     totalPages: 340,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-82',
@@ -1088,7 +1088,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Batı Eleştirisi & İhtida",
     description: "Fransız düşünür Garaudy'nin Marksizm ve Hristiyanlık arayışlarından sonra İslam'ın evrensel adalet çağrısıyla buluşmasını anlatan eseri.",
     totalPages: 180,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-83',
@@ -1101,7 +1101,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Geleceğin Medeniyeti",
     description: "21. yüzyıl krizleri karşısında İslam medeniyetinin insana ve kainata getirdiği umut dolu çözüm teklifleri.",
     totalPages: 170,
-    coverUrl: "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-84',
@@ -1114,7 +1114,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Kapsamlı İslam Tarihi",
     description: "Asr-ı Saadet'ten günümüze kadar İslam coğrafyasının toplumsal yapılarını, kurumlarını ve şehirlerini tahlil eden abidevi tarih eseri.",
     totalPages: 780,
-    coverUrl: "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-85',
@@ -1127,7 +1127,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Geleneksel Sanat & Mimari",
     description: "Hat, minyatür, çini ve cami mimarisinin arkasındaki tevhid inancını ve kutsal geometriyi anlatan sanat felsefesi klasiği.",
     totalPages: 260,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-86',
@@ -1140,7 +1140,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "İslam Mimarisi & Şehirleşme",
     description: "Üç Ağa Han Mimarlık Ödüllü bilge mimar Cansever'in İslam inancının mekana, sokağa ve eve nasıl yansıdığını anlattığı rehber eser.",
     totalPages: 240,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12305155-L.jpg?default=false"
   },
   {
     id: 'mto-87',
@@ -1153,7 +1153,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Medeniyet & Şehir",
     description: "Modern şehirlerin insanı ezen beton yığınlarına karşı Sinan estetiğini ve Osmanlı şehir şuurunu yeniden diriltme çağrısı.",
     totalPages: 280,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-88',
@@ -1166,7 +1166,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Ahlak Felsefesi",
     description: "Faslı yaşayan en büyük İslam filozofu Tâhâ Abdurrahman'ın modern Batı etiğini eleştirip amel-i salih merkezli ahlak inşasını kurduğu eser.",
     totalPages: 290,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-89',
@@ -1179,7 +1179,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Modernite & Özgün Düşünce",
     description: "Batı modernitesini taklit etmek yerine İslam'ın kendi tinsel köklerinden çoğulcu ve ahlaki bir modernlik üretme imkanını tartışan kitap.",
     totalPages: 260,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-90',
@@ -1192,7 +1192,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Felsefe Metodolojisi",
     description: "İslam felsefe mirasını batılı çeviri mantığından kurtararak özgün kavramlarla yeniden canlandırma metodolojisi.",
     totalPages: 240,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-91',
@@ -1205,7 +1205,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Logoterapi & Anlam",
     description: "Nazi toplama kamplarındaki dehşete rağmen insanın içsel anlam ve gaye bularak ayakta kalabileceğini kanıtlayan psikoloji klasiği.",
     totalPages: 168,
-    coverUrl: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12127015-L.jpg?default=false"
   },
   {
     id: 'mto-92',
@@ -1218,7 +1218,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Dünya Roman Klasiği",
     description: "Raskolnikov'un vicdan azabı üzerinden ahlak, adalet, kefaret ve ilahi merhameti işleyen dünya edebiyatının en büyük psikolojik romanı.",
     totalPages: 680,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/10736127-L.jpg?default=false"
   },
   {
     id: 'mto-93',
@@ -1231,7 +1231,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Felsefi Roman",
     description: "Tanrı'nın varlığı, kötülük problemi, inanç ve şüpheyi üç kardeşin karakterinde felsefi derinlikle çarpıştıran şaheser.",
     totalPages: 840,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/8272336-L.jpg?default=false"
   },
   {
     id: 'mto-94',
@@ -1244,7 +1244,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Dünya Roman Klasiği",
     description: "Jean Valjean'ın kürek mahkumluğundan fazilet timsaline dönüşmesiyle adaleti, sevgiyi ve merhameti anlatan insanlık destanı.",
     totalPages: 1200,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12112352-L.jpg?default=false"
   },
   {
     id: 'mto-95',
@@ -1257,7 +1257,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Absürdizm & Felsefe",
     description: "Modern insanın varoluşsal anlamsızlığına ve toplumun sahte ahlak kurallarına kayıtsız kalan Meursault'nun trajik hikayesi.",
     totalPages: 110,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-96',
@@ -1270,7 +1270,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Alegori & Modern Yalnızlık",
     description: "Bir sabah böceğe dönüşen Gregor Samsa üzerinden modern ailenin, kapitalizmin ve bireysel yabancılaşmanın sarsıcı alegorisi.",
     totalPages: 100,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12820198-L.jpg?default=false"
   },
   {
     id: 'mto-97',
@@ -1283,7 +1283,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Psikolojik Novella",
     description: "Gestapo tecridinde zihnini satrançla korumaya çalışan bir aydının içsel gerilimini ve faşizmin yıkıcılığını anlatan manifesto.",
     totalPages: 85,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   },
   {
     id: 'mto-98',
@@ -1296,7 +1296,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Doğu Hikmeti & Kişisel Menkıbe",
     description: "Endülüslü çoban Santiago'nun piramitlere yaptığı yolculukla kendi kişisel menkıbesini ve kalbinin sesini dinlemeyi öğreten felsefi masal.",
     totalPages: 188,
-    coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/7414780-L.jpg?default=false"
   },
   {
     id: 'mto-99',
@@ -1309,7 +1309,7 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Felsefi Antropoloji & Ontoloji",
     description: "İnsanı varlık bütünlüğü içinde ele alan ontolojik ve felsefi düşünce disiplinini kazandıran temel giriş eseri.",
     totalPages: 310,
-    coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/12304907-L.jpg?default=false"
   },
   {
     id: 'mto-100',
@@ -1322,6 +1322,6 @@ export const MEDENIYET_TASAVVURU_100_KITAP: MTOBook[] = [
     subCategory: "Medeniyet Felsefesi & Gelecek Tasavvuru",
     description: "MTO mektebinin kurucu felsefesi; ilim, irfan ve hikmet sütunları üzerinde yükselen, çağını aşacak öncü neslin medeniyet haritası.",
     totalPages: 280,
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+    coverUrl: "https://covers.openlibrary.org/b/id/2560652-L.jpg?default=false"
   }
 ];

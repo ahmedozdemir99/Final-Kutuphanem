@@ -14,6 +14,7 @@ interface BookCoverImageProps {
   isCompleted?: boolean;
   onCoverLoadResult?: (ok: boolean) => void;
   compact?: boolean;
+  variant?: 'library' | 'catalog';
 }
 
 const CATEGORY_COLORS: Record<string, { bg: string; text: string; accent: string }> = {
@@ -24,6 +25,10 @@ const CATEGORY_COLORS: Record<string, { bg: string; text: string; accent: string
   "Şiir": { bg: "from-indigo-950 to-purple-950", text: "text-indigo-100", accent: "#A5B4FC" },
   "Psikoloji": { bg: "from-cyan-950 to-blue-950", text: "text-cyan-100", accent: "#38BDF8" },
   "Sosyoloji": { bg: "from-slate-900 to-stone-900", text: "text-slate-200", accent: "#94A3B8" },
+  "Eğitim ve Pedagoji": { bg: "from-[#1A5B47] to-[#0B2C22]", text: "text-emerald-100", accent: "#A7DFC5" },
+  "Matematik ve Mantık": { bg: "from-[#253C6B] to-[#101B34]", text: "text-blue-100", accent: "#BFD2F5" },
+  "Fen ve Doğa Bilimleri": { bg: "from-[#17545E] to-[#09272D]", text: "text-teal-100", accent: "#A8DFDE" },
+  "Biyografi ve Hatırat": { bg: "from-[#61392B] to-[#2B1710]", text: "text-amber-100", accent: "#E4C1A3" },
   "Kültür, Sanat ve Medeniyet": { bg: "from-[#5C2432] to-[#2A0E16]", text: "text-amber-100", accent: "#D4AF37" }
 };
 
@@ -39,7 +44,8 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   progressPercent = 0,
   isCompleted = false,
   onCoverLoadResult,
-  compact = false
+  compact = false,
+  variant = 'library'
 }) => {
   const [loadedSource, setLoadedSource] = useState<string>();
   const [failedSource, setFailedSource] = useState<string>();
@@ -52,13 +58,14 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   const placeholderContent = showPlaceholder && compact ? (
     <div aria-hidden="true" className={`h-full w-full bg-gradient-to-br ${colors.bg}`} />
   ) : showPlaceholder ? (
-    <div role="img" aria-label={title + " — kapak bulunamadı"} className={`w-full h-full bg-gradient-to-br ${colors.bg} p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
+    <div role="img" aria-label={variant === 'catalog' ? title : title + " — kapak bulunamadı"} className={`w-full h-full bg-gradient-to-br ${colors.bg} p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent pointer-events-none" />
+      <div className="absolute inset-2 rounded-md border border-white/15 pointer-events-none" />
       
       {/* Top Header Label */}
-      <div className="relative z-10 flex justify-between items-start">
-        <span className="text-[9px] font-bold tracking-widest uppercase opacity-80 truncate max-w-[80%]" style={{ color: colors.accent }}>
+      <div className="relative z-10 flex justify-between items-start px-0.5">
+        <span className="text-[9px] font-bold tracking-widest uppercase opacity-85 truncate max-w-[80%]" style={{ color: colors.accent }}>
           {category}
         </span>
         {isMultiVolume && (
@@ -69,20 +76,20 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
       </div>
 
       {/* Center Title & Author */}
-      <div className="relative z-10 my-auto text-center px-1">
+      <div className="relative z-10 my-auto text-center px-1.5">
         <h4 className="font-serif-title font-bold text-xs leading-tight text-white line-clamp-3 mb-1 drop-shadow-sm">
           {title}
         </h4>
         {author && (
-          <p className="text-[10px] font-medium opacity-85 line-clamp-1 italic" style={{ color: colors.accent }}>
+          <p className="text-[10px] font-medium opacity-90 line-clamp-1" style={{ color: colors.accent }}>
             {author}
           </p>
         )}
       </div>
 
       {/* Bottom Emblem */}
-      <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-1.5 text-[8px] opacity-70 text-white">
-        <span>KAPAK BEKLENİYOR</span>
+      <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-1.5 px-0.5 text-[8px] opacity-75 text-white">
+        <span>{variant === 'catalog' ? 'KLASİK BASKI' : 'KAPAK BEKLENİYOR'}</span>
         <span className="font-bold">✦</span>
       </div>
     </div>

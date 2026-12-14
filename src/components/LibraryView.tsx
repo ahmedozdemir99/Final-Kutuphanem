@@ -368,7 +368,7 @@ export const LibraryView: React.FC = () => {
           ))}
         </div>
         <button type="button" data-action-color="gold" aria-pressed={onlyWaitingCovers} onClick={() => setOnlyWaitingCovers(value => !value)}
-          className={`${secondary} ${focus} ${onlyWaitingCovers ? 'ring-2 ring-[#8D5915]/80 dark:ring-[#ECC682]/80' : ''}`}>
+          className={`w-full justify-center sm:w-auto ${secondary} ${focus} ${onlyWaitingCovers ? 'ring-2 ring-[#8D5915]/80 dark:ring-[#ECC682]/80' : ''}`}>
           <ImageIcon aria-hidden="true" className="size-4" /> Gerçek kapak eksik ({booksWithoutRealCovers.size.toLocaleString('tr-TR')})
         </button>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
@@ -431,21 +431,21 @@ export const LibraryView: React.FC = () => {
             return (
               <li key={book.id} className="group relative min-w-0 rounded-xl border border-[#A78254]/20 bg-[#FCF6EC] p-1.5 shadow-[0_2px_7px_#492c2410] hover:border-[#A78254]/45 sm:p-2 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:hover:border-[#B79A63]/45">
                 <button type="button" onClick={() => setSelectedBookForDetail(book)} aria-label={`${book.title}, ${book.author} – ayrıntılar`}
-                  className={`block h-full w-full min-w-0 rounded-lg text-left ${focus}`}>
+                  className={`flex h-full w-full min-w-0 flex-col rounded-lg text-left ${focus}`}>
                   <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-md bg-[#ECDDCF] dark:bg-[#382A2E]">
                     <BookCoverImage src={shelfCoverSource(book)} alt="" title={book.title} author={book.author} category={book.category}
                       onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)}
                       isMultiVolume={book.isMultiVolume} volumeNumber={book.volumeNumber}
                       progressPercent={progress} isCompleted={book.status === 'completed' || progress >= 100} />
                   </span>
-                  <span className="mt-2 block min-w-0 px-1 pb-0.5">
+                  <span className="mt-2 flex w-full flex-1 flex-col min-w-0 px-1 pb-0.5">
                     <span className="line-clamp-2 block h-[2.5em] break-words font-serif-title text-sm font-bold leading-tight text-[#402A2D] dark:text-[#F4E2D0] sm:text-base" title={book.title}>{book.title}</span>
                     <span className="mt-0.5 block truncate text-xs text-[#6E5A53] dark:text-[#CCB5A5]" title={book.author}>{book.author}</span>
-                    <span className="mt-2 flex min-w-0 items-center justify-between gap-1.5 text-[11px]">
+                    <span className="mt-auto pt-2 flex w-full min-w-0 items-center justify-between gap-1.5 text-[11px]">
                       <span className={`truncate font-semibold ${statusTone(book.status)}`}>{statusLabel(book.status)}</span>
                       {progress > 0 && <span className="shrink-0 font-semibold tabular-nums text-[#6E5751] dark:text-[#D8C1A9]">%{progress}</span>}
                     </span>
-                    <span className="mt-1.5 block h-1 overflow-hidden rounded-full bg-[#742C3C]/12 dark:bg-[#E6CA9C]/16" aria-hidden="true">
+                    <span className="mt-1.5 block w-full h-1 overflow-hidden rounded-full bg-[#742C3C]/12 dark:bg-[#E6CA9C]/16" aria-hidden="true">
                       <span className="block h-full bg-gradient-to-r from-[#742C3C] to-[#C88E32] dark:from-[#C2A06E] dark:to-[#E8C693]" style={{ width: `${progress}%` }} />
                     </span>
                   </span>

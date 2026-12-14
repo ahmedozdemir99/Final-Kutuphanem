@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { 
   Compass, Search, Filter, BookPlus, UserCheck, Feather, GraduationCap, 
-  ChevronRight, ChevronDown, Check, Sparkles, BookOpen, User, Copy, Quote, Heart, ArrowRight, Library, Volume2, Calendar, Award, CheckCircle2, Play, Download, X, RefreshCw 
+  ChevronRight, ChevronDown, Check, Sparkles, BookOpen, User, Copy, Quote, Heart, ArrowRight, Library, Volume2, Calendar, Award, CheckCircle2, Play, Download, X, RefreshCw, Plus, Trash2 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { CatalogBook, Poet, Poem, UserBook } from '../types';
@@ -16,6 +16,8 @@ import {
 import { getFull256PoetryCollection } from '../data/poetryData';
 import { QuranSection } from './QuranSection';
 import { BookCoverImage } from './BookCoverImage';
+import { isBookMissingCover } from '../lib/coverFetcher';
+import { notifyAppToast } from '../lib/appToast';
 
 // Avatar component with graceful fallback to initials badge
 const PoetAvatar: React.FC<{ name: string; portraitUrl?: string }> = ({ name, portraitUrl }) => {
@@ -62,6 +64,7 @@ export const ExploreView: React.FC = () => {
   const [selectedPoet, setSelectedPoet] = useState<Poet | null>(null);
   const [selectedPoem, setSelectedPoem] = useState<{ poem: Poem; poetName: string } | null>(null);
   const [addedSuccessBookId, setAddedSuccessBookId] = useState<string | null>(null);
+  const [confirmRemoveYear, setConfirmRemoveYear] = useState<number | null>(null);
 
   // Accordion Expand/Collapse States for 4-Year Curriculum (Year -> Month -> Week)
   const [expandedYears, setExpandedYears] = useState<number[]>([1]); // Default Year 1 open
@@ -362,56 +365,88 @@ export const ExploreView: React.FC = () => {
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+                      <div className="flex flex-wrap items-center justify-end gap-1.5 sm:gap-2 shrink-0">
                         {/* 1-Click Clear / Add Entire Year */}
                         {(() => {
                           const yearBooks = year.months.flatMap(m => m.weeklyBooks);
                           const addedCount = yearBooks.filter(wb => userBooks.some(b => b.title.toLowerCase() === wb.title.toLowerCase())).length;
                           const hasAny = addedCount > 0;
+                          const isConfirming = confirmRemoveYear === year.yearNumber;
 
                           return (
-                            <div className="flex items-center gap-2">
-                              {hasAny && (
+                            <div className="dk-action-row flex items-center gap-1.5">
+                              {hasAny && !isConfirming && (
                                 <button
+                                  type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    if (window.confirm(`${year.yearNumber}. Yılın kütüphanenizdeki ${addedCount} eserini kütüphanenizden kaldırmak istiyor musunuz?`)) {
-                                      handleRemoveWholeYear(year.yearNumber);
-                                    }
+                                    setConfirmRemoveYear(year.yearNumber);
                                   }}
-                                  className="px-2.5 py-1 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-[11px] font-bold border border-rose-500/20 transition-all flex items-center gap-1 cursor-pointer"
+                                  className="min-h-10 px-2.5 py-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 text-[11px] font-bold border border-rose-500/25 transition-colors flex items-center gap-1 cursor-pointer"
                                   title="Tüm Yılı Kütüphaneden Çıkar"
                                 >
-                                  <span>Kaldır ✕</span>
+                                  <Trash2 className="w-3.5 h-3.5 shrink-0" />
+                                  <span>Kaldır</span>
                                 </button>
                               )}
+
+                              {hasAny && isConfirming && (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      handleRemoveWholeYear(year.yearNumber);
+                                      setConfirmRemoveYear(null);
+                                      notifyAppToast(`${year.yearNumber}. yıl eserleri kütüphaneden kaldırıldı.`, 'info');
+                                    }}
+                                    className="min-h-10 px-2.5 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-[11px] font-bold transition-colors cursor-pointer"
+                                  >
+                                    Onayla ({addedCount})
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      setConfirmRemoveYear(null);
+                                    }}
+                                    className="min-h-10 px-2.5 py-1.5 rounded-lg border border-[#A78254]/30 text-[11px] font-semibold text-[#5E4A45] dark:text-[#EAD8C9] cursor-pointer"
+                                  >
+                                    İptal
+                                  </button>
+                                </>
+                              )}
                               
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  yearBooks.forEach(wb => {
-                                    // Removed existence guard so even existing books get moved to top
-                                    addBookToLibrary({
-                                      title: wb.title,
-                                      author: wb.author,
-                                      category: wb.category,
-                                      publisher: 'Klasik Yayınları',
-                                      totalPages: wb.totalPages || 280,
-                                      currentPage: 0,
-                                      coverUrl: wb.coverUrl,
-                                      description: wb.description,
-                                      status: 'reading',
-                                      isMultiVolume: wb.isMultiVolume,
-                                      volumeNumber: wb.volumeNumber || 1
+                              {!isConfirming && (
+                                <button
+                                  type="button"
+                                  data-action-color="red"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    yearBooks.forEach(wb => {
+                                      addBookToLibrary({
+                                        title: wb.title,
+                                        author: wb.author,
+                                        category: wb.category,
+                                        publisher: 'Klasik Yayınları',
+                                        totalPages: wb.totalPages || 280,
+                                        currentPage: 0,
+                                        coverUrl: wb.coverUrl,
+                                        description: wb.description,
+                                        status: 'reading',
+                                        isMultiVolume: wb.isMultiVolume,
+                                        volumeNumber: wb.volumeNumber || 1
+                                      });
                                     });
-                                  });
-                                  alert(`${year.yearNumber}. Yılın tüm eserleri kütüphanenize eklendi/güncellendi ve en üste taşındı.`);
-                                }}
-                                className="px-2.5 py-1 rounded-lg bg-[#742C3C] hover:bg-[#5a222f] text-white text-[11px] font-bold transition-all flex items-center gap-1 shadow-xs cursor-pointer"
-                                title="Tüm Yılın Eserlerini Kütüphaneme Toplu Ekle / Güncelle"
-                              >
-                                <span>{hasAny ? 'Hepsini Güncelle ↑' : 'Yılı Toplu Ekle +'}</span>
-                              </button>
+                                    notifyAppToast(`${year.yearNumber}. yılın tüm eserleri kütüphanenize eklendi.`);
+                                  }}
+                                  className="min-h-10 px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-colors flex items-center gap-1 shadow-xs cursor-pointer"
+                                  title="Tüm Yılın Eserlerini Kütüphaneme Toplu Ekle / Güncelle"
+                                >
+                                  {hasAny ? <RefreshCw className="w-3.5 h-3.5 shrink-0" /> : <Plus className="w-3.5 h-3.5 shrink-0" />}
+                                  <span>{hasAny ? 'Güncelle' : 'Yılı Ekle'}</span>
+                                </button>
+                              )}
                             </div>
                           );
                         })()}
@@ -474,21 +509,24 @@ export const ExploreView: React.FC = () => {
                                       <div 
                                         key={wb.weekNumber}
                                         onClick={() => handleOpenBookDetail(wb)}
-                                        className="bg-[#FFFBF4] dark:bg-[#21191C] p-3.5 rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 flex gap-3 items-start justify-between shadow-xs hover:border-[#B79A63]/50 cursor-pointer transition-all group"
+                                        className="bg-[#FFFBF4] dark:bg-[#21191C] h-full p-3.5 rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 flex gap-3 items-center justify-between shadow-xs hover:border-[#B79A63]/50 cursor-pointer transition-all group"
                                       >
-                                        <div className="flex gap-3 items-start min-w-0">
-                                          <div className="w-12 h-16 rounded-md overflow-hidden bg-slate-200 shrink-0 book-shadow">
-                                            <img 
-                                              src={wb.coverUrl} 
+                                        <div className="flex gap-3 items-start min-w-0 flex-1">
+                                          <div className="relative w-12 h-16 rounded-md overflow-hidden bg-[#ECDDCF] dark:bg-[#382A2E] shrink-0 book-shadow">
+                                            <BookCoverImage
+                                              src={userBookObj?.coverUrl && !isBookMissingCover(userBookObj) ? userBookObj.coverUrl : wb.coverUrl}
                                               alt={wb.title}
-                                              className="w-full h-full object-cover" 
-                                              referrerPolicy="no-referrer"
+                                              title={wb.title}
+                                              author={wb.author}
+                                              category={wb.category}
+                                              variant="catalog"
+                                              compact
                                             />
                                           </div>
-                                          <div className="min-w-0">
+                                          <div className="min-w-0 flex-1">
                                             <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#805A37] dark:text-[#E6CA9C]">
                                               <span>{wb.plannedDate}</span>
-                                              <span>· {wb.category}</span>
+                                              <span className="truncate">· {wb.category}</span>
                                             </div>
                                             <h5 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
                                               {wb.title}
@@ -498,24 +536,26 @@ export const ExploreView: React.FC = () => {
                                           </div>
                                         </div>
 
-                                        <div className="flex items-center gap-2 shrink-0" onClick={e => e.stopPropagation()}>
+                                        <div className="flex items-center shrink-0" onClick={e => e.stopPropagation()}>
                                           <button
+                                            type="button"
                                             onClick={(e) => handleToggleCatalogBookInLibrary(wb, e)}
-                                            className={`p-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
+                                            className={`size-10 flex items-center justify-center rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                                               isCompleted
-                                                ? 'bg-emerald-500/10 text-emerald-600'
+                                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
                                                 : inUserLib
                                                 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-rose-500/20 hover:text-rose-700 border border-emerald-500/30'
                                                 : 'bg-[#742C3C] text-white hover:bg-[#4B1E2B]'
                                             }`}
+                                            aria-label={inUserLib ? 'Kütüphaneden Çıkar' : 'Kütüphaneye Ekle'}
                                             title={inUserLib ? 'Tıklayarak Kütüphaneden Çıkar' : 'Kütüphaneye Ekle'}
                                           >
                                             {isCompleted ? (
                                               <CheckCircle2 className="w-4 h-4" />
                                             ) : inUserLib ? (
-                                              <Check className="w-4 h-4 text-emerald-600" />
+                                              <Check className="w-4 h-4" />
                                             ) : (
-                                              <BookPlus className="w-4 h-4 text-[#805A37] dark:text-[#E6CA9C]" />
+                                              <BookPlus className="w-4 h-4" />
                                             )}
                                           </button>
                                         </div>
@@ -583,75 +623,81 @@ export const ExploreView: React.FC = () => {
               {selectedCategory !== 'all' && <span className="font-bold text-[#742C3C] dark:text-[#E6CA9C]">{selectedCategory}</span>}
             </div>
 
-            {/* Catalog Grid - Library Shelf Sized Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 pt-2">
+            {/* Catalog Grid - Library Shelf Sized Cards with Aligned Footers */}
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 pt-2 items-stretch">
               {paginatedCatalog.map(catBook => {
-                const inLib = userBooks.some(b => b.title.toLowerCase().trim() === catBook.title.toLowerCase().trim());
+                const existing = userBooks.find(b => b.title.toLowerCase().trim() === catBook.title.toLowerCase().trim());
+                const inLib = Boolean(existing);
+                const displayCoverUrl = existing?.coverUrl && !isBookMissingCover(existing) ? existing.coverUrl : catBook.coverUrl;
                 return (
                   <div 
                     key={catBook.id}
                     onClick={() => handleOpenBookDetail(catBook)}
-                    className="group flex min-w-0 flex-col items-center rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] dark:bg-[#2B2125] p-1.5 sm:p-2 cursor-pointer hover:border-[#A78254]/50 dark:hover:border-[#B79A63]/50 transition-colors"
+                    className="group flex h-full min-w-0 flex-col rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] dark:bg-[#2B2125] p-1.5 sm:p-2 cursor-pointer hover:border-[#A78254]/50 dark:hover:border-[#B79A63]/50 transition-colors"
                   >
                     {/* Visual 3D Book Cover matching LibraryView */}
-                    <div className="w-full aspect-[2/3] rounded-md overflow-hidden relative">
+                    <div className="w-full aspect-[2/3] rounded-md overflow-hidden relative shrink-0">
                       <BookCoverImage 
-                        src={catBook.coverUrl} 
+                        src={displayCoverUrl} 
                         alt={catBook.title}
                         title={catBook.title}
                         author={catBook.author}
                         category={catBook.category}
                         isMultiVolume={catBook.isMultiVolume}
+                        variant="catalog"
                       />
                       
                       {/* Category Badge */}
-                      <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#742C3C]/90 text-white shadow-sm max-w-[85%] truncate">
+                      <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#742C3C]/90 text-white shadow-sm max-w-[76%] truncate z-20">
                         {catBook.category}
                       </div>
 
                       {/* In Library Checkmark Indicator */}
                       {inLib && (
-                        <div className="absolute top-2 right-2 p-1 rounded-full bg-[#6B2735] text-white" title="Kütüphanenizde Mevcut">
+                        <div className="absolute top-2 right-2 p-1 rounded-full bg-[#155E43] text-white shadow-sm z-20" title="Kütüphanenizde Mevcut">
                           <Check className="w-3 h-3 stroke-[3]" />
                         </div>
                       )}
 
                       {catBook.turkishAvailable && (
-                        <div className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded text-[8px] font-semibold bg-[#512632]/95 text-white">
+                        <div className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded text-[8px] font-semibold bg-[#512632]/95 text-white z-20">
                           Türkçe
                         </div>
                       )}
                     </div>
 
-                    {/* Book Metadata & Title */}
-                    <div className="w-full mt-2.5 text-left space-y-1">
-                      <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
-                        {catBook.title}
-                      </h4>
-                      <p className="text-[11px] text-[#735C5F] dark:text-[#C7B1AE] truncate">
-                        {catBook.author}
-                      </p>
+                    {/* Book Metadata & Title + Bottom-Pinned Proportional Button */}
+                    <div className="flex-1 w-full mt-2.5 flex flex-col justify-between gap-2 text-left">
+                      <div className="space-y-1 min-w-0">
+                        <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 leading-snug min-h-[2.6em] line-clamp-2 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
+                          {catBook.title}
+                        </h4>
+                        <p className="text-[11px] text-[#735C5F] dark:text-[#C7B1AE] truncate min-h-[1.25em]">
+                          {catBook.author}
+                        </p>
+                      </div>
 
                       {/* Add/Remove Toggle Button */}
-                      <div className="pt-1.5" onClick={e => e.stopPropagation()}>
+                      <div className="pt-0.5" onClick={e => e.stopPropagation()}>
                         <button
+                          type="button"
                           onClick={(e) => handleToggleCatalogBookInLibrary(catBook, e)}
-                          className={`w-full min-h-11 py-1.5 px-1.5 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] text-[10px] font-bold flex items-center justify-center gap-1 transition-all active:scale-95 shadow-xs cursor-pointer ${
+                          className={`w-full min-h-11 py-1.5 px-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer ${
                             inLib
-                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-rose-500/20 hover:text-rose-700 border border-emerald-500/30'
-                              : 'bg-[#742C3C] text-white hover:bg-[#4B1E2B]'
+                              ? 'bg-[#E9F5EE] text-[#155E43] hover:bg-rose-500/15 hover:text-rose-800 border border-[#B0D6C0] dark:bg-[#1B2E25] dark:text-[#8FD7B7] dark:border-[#3B614F] dark:hover:bg-rose-950/50 dark:hover:text-rose-200'
+                              : 'bg-[#742C3C] text-white hover:bg-[#5B2331] border border-[#964154]'
                           }`}
                           title={inLib ? 'Tıklayarak Kütüphaneden Çıkar' : 'Kütüphaneme Ekle'}
                         >
                           {inLib ? (
                             <>
-                              <Check className="w-3 h-3 text-emerald-600" />
-                              <span>Kütüphanemde</span>
+                              <Check className="w-3.5 h-3.5 shrink-0" />
+                              <span className="truncate">Kütüphanemde</span>
                             </>
                           ) : (
                             <>
-                              <BookPlus className="w-3 h-3 text-[#805A37] dark:text-[#E6CA9C]" />
-                              <span>Kütüphaneme Ekle</span>
+                              <BookPlus className="w-3.5 h-3.5 text-[#F6E2BA] shrink-0" />
+                              <span className="truncate">Kütüphaneme Ekle</span>
                             </>
                           )}
                         </button>
@@ -664,23 +710,27 @@ export const ExploreView: React.FC = () => {
 
             {/* Pagination Controls */}
             {totalPagesCount > 1 && (
-              <div className="flex justify-center items-center gap-2 pt-6">
+              <div className="flex justify-center items-center gap-2.5 pt-6">
                 <button
+                  type="button"
+                  data-action-color="blue"
                   onClick={() => setCurrentPageNum(prev => Math.max(1, prev - 1))}
                   disabled={currentPageNum <= 1}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#FFFBF4] dark:bg-[#21191C] text-xs font-semibold border border-[#A78254]/25 dark:border-[#B79A63]/25 disabled:opacity-40"
+                  className="min-w-[88px] min-h-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold disabled:opacity-40 cursor-pointer"
                 >
                   Önceki
                 </button>
 
-                <span className="text-xs font-semibold px-3 py-1.5">
+                <span className="text-xs font-semibold tabular-nums px-3 py-1.5 min-w-[100px] text-center">
                   Sayfa {currentPageNum} / {totalPagesCount}
                 </span>
 
                 <button
+                  type="button"
+                  data-action-color="blue"
                   onClick={() => setCurrentPageNum(prev => Math.min(totalPagesCount, prev + 1))}
                   disabled={currentPageNum >= totalPagesCount}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#FFFBF4] dark:bg-[#21191C] text-xs font-semibold border border-[#A78254]/25 dark:border-[#B79A63]/25 disabled:opacity-40"
+                  className="min-w-[88px] min-h-10 px-3.5 py-1.5 rounded-xl text-xs font-semibold disabled:opacity-40 cursor-pointer"
                 >
                   Sonraki
                 </button>
@@ -765,27 +815,27 @@ export const ExploreView: React.FC = () => {
               {selectedPoem.poem.content}
             </div>
 
-            <div className="flex flex-wrap gap-2 pt-4">
+            <div className="dk-action-row grid grid-cols-2 gap-2.5 pt-4">
               <button
+                type="button"
                 onClick={() => {
                   navigator.clipboard.writeText(`${selectedPoem.poem.title}\n\n${selectedPoem.poem.content}\n\n- ${selectedPoem.poetName}`);
-                  alert('Şiir panoya kopyalandı!');
+                  notifyAppToast('Şiir panoya kopyalandı.');
                 }} data-action-color="blue"
-                className="flex-1 min-h-11 px-3 rounded-lg border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] hover:bg-[#F3E7D5] dark:bg-[#2B2125] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] flex items-center justify-center gap-1.5"
+                className="min-h-11 px-3 rounded-xl font-semibold text-xs transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
                 <span>Kopyala</span>
               </button>
 
-
-
               <button
+                type="button"
                 onClick={() => {
                   addQuotation(selectedPoem.poem.content, 1, `Şiir: ${selectedPoem.poem.title}`, 'poet-archive', selectedPoem.poem.title, selectedPoem.poetName);
                   setSelectedPoem(null);
-                  alert('Şiir alıntılarınıza eklendi!');
+                  notifyAppToast('Şiir alıntılarınıza eklendi.');
                 }} data-action-color="red"
-                className="flex-1 min-h-11 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5"
+                className="min-h-11 px-3 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 <Quote className="w-3.5 h-3.5" />
                 <span>Alıntıya Kaydet</span>

@@ -234,8 +234,8 @@ html {
   align-items: center;
   justify-content: center;
   gap: .22rem;
-  padding: .35rem .25rem;
-  font-size: .7rem;
+  padding: .35rem .15rem;
+  font-size: .68rem;
   line-height: 1.15;
 }
 .dk-mobile-nav .dk-nav-link svg { width: 1.15rem; height: 1.15rem; }
@@ -309,7 +309,11 @@ html {
 
 /* Consistent heights for navigation, filter and heading/toolbar actions. */
 .dk-header-actions :is(button) {
-  min-height: 2.65rem;
+  height: 2.5rem;
+  min-height: 2.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .dk-header-actions > :is(button, div > button) {
   box-sizing: border-box;
@@ -332,7 +336,7 @@ html {
   border-color: rgb(255 255 255 / 18%);
   padding-block: .4rem;
 }
-.dk-header-actions > div > button { min-height: 2.65rem; }
+.dk-header-actions > div > button { height: 2.5rem; min-height: 2.5rem; }
 .dk-editorial [aria-label="Görünüm"] > button { min-height: 2.375rem; }
 .dk-editorial .dk-action-row > * { min-width: 0; }
 

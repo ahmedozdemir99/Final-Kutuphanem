@@ -235,7 +235,7 @@ export const SmartBookRecommendations: React.FC = () => {
       )}
 
       {/* Recommendations Cards Grid - Exact Library Shelf Style */}
-      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5 items-stretch">
         {recommendations.map((rec, idx) => {
           const existing = userBooks.find(b => b.title.toLowerCase().trim() === rec.title.toLowerCase().trim());
           const isAdded = !!existing;
@@ -245,63 +245,66 @@ export const SmartBookRecommendations: React.FC = () => {
             <div 
               key={idx}
               onClick={() => handleOpenBookDetail(rec)}
-              className="group flex flex-col items-center cursor-pointer transition-transform duration-200 hover:-translate-y-1.5"
+              className="group flex h-full flex-col justify-between cursor-pointer transition-transform duration-200 hover:-translate-y-1"
             >
               {/* Visual 3D Book Cover matching LibraryView */}
-              <div className="w-full aspect-[2/3] rounded-xl overflow-hidden book-shadow book-spine-effect relative">
+              <div className="w-full aspect-[2/3] rounded-xl overflow-hidden book-shadow book-spine-effect relative shrink-0">
                 <BookCoverImage 
                   src={coverUrl} 
                   alt={rec.title}
                   title={rec.title}
                   author={rec.author}
                   category={rec.category}
+                  variant="catalog"
                 />
                 
                 {/* Category Badge */}
-                <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#742C3C]/90 text-white shadow-sm max-w-[85%] truncate">
+                <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#742C3C]/90 text-white shadow-sm max-w-[80%] truncate z-20">
                   {rec.tag || rec.category}
                 </div>
 
                 {/* In Library Checkmark Indicator */}
                 {isAdded && (
-                  <div className="absolute top-2 right-2 p-1 rounded-full bg-emerald-600 text-white shadow-md" title="Kütüphanenizde Mevcut">
+                  <div className="absolute top-2 right-2 p-1 rounded-full bg-[#155E43] text-white shadow-md z-20" title="Kütüphanenizde Mevcut">
                     <Check className="w-3 h-3 stroke-[3]" />
                   </div>
                 )}
               </div>
 
-              {/* Book Metadata & Title */}
-              <div className="w-full mt-2.5 text-center space-y-1">
-                <h4 className="font-serif-title font-bold text-xs text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#B79A63] transition-colors">
-                  {rec.title}
-                </h4>
-                <p className="text-[11px] text-slate-500 truncate">
-                  {rec.author}
-                </p>
-                <p className="text-[10px] text-slate-600 dark:text-slate-400 line-clamp-2 italic px-1 pt-0.5">
-                  "{rec.reason}"
-                </p>
+              {/* Book Metadata & Title + Bottom-Pinned Button */}
+              <div className="flex-1 w-full mt-2.5 flex flex-col justify-between gap-2 text-center">
+                <div className="space-y-1 min-w-0">
+                  <h4 className="font-serif-title font-bold text-xs text-slate-900 dark:text-slate-100 min-h-[1.35em] line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#B79A63] transition-colors">
+                    {rec.title}
+                  </h4>
+                  <p className="text-[11px] text-slate-500 truncate min-h-[1.25em]">
+                    {rec.author}
+                  </p>
+                  <p className="text-[10px] text-slate-600 dark:text-slate-400 min-h-[2.6em] line-clamp-2 px-1 pt-0.5">
+                    "{rec.reason}"
+                  </p>
+                </div>
 
                 {/* Toggle Add/Remove Button */}
-                <div className="pt-2" onClick={e => e.stopPropagation()}>
+                <div className="pt-1" onClick={e => e.stopPropagation()}>
                   <button
                     onClick={(e) => handleToggleBookInLibrary(rec, e)}
-                    className={`w-full py-1.5 px-2 rounded-xl text-[10px] font-bold flex items-center justify-center gap-1 transition-all active:scale-95 shadow-xs cursor-pointer ${
+                    className={`w-full min-h-10 py-1.5 px-2 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer ${
                       isAdded
-                        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-rose-500/20 hover:text-rose-700 dark:hover:text-rose-300 border border-emerald-500/30'
-                        : 'bg-[#742C3C] text-white hover:bg-[#4B1E2B]'
+                        ? 'bg-[#E9F5EE] text-[#155E43] hover:bg-rose-500/20 hover:text-rose-700 dark:bg-[#1B2E25] dark:text-[#8FD7B7] dark:hover:text-rose-300 border border-[#B0D6C0] dark:border-[#3B614F]'
+                        : 'bg-[#742C3C] text-white hover:bg-[#5B2331]'
                     }`}
                     title={isAdded ? 'Tıklayarak Kütüphaneden Çıkar' : 'Kütüphaneme Ekle'}
                   >
                     {isAdded ? (
                       <>
-                        <Check className="w-3 h-3 text-emerald-600" />
-                        <span>Kütüphanemde</span>
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Kütüphanemde</span>
                       </>
                     ) : (
                       <>
-                        <Plus className="w-3 h-3 text-[#B79A63]" />
-                        <span>Kütüphaneme Ekle</span>
+                        <Plus className="w-3.5 h-3.5 text-[#F6E2BA] shrink-0" />
+                        <span className="truncate">Kütüphaneme Ekle</span>
                       </>
                     )}
                   </button>

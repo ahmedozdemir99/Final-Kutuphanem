@@ -13,6 +13,11 @@ import { useDailyWisdom } from '../data/useDailyWisdom';
 import { normalizeLibrarySearch } from '../lib/librarySearch';
 import { isBookMissingCover } from '../lib/coverFetcher';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
+import { DEFAULT_BOOK_COVERS, generateFull1024Catalog } from '../data/catalogData';
+
+const CATALOG_COVER_BY_TITLE = new Map(
+  generateFull1024Catalog().map(b => [normalizeLibrarySearch(b.title), b.coverUrl] as const)
+);
 
 interface FeaturedAuthor {
   id: string;
@@ -37,35 +42,35 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'tanpinar',
     name: 'Ahmet Hamdi Tanpınar',
     title: 'Türk Edebiyatı ve Doğu-Batı Sentezinin Şairi',
-    avatarUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=300&auto=format&fit=crop',
+    avatarUrl: '',
     bio: 'Şiir, roman, deneme ve edebiyat tarihi alanlarında Türkçe edebiyatın en derin zihinlerinden biridir.',
     quote: 'Ne içindeyim zamanın, ne de büsbütün dışında...',
     topBooks: [
       {
         title: 'Saatleri Ayarlama Enstitüsü',
         category: 'Edebiyat',
-        coverUrl: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
         description: 'Doğu ve Batı medeniyetleri arasındaki bocalayan insan tipimizi mizahi ve derin bir üslupla tahlil eden roman.',
         totalPages: 382
       },
       {
         title: 'Huzur',
         category: 'Edebiyat',
-        coverUrl: 'https://images.unsplash.com/photo-1497633762265-9d179a990aa6?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
         description: 'İstanbul medeniyeti, musiki, estetik ve Mümtaz ile Nuran aşkının etrafında şekillenen klasik roman.',
         totalPages: 420
       },
       {
         title: 'Beş Şehir',
         category: 'Kültür, Sanat ve Medeniyet',
-        coverUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Kültür, Sanat ve Medeniyet'],
         description: 'Ankara, Erzurum, Konya, Bursa ve İstanbul üzerinden bir medeniyet ve şehir muhasebesi.',
         totalPages: 240
       },
       {
         title: 'Sahnenin Dışındakiler',
         category: 'Edebiyat',
-        coverUrl: 'https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
         description: 'Milli Mücadele yıllarında İstanbul zihniyet yapısını ve aydın krizini ele alan eser.',
         totalPages: 310
       }
@@ -75,35 +80,35 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'necip-fazil',
     name: 'Necip Fazıl Kısakürek',
     title: 'Üstat ve Mistik Şiirin Zirvesi',
-    avatarUrl: 'https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=300&auto=format&fit=crop',
+    avatarUrl: '',
     bio: 'Şiiri, fikir dünyası, tiyatro eserleri ve aksiyon dolu hayatıyla 20. yüzyılın çilekeş mütefekkiri.',
     quote: 'Sonsuzluk kervanı, peşinizde ben varım!',
     topBooks: [
       {
         title: 'Çile',
         category: 'Şiir',
-        coverUrl: 'https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Şiir'],
         description: 'Üstadın bütün şiirlerini ve Şiirlerim ile Sanatım tahlilini içeren dev abide eser.',
         totalPages: 512
       },
       {
         title: 'İdeolocya Örgüsü',
         category: 'Felsefe',
-        coverUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
         description: 'Büyük Doğu mimarisinin esaslarını teferruatıyla ortaya koyan fikir eseri.',
         totalPages: 390
       },
       {
         title: 'Bir Adam Yaratmak',
         category: 'Edebiyat',
-        coverUrl: 'https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
         description: 'Varoluş, zihin cinneti ve yaratma tutkusu üzerine Türk tiyatrosunun başyapıt piyesi.',
         totalPages: 160
       },
       {
         title: 'Aynadaki Yalan',
         category: 'Edebiyat',
-        coverUrl: 'https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Edebiyat'],
         description: 'Felsefe profesörü Naci Çora\'nın hakikat arayışını ve içsel bunalımlarını anlatan roman.',
         totalPages: 280
       }
@@ -113,35 +118,35 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'sezai-karakoc',
     name: 'Sezai Karakoç',
     title: 'Diriliş Düşüncesinin ve Şiirinin Kurucusu',
-    avatarUrl: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=300&auto=format&fit=crop',
+    avatarUrl: '',
     bio: 'Şiiri medeniyet tasavvuru ile yoğuran, Diriliş dergisi ve akımıyla nesillere yön vermiş mütefekkir şair.',
     quote: 'Kaderin üstünde bir kader vardır...',
     topBooks: [
       {
         title: 'Monna Rosa & Bütün Şiirleri',
         category: 'Şiir',
-        coverUrl: 'https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Şiir'],
         description: 'Türk şiirinin efsaneleşmiş aşk ve idealizm destanı.',
         totalPages: 320
       },
       {
         title: 'Yitik Cennet',
         category: 'Felsefe',
-        coverUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
         description: 'Peygamberler tarihi üzerinden insanlığın yükseliş ve düşüş krizlerinin felsefi tahlili.',
         totalPages: 210
       },
       {
         title: 'İnsan ve Sanat',
         category: 'Kültür, Sanat ve Medeniyet',
-        coverUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Kültür, Sanat ve Medeniyet'],
         description: 'Doğunun ve Batının sanat telakkilerini ruh ve madde boyutuyla irdeleyen estetik eseri.',
         totalPages: 180
       },
       {
         title: 'İslamın Dirilişi',
         category: 'Din ve İlahiyat',
-        coverUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Din ve İlahiyat'],
         description: 'İslam dünyasının zihni ve ameli diriliş yollarını gösteren manifesto niteliğindeki kitap.',
         totalPages: 140
       }
@@ -151,35 +156,35 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'cemil-meric',
     name: 'Cemil Meriç',
     title: 'Fikir Çilesinin ve Kültür Hafızasının Abidesi',
-    avatarUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=300&auto=format&fit=crop',
+    avatarUrl: '',
     bio: 'Kütüphanelerin içinde bir ömür tüketen, Türk aydınının Doğu-Batı krizini cesaretle kaleme alan mütefekkir.',
     quote: 'Kamus bir milletin namusudur.',
     topBooks: [
       {
         title: 'Bu Ülke',
         category: 'Kültür, Sanat ve Medeniyet',
-        coverUrl: 'https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Kültür, Sanat ve Medeniyet'],
         description: 'Yerli düşüncenin nirengi noktası; aydın krizleri, kültür ve dil muhasebesi.',
         totalPages: 340
       },
       {
         title: 'Jurnal (1. ve 2. Cilt)',
         category: 'Biyografi ve Hatırat',
-        coverUrl: 'https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Biyografi ve Hatırat'],
         description: 'Üstadın hususi dünyasına, entelektüel fırtınalarına tanıklık eden itiraflar.',
         totalPages: 480
       },
       {
         title: 'Mağara Dışındakiler',
         category: 'Felsefe',
-        coverUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
         description: 'Aydın sosyolojisi ve Batılılaşma illüzyonlarının eleştirel incelemesi.',
         totalPages: 360
       },
       {
         title: 'Kırk Ambar',
         category: 'Kültür, Sanat ve Medeniyet',
-        coverUrl: 'https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Kültür, Sanat ve Medeniyet'],
         description: 'Doğu ve Batı klasiklerinin derinlemesine kültür ve edebiyat hazinesi.',
         totalPages: 450
       }
@@ -189,14 +194,14 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
     id: 'gazali',
     name: 'İmâm-ı Gazâlî',
     title: 'Hüccetü\'l-İslâm ve Hakikat Arayıcısı',
-    avatarUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=300&auto=format&fit=crop',
+    avatarUrl: '',
     bio: 'İslam ilimlerinde fıkıh, kelam, felsefe ve tasavvufu harmanlayarak akıl ile kalbi buluşturan büyük imam.',
     quote: 'İlmin meyvesi tefekkür ve güzel ahlaktır.',
     topBooks: [
       {
         title: 'İhyâu \'Ulûmi\'d-Dîn (1. Cilt)',
         category: 'Din ve İlahiyat',
-        coverUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Din ve İlahiyat'],
         description: 'İbadetlerin içsel sırları ve ahlaki dönüşümün 4 ciltlik şaheserinin 1. cildi.',
         totalPages: 520,
         isMultiVolume: true,
@@ -205,21 +210,21 @@ const FEATURED_AUTHORS: FeaturedAuthor[] = [
       {
         title: 'El-Munkızu mine\'d-Dalâl',
         category: 'Felsefe',
-        coverUrl: 'https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
         description: 'Gazâli\'nin kendi entelektüel krizini ve hakikate ulaşma yolculuğunu anlattığı otobiyografi.',
         totalPages: 160
       },
       {
         title: 'Kimyâ-yı Saâdet',
         category: 'Din ve İlahiyat',
-        coverUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Din ve İlahiyat'],
         description: 'İnsanın kendini bilmesi, Rabbini tanıması ve ebedi saadet ilkeleri.',
         totalPages: 410
       },
       {
         title: 'Tehâfütü\'l-Felâsife',
         category: 'Felsefe',
-        coverUrl: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?q=80&w=600&auto=format&fit=crop',
+        coverUrl: DEFAULT_BOOK_COVERS['Felsefe'],
         description: 'Felsefecilerin meşşai tutarsızlıklarına karşı kaleme alınan eleştirel felsefe klasiği.',
         totalPages: 290
       }
@@ -265,9 +270,13 @@ export const TodayView: React.FC = () => {
     return userBooks.find(b => normalizeLibrarySearch(b.title) === normalizedTitle);
   };
 
-  const resolveRecommendedCover = (recommendedCover: string, existing?: UserBook) => {
+  const resolveRecommendedCover = (recommendedCover: string, existing?: UserBook, title?: string) => {
     if (existing && !isBookMissingCover(existing) && !isTemporaryBookCover(existing.coverUrl)) {
       return existing.coverUrl;
+    }
+    if (title) {
+      const catalogCover = CATALOG_COVER_BY_TITLE.get(normalizeLibrarySearch(title));
+      if (catalogCover) return catalogCover;
     }
     return recommendedCover;
   };
@@ -281,7 +290,7 @@ export const TodayView: React.FC = () => {
       publisher: 'Klasik Yayınları',
       totalPages: book.totalPages,
       currentPage: existing ? existing.currentPage : 0,
-      coverUrl: resolveRecommendedCover(book.coverUrl, existing),
+      coverUrl: resolveRecommendedCover(book.coverUrl, existing, book.title),
       description: book.description,
       status: existing ? existing.status : 'reading',
       isMultiVolume: book.isMultiVolume,
@@ -306,7 +315,7 @@ export const TodayView: React.FC = () => {
         publisher: 'Klasik Yayınları',
         totalPages: book.totalPages,
         currentPage: 0,
-        coverUrl: book.coverUrl,
+        coverUrl: resolveRecommendedCover(book.coverUrl, undefined, book.title),
         description: book.description,
         status: 'reading',
         isMultiVolume: book.isMultiVolume,
@@ -613,31 +622,33 @@ export const TodayView: React.FC = () => {
                     </div>
 
                     {/* Info */}
-                    <div className="flex-1 min-w-0 space-y-1.5">
-                      <h4 className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] truncate">
-                        {book.title}
-                      </h4>
-                      <p className="text-xs text-[#78635A] dark:text-[#BBA798] truncate">{book.author}</p>
-                      
-                      <div className="flex justify-between items-center text-[11px] font-semibold text-[#5E4A45] dark:text-[#D9C7B8] tabular-nums">
-                        <span>{book.currentPage} / {book.totalPages} syf</span>
-                        <span>%{bookProgress}</span>
+                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
+                      <div className="space-y-1.5 min-w-0">
+                        <h4 className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] truncate">
+                          {book.title}
+                        </h4>
+                        <p className="text-xs text-[#78635A] dark:text-[#BBA798] truncate">{book.author}</p>
+                        
+                        <div className="flex justify-between items-center text-[11px] font-semibold text-[#5E4A45] dark:text-[#D9C7B8] tabular-nums">
+                          <span>{book.currentPage} / {book.totalPages} syf</span>
+                          <span>%{bookProgress}</span>
+                        </div>
+
+                        <div className="w-full bg-[#DCE6F0] dark:bg-[#2C3A48] h-1.5 rounded-full overflow-hidden">
+                          <div 
+                            className="bg-gradient-to-r from-[#1D4E76] to-[#3B7CB3] dark:from-[#5CA2DE] dark:to-[#E8C693] h-full rounded-full" 
+                            style={{ width: `${bookProgress}%` }}
+                          />
+                        </div>
                       </div>
 
-                      <div className="w-full bg-[#DCE6F0] dark:bg-[#2C3A48] h-1.5 rounded-full overflow-hidden">
-                        <div 
-                          className="bg-gradient-to-r from-[#1D4E76] to-[#3B7CB3] dark:from-[#5CA2DE] dark:to-[#E8C693] h-full rounded-full" 
-                          style={{ width: `${bookProgress}%` }}
-                        />
-                      </div>
-
-                      <div className="dk-action-row grid grid-cols-[minmax(0,2fr)_minmax(0,1fr)] items-stretch gap-1.5 pt-1">
+                      <div className="dk-action-row grid grid-cols-2 items-stretch gap-2 pt-0.5">
                         <button
                           onClick={(e) => {
                             e.stopPropagation();
                             setActiveBookForReader(book);
                           }} data-action-color="red"
-                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg bg-[#742C3C] text-white text-[11px] font-semibold hover:bg-[#5B2331] transition-colors flex items-center justify-center gap-1 text-center leading-tight"
+                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 text-center leading-tight"
                         >
                           <Play className="w-3 h-3 shrink-0 fill-current" />
                           <span>Oku</span>
@@ -648,7 +659,7 @@ export const TodayView: React.FC = () => {
                             e.stopPropagation();
                             handleOpenPageUpdateModal(book);
                           }} data-action-color="blue"
-                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg border border-[#A78254]/30 dark:border-[#C2A06E]/30 bg-[#FFFCF6] dark:bg-[#221B1D] text-[11px] font-semibold hover:bg-[#EAE0D0] dark:hover:bg-[#382A2E] transition-colors flex items-center justify-center gap-1 text-center leading-tight text-[#4E3538] dark:text-[#EAD8C9]"
+                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 text-center leading-tight"
                         >
                           <Edit3 className="w-3 h-3 shrink-0" />
                           <span>Sayfa</span>
@@ -703,16 +714,16 @@ export const TodayView: React.FC = () => {
         </div>
 
         {/* 4 Popular Books Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
           {activeFeaturedAuthor.topBooks.map((book, idx) => {
             const matchedBook = findLibraryMatch(book.title);
             const isAdded = Boolean(matchedBook);
-            const displayCoverUrl = resolveRecommendedCover(book.coverUrl, matchedBook);
+            const displayCoverUrl = resolveRecommendedCover(book.coverUrl, matchedBook, book.title);
             return (
               <div 
                 key={idx}
                 onClick={() => handleOpenRecommendedBook(book, activeFeaturedAuthor.name)}
-                className="bg-[#F4ECE0]/60 dark:bg-[#2A2023] rounded-xl p-2.5 sm:p-3.5 border border-[#A78254]/20 dark:border-[#C2A06E]/20 flex flex-col justify-between group hover:border-[#A78254]/50 dark:hover:border-[#C2A06E]/50 transition-colors cursor-pointer"
+                className="h-full bg-[#F4ECE0]/60 dark:bg-[#2A2023] rounded-xl p-2.5 sm:p-3.5 border border-[#A78254]/20 dark:border-[#C2A06E]/20 flex flex-col justify-between gap-2 group hover:border-[#A78254]/50 dark:hover:border-[#C2A06E]/50 transition-colors cursor-pointer"
               >
                 <div className="space-y-2.5">
                   <div className="w-full aspect-[2/3] rounded-lg overflow-hidden relative">
@@ -724,41 +735,42 @@ export const TodayView: React.FC = () => {
                       category={book.category}
                       isMultiVolume={book.isMultiVolume}
                       volumeNumber={book.volumeNumber}
+                      variant="catalog"
                     />
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-[#9A713C] dark:text-[#E6CA9C]">
+                    <span className="text-[10px] font-bold uppercase text-[#9A713C] dark:text-[#E6CA9C] block truncate">
                       {book.category} {book.isMultiVolume ? '· Çok Ciltli' : '· Tek Ciltli'}
                     </span>
-                    <h4 className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
+                    <h4 className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] min-h-[1.35em] line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
                       {book.title}
                     </h4>
-                    <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] line-clamp-2 mt-1">
+                    <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] min-h-[2.6em] line-clamp-2 mt-1">
                       {book.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="pt-2" onClick={e => e.stopPropagation()}>
+                <div className="pt-1" onClick={e => e.stopPropagation()}>
                   <button
                     onClick={(e) => handleToggleRecommendedBook(book, activeFeaturedAuthor.name, e)}
-                    className={`w-full mt-1.5 py-2 px-3 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                    className={`w-full min-h-10 py-2 px-2.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                       isAdded
-                        ? 'bg-[#EAE0D0] text-[#5B4540] hover:bg-rose-100 hover:text-rose-800 dark:bg-[#35282C] dark:text-[#E6CA9C] dark:hover:bg-rose-950/50 dark:hover:text-rose-200 border border-[#A78254]/25'
+                        ? 'bg-[#E9F5EE] text-[#155E43] hover:bg-rose-100 hover:text-rose-800 dark:bg-[#1B2E25] dark:text-[#8FD7B7] dark:hover:bg-rose-950/50 dark:hover:text-rose-200 border border-[#B0D6C0] dark:border-[#3B614F]'
                         : 'bg-[#742C3C] hover:bg-[#5B2331] text-white'
                     }`}
                     title={isAdded ? 'Tıklayarak Kütüphaneden Çıkar' : 'Kütüphaneme Ekle'}
                   >
                     {isAdded ? (
                       <>
-                        <Check className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                        <span>Kütüphanemde</span>
+                        <Check className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">Kütüphanemde</span>
                       </>
                     ) : (
                       <>
-                        <Plus className="w-3.5 h-3.5 text-[#F6E2BA]" />
-                        <span>Kütüphaneme Ekle</span>
+                        <Plus className="w-3.5 h-3.5 text-[#F6E2BA] shrink-0" />
+                        <span className="truncate">Kütüphaneme Ekle</span>
                       </>
                     )}
                   </button>

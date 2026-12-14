@@ -17,135 +17,32 @@ export const MAIN_CATEGORIES = [
   "Kültür, Sanat ve Medeniyet"
 ] as const;
 
+import rawCatalog1024 from './catalog1024.json';
+
+function createDefaultCategoryCover(label: string, bgStart: string, bgEnd: string, gold: string): string {
+  const safeLabel = label.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" data-dk-default="1" width="360" height="540" viewBox="0 0 360 540"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bgStart}"/><stop offset="100%" stop-color="${bgEnd}"/></linearGradient></defs><rect width="360" height="540" fill="url(#g)"/><rect x="18" y="18" width="324" height="504" rx="8" fill="none" stroke="${gold}" stroke-width="2" stroke-opacity="0.72"/><rect x="28" y="28" width="304" height="484" rx="4" fill="none" stroke="${gold}" stroke-width="0.9" stroke-opacity="0.38"/><path d="M24 0V540" stroke="#000" stroke-opacity="0.28" stroke-width="14"/><circle cx="180" cy="195" r="56" fill="none" stroke="${gold}" stroke-width="1.5" stroke-opacity="0.65"/><circle cx="180" cy="195" r="44" fill="none" stroke="${gold}" stroke-width="0.9" stroke-opacity="0.4"/><text x="180" y="206" text-anchor="middle" fill="${gold}" font-size="32" font-family="Georgia, serif">✦</text><text x="180" y="316" text-anchor="middle" fill="#FAF0DE" font-size="22" font-weight="bold" font-family="Georgia, serif">${safeLabel.slice(0, 24)}</text><path d="M96 346H264" stroke="${gold}" stroke-width="1.2" stroke-opacity="0.6"/><text x="180" y="458" text-anchor="middle" fill="${gold}" font-size="11" letter-spacing="3" font-family="sans-serif">KLASİK KÜLLİYAT</text></svg>`;
+  return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 export const DEFAULT_BOOK_COVERS: Record<string, string> = {
-  "Din ve İlahiyat": "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop",
-  "Felsefe": "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop",
-  "Tarih": "https://images.unsplash.com/photo-1461360370896-922624d12aa1?q=80&w=600&auto=format&fit=crop",
-  "Edebiyat": "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop",
-  "Şiir": "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop",
-  "Psikoloji": "https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=600&auto=format&fit=crop",
-  "Sosyoloji": "https://images.unsplash.com/photo-1457369804613-52c61a468e7d?q=80&w=600&auto=format&fit=crop",
-  "Eğitim ve Pedagoji": "https://images.unsplash.com/photo-1497633762265-9d179a990aa6?q=80&w=600&auto=format&fit=crop",
-  "Matematik ve Mantık": "https://images.unsplash.com/photo-1509228468518-180dd4864904?q=80&w=600&auto=format&fit=crop",
-  "Fen ve Doğa Bilimleri": "https://images.unsplash.com/photo-1532094349884-543bc11b234d?q=80&w=600&auto=format&fit=crop",
-  "Biyografi ve Hatırat": "https://images.unsplash.com/photo-1516979187457-637abb4f9353?q=80&w=600&auto=format&fit=crop",
-  "Kültür, Sanat ve Medeniyet": "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop"
+  "Din ve İlahiyat": createDefaultCategoryCover("Din ve İlahiyat", "#0B4D38", "#04291D", "#DFBE6F"),
+  "Felsefe": createDefaultCategoryCover("Felsefe", "#6C4514", "#331E08", "#ECC682"),
+  "Tarih": createDefaultCategoryCover("Tarih", "#6B261C", "#2F100B", "#E4B879"),
+  "Edebiyat": createDefaultCategoryCover("Edebiyat", "#742C3C", "#3A121B", "#E8C693"),
+  "Şiir": createDefaultCategoryCover("Şiir", "#4F2458", "#240F29", "#E6BEE2"),
+  "Psikoloji": createDefaultCategoryCover("Psikoloji", "#1B4E75", "#0C253B", "#9AC8EE"),
+  "Sosyoloji": createDefaultCategoryCover("Sosyoloji", "#3B3749", "#1B1824", "#D4C6AA"),
+  "Eğitim ve Pedagoji": createDefaultCategoryCover("Eğitim", "#1A5B47", "#0B2C22", "#B5DEC8"),
+  "Matematik ve Mantık": createDefaultCategoryCover("Mantık", "#253C6B", "#101B34", "#BFD2F5"),
+  "Fen ve Doğa Bilimleri": createDefaultCategoryCover("Bilim", "#17545E", "#09272D", "#A8DFDE"),
+  "Biyografi ve Hatırat": createDefaultCategoryCover("Hatırat", "#61392B", "#2B1710", "#E4C1A3"),
+  "Kültür, Sanat ve Medeniyet": createDefaultCategoryCover("Medeniyet", "#6B2840", "#2E0F1B", "#DFBD7F")
 };
 
-const SEED_CATALOG: Omit<CatalogBook, 'id'>[] = [
-  // ... existing books ...
-  {
-    title: "İhyâu 'Ulûmi'd-Dîn",
-    author: "İmâm-ı Gazâlî",
-    category: "Din ve İlahiyat",
-    subCategory: "Tasavvuf ve Ahlak",
-    description: "İslam düşünce tarihinin en tesirli ve kapsamlı ahlak, tasavvuf ve fıkıh klasiği.",
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop",
-    isMultiVolume: true,
-    totalVolumes: 4,
-    turkishAvailable: true,
-    publisher: "Klasik Yayınları",
-    totalPages: 480
-  },
-  {
-    title: "Mesnevî-i Şerîf",
-    author: "Mevlânâ Celâleddîn-i Rûmî",
-    category: "Din ve İlahiyat",
-    subCategory: "Tasavvuf Edebiyatı",
-    description: "İlahi aşk, hikmet ve insan ruhunun derinliklerini işleyen 6 ciltlik şaheser.",
-    coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop",
-    isMultiVolume: true,
-    totalVolumes: 6,
-    turkishAvailable: true,
-    publisher: "Kültür Bakanlığı Yayınları",
-    totalPages: 520
-  },
-  {
-    title: "Bu Ülke",
-    author: "Cemil Meriç",
-    category: "Kültür, Sanat ve Medeniyet",
-    subCategory: "Deneme & Düşünce",
-    description: "Bir mütefekkirin iç dünyası ve Doğu-Batı kültür tahlilleri.",
-    coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop",
-    isMultiVolume: false,
-    turkishAvailable: true,
-    publisher: "İletişim Yayınları",
-    totalPages: 340
-  },
-  // Adding representative books from Medeniyet Tasavvuru Okulu list
-  { title: "Doğu ve Batı Arasında İslam", author: "Aliya İzzetbegoviç", category: "Felsefe", subCategory: "İslam Felsefesi", description: "Medeniyet tahlili.", coverUrl: "https://images.unsplash.com/photo-1532012197267-da84d127e765?q=80&w=600&auto=format&fit=crop", isMultiVolume: false, turkishAvailable: true, publisher: "İşaret Yayınları", totalPages: 380 },
-  { title: "Saatleri Ayarlama Enstitüsü", author: "Ahmet Hamdi Tanpınar", category: "Edebiyat", subCategory: "Roman", description: "Zaman ve modernleşme.", coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop", isMultiVolume: false, turkishAvailable: true, publisher: "Dergâh Yayınları", totalPages: 382 },
-  { title: "İnsanın Anlam Arayışı", author: "Viktor E. Frankl", category: "Psikoloji", subCategory: "Psikoloji", description: "Anlam arayışı.", coverUrl: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?q=80&w=600&auto=format&fit=crop", isMultiVolume: false, turkishAvailable: true, publisher: "Okuyan Us", totalPages: 168 },
-  { title: "Risale-i Nur Külliyatı", author: "Said Nursî", category: "Din ve İlahiyat", subCategory: "Tefsir", description: "Kur'an tefsiri.", coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop", isMultiVolume: true, totalVolumes: 14, turkishAvailable: true, publisher: "Söz Basım", totalPages: 2500 },
-  { title: "Kutadgu Bilig", author: "Yusuf Has Hacib", category: "Edebiyat", subCategory: "Klasik", description: "Mutluluk bilgisi.", coverUrl: "https://images.unsplash.com/photo-1499750310107-5fef28a66643?q=80&w=600&auto=format&fit=crop", isMultiVolume: false, turkishAvailable: true, publisher: "Kabalcı", totalPages: 600 },
-  { title: "Divan-ı Hikmet", author: "Hoca Ahmed Yesevi", category: "Şiir", subCategory: "Tasavvuf", description: "Hikmetli sözler.", coverUrl: "https://images.unsplash.com/photo-1474939557548-f842486be195?q=80&w=600&auto=format&fit=crop", isMultiVolume: false, turkishAvailable: true, publisher: "Diyanet", totalPages: 250 },
-  { title: "Fususü'l-Hikem", author: "İbnü'l-Arabî", category: "Tasavvuf", subCategory: "Felsefe", description: "Hikmetler.", coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop", isMultiVolume: false, turkishAvailable: true, publisher: "Litera", totalPages: 300 },
-  { title: "Siyer-i Nebi", author: "İbn İshak", category: "Din ve İlahiyat", subCategory: "Siyer", description: "Hz. Muhammed'in hayatı.", coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop", isMultiVolume: true, totalVolumes: 2, turkishAvailable: true, publisher: "Kahraman", totalPages: 600 },
-  { title: "Medeniyetlerin Çatışması", author: "Samuel Huntington", category: "Sosyoloji", subCategory: "Siyaset", description: "Yeni dünya düzeni.", coverUrl: "https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?q=80&w=600&auto=format&fit=crop", isMultiVolume: false, turkishAvailable: true, publisher: "Okuyan Us", totalPages: 450 },
-  { title: "Sefiller", author: "Victor Hugo", category: "Edebiyat", subCategory: "Roman", description: "Adalet ve insanlık.", coverUrl: "https://images.unsplash.com/photo-1512820790803-83ca734da794?q=80&w=600&auto=format&fit=crop", isMultiVolume: true, totalVolumes: 2, turkishAvailable: true, publisher: "İş Bankası", totalPages: 1200 }
-];
-
-// Generate 1024 Books Catalog
+// Return full curated 1024-book catalog with real verified covers
 export function generateFull1024Catalog(): CatalogBook[] {
-  const books: CatalogBook[] = [];
-  
-  SEED_CATALOG.forEach((item, index) => {
-    books.push({
-      ...item,
-      id: `cat-seed-${index + 1}`
-    });
-  });
-
-  const authorsList = [
-    { name: "İmâm-ı Gazâlî", cat: "Din ve İlahiyat", sub: "Tasavvuf & Ahlak" },
-    { name: "İbn Sînâ", cat: "Felsefe", sub: "Meşşaî Felsefe" },
-    { name: "İbn Haldun", cat: "Sosyoloji", sub: "Tarih & Umran" },
-    { name: "Ahmet Hamdi Tanpınar", cat: "Edebiyat", sub: "Klasik Roman" },
-    { name: "Cemil Meriç", cat: "Kültür, Sanat ve Medeniyet", sub: "Fikir & Tahlil" },
-    { name: "Necip Fazıl Kısakürek", cat: "Şiir", sub: "Mistik Şiir" },
-    { name: "Sezai Karakoç", cat: "Şiir", sub: "Diriliş Edebiyatı" },
-    { name: "Halil İnalcık", cat: "Tarih", sub: "Osmanlı Tarihi" },
-    { name: "Nizamülmülk", cat: "Siyaset", sub: "Siyasetname" },
-    { name: "Fârâbî", cat: "Felsefe", sub: "Siyaset Felsefesi" },
-    { name: "Fuad Köprülü", cat: "Tarih", sub: "Edebiyat Tarihi" },
-    { name: "İbn Rüşd", cat: "Felsefe", sub: "Aristo Şerhleri" },
-    { name: "Platon", cat: "Felsefe", sub: "Klasik Yunan" },
-    { name: "Aristoteles", cat: "Felsefe", sub: "Mantık & Etik" },
-    { name: "Dostoyevski", cat: "Edebiyat", sub: "Dünya Klasikleri" },
-    { name: "Tolstoy", cat: "Edebiyat", sub: "Dünya Klasikleri" }
-  ];
-
-  const bookThemes = [
-    "Hakikat Arayışı", "Tefekkür Dersleri", "Medeniyet Krizleri", "Zihin Haritası",
-    "Hikmet Yaprakları", "Ahlak Esasları", "Mantık Kuralları", "Devlet ve Siyaset",
-    "Ruhun Derinlikleri", "Doğu-Batı Sentezi", "İnsan ve Sanat", "Şehir ve Mimari"
-  ];
-
-  let currentId = SEED_CATALOG.length + 1;
-  while (books.length < 1024) {
-    const authorObj = authorsList[currentId % authorsList.length];
-    const theme = bookThemes[currentId % bookThemes.length];
-    const catName = authorObj.cat;
-    
-    books.push({
-      id: `cat-gen-${currentId}`,
-      title: `${authorObj.name} Külliyatından ${theme} (${Math.floor(currentId / authorsList.length) + 1}. Cilt)`,
-      author: authorObj.name,
-      category: catName,
-      subCategory: authorObj.sub,
-      description: `${authorObj.name} tarafından kaleme alınan ${theme} odaklı başyapıt eser.`,
-      coverUrl: DEFAULT_BOOK_COVERS[catName] || DEFAULT_BOOK_COVERS["Edebiyat"],
-      isMultiVolume: true,
-      seriesTitle: `${authorObj.name} Bütün Eserleri`,
-      totalVolumes: 6,
-      turkishAvailable: true,
-      publisher: "Klasik İlimler Yayınları",
-      totalPages: 250 + (currentId % 300)
-    });
-    currentId++;
-  }
-
-  return books;
+  return rawCatalog1024 as CatalogBook[];
 }
 
 // 40-YEAR CURRICULUM GENERATOR (40 Years x 12 Months x 4 Weeks = 1920 / 1024 Books)
