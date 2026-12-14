@@ -102,9 +102,25 @@ export const LibraryView: React.FC = () => {
     totalVolumes: 1
   });
 
+  const [failedCoverSources, setFailedCoverSources] = useState<Record<string, string>>({});
+  const recordCoverLoad = (id: string, url: string | undefined, ok: boolean) => {
+    if (!url) return;
+    setFailedCoverSources(previous => {
+      if (!ok) return previous[id] === url ? previous : { ...previous, [id]: url };
+      if (previous[id] !== url) return previous;
+      const next = { ...previous };
+      delete next[id];
+      return next;
+    });
+  };
+
   const booksWithoutRealCovers = React.useMemo(() => new Set(userBooks
-    .filter(book => isBookMissingCover(book) || isTemporaryBookCover(book.coverUrl))
-    .map(book => book.id)), [userBooks]);
+    .filter(book => isBookMissingCover(book) || isTemporaryBookCover(book.coverUrl) ||
+      (book.coverUrl && failedCoverSources[book.id] === book.coverUrl))
+    .map(book => book.id)), [userBooks, failedCoverSources]);
+
+  const shelfCoverSource = (book: UserBook) =>
+    isBookMissingCover(book) || isTemporaryBookCover(book.coverUrl) ? undefined : book.coverUrl;
 
   // Filtering Logic
   const filteredBooks = React.useMemo(() => userBooks.filter(book => {
@@ -403,7 +419,8 @@ export const LibraryView: React.FC = () => {
                 <button type="button" onClick={() => setSelectedBookForDetail(book)} aria-label={`${book.title}, ${book.author} – ayrıntılar`}
                   className={`block h-full w-full min-w-0 rounded-lg text-left ${focus}`}>
                   <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-md bg-[#ECDDCF] dark:bg-[#382A2E]">
-                    <BookCoverImage src={book.coverUrl} alt="" title={book.title} author={book.author} category={book.category}
+                    <BookCoverImage src={shelfCoverSource(book)} alt="" title={book.title} author={book.author} category={book.category}
+                      onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)}
                       isMultiVolume={book.isMultiVolume} volumeNumber={book.volumeNumber}
                       progressPercent={progress} isCompleted={book.status === 'completed' || progress >= 100} />
                   </span>
@@ -447,17 +464,16 @@ export const LibraryView: React.FC = () => {
                         <button type="button" onClick={() => setSelectedBookForDetail(book)}
                           className={`group flex min-h-11 items-center gap-3 rounded-lg text-left ${focus}`}
                         >
-                          <img 
-                            src={book.coverUrl} 
-                            alt={book.title} 
-                            className="w-9 h-12 rounded object-cover book-shadow shrink-0" 
-                            referrerPolicy="no-referrer"
-                          />
+                          <span className="block w-9 h-12 overflow-hidden rounded bg-[#ECDDCF] shrink-0 dark:bg-[#382A2E]">
+                            <BookCoverImage src={shelfCoverSource(book)} alt="" title={book.title} category={book.category}
+                              onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)} compact />
+                          </span>
                           <div>
                             <p className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 group-hover:text-[#742C3C] dark:group-hover:text-[#B79A63]">
                               {book.title}
                             </p>
                             <p className="text-[11px] text-slate-500">{book.author} {book.isMultiVolume && `(Cilt ${book.volumeNumber})`}</p>
+                            {booksWithoutRealCovers.has(book.id) && <span className="text-[11px] font-semibold text-[#742C3C] dark:text-[#E6CA9C]">Kapak bekleniyor</span>}
                           </div>
                         </button>
                       </td>
