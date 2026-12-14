@@ -1,5 +1,15 @@
 import type { Express } from 'express';
-import type { PushSubscription, RequestOptions } from 'web-push';
+
+type PushSubscription = {
+  endpoint: string;
+  keys: { p256dh: string; auth: string };
+};
+
+type RequestOptions = {
+  TTL?: number;
+  urgency?: string;
+  timeout?: number;
+};
 
 type ReminderOptions = {
   publicKey: string;

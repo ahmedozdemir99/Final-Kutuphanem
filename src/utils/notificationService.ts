@@ -77,7 +77,11 @@ export const openInChrome = () => {
   try {
     window.location.href = chromeIntent;
   } catch {
-    window.open(cleanUrl, '_blank');
+    const link = document.createElement('a');
+    link.href = cleanUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.click();
   }
 };
 

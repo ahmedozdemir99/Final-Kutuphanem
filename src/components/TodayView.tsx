@@ -10,6 +10,9 @@ import { BookCoverImage } from './BookCoverImage';
 import { SmartBookRecommendations } from './SmartBookRecommendations';
 import { getWisdomDateLabel } from '../data/dailyWisdomData';
 import { useDailyWisdom } from '../data/useDailyWisdom';
+import { normalizeLibrarySearch } from '../lib/librarySearch';
+import { isBookMissingCover } from '../lib/coverFetcher';
+import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
 
 interface FeaturedAuthor {
   id: string;
@@ -257,8 +260,20 @@ export const TodayView: React.FC = () => {
     setAuthorIndex(prev => (prev + 1) % FEATURED_AUTHORS.length);
   };
 
+  const findLibraryMatch = (title: string) => {
+    const normalizedTitle = normalizeLibrarySearch(title);
+    return userBooks.find(b => normalizeLibrarySearch(b.title) === normalizedTitle);
+  };
+
+  const resolveRecommendedCover = (recommendedCover: string, existing?: UserBook) => {
+    if (existing && !isBookMissingCover(existing) && !isTemporaryBookCover(existing.coverUrl)) {
+      return existing.coverUrl;
+    }
+    return recommendedCover;
+  };
+
   const handleOpenRecommendedBook = (book: { title: string; category: string; coverUrl: string; description: string; totalPages: number; isMultiVolume?: boolean; volumeNumber?: number }, authorName: string) => {
-    const existing = userBooks.find(b => b.title.toLowerCase().trim() === book.title.toLowerCase().trim());
+    const existing = findLibraryMatch(book.title);
     const savedBook = addBookToLibrary({
       title: book.title,
       author: authorName,
@@ -266,7 +281,7 @@ export const TodayView: React.FC = () => {
       publisher: 'Klasik Yayınları',
       totalPages: book.totalPages,
       currentPage: existing ? existing.currentPage : 0,
-      coverUrl: existing?.coverUrl || book.coverUrl,
+      coverUrl: resolveRecommendedCover(book.coverUrl, existing),
       description: book.description,
       status: existing ? existing.status : 'reading',
       isMultiVolume: book.isMultiVolume,
@@ -277,7 +292,7 @@ export const TodayView: React.FC = () => {
 
   const handleToggleRecommendedBook = (book: { title: string; category: string; coverUrl: string; description: string; totalPages: number; isMultiVolume?: boolean; volumeNumber?: number }, authorName: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const existing = userBooks.find(b => b.title.toLowerCase().trim() === book.title.toLowerCase().trim());
+    const existing = findLibraryMatch(book.title);
 
     if (existing) {
       // Remove from library
@@ -691,7 +706,9 @@ export const TodayView: React.FC = () => {
         {/* 4 Popular Books Grid with Covers & 1-Click Kütüphaneme Ekle */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           {activeFeaturedAuthor.topBooks.map((book, idx) => {
-            const isAdded = userBooks.some(b => b.title.toLowerCase() === book.title.toLowerCase());
+            const matchedBook = findLibraryMatch(book.title);
+            const isAdded = Boolean(matchedBook);
+            const displayCoverUrl = resolveRecommendedCover(book.coverUrl, matchedBook);
             return (
               <div 
                 key={idx}
@@ -702,7 +719,7 @@ export const TodayView: React.FC = () => {
                   {/* Book Cover */}
                   <div className="w-full aspect-[2/3] rounded-xl overflow-hidden  relative">
                     <BookCoverImage
-                      src={book.coverUrl}
+                      src={displayCoverUrl}
                       alt={book.title}
                       title={book.title}
                       author={activeFeaturedAuthor.name}

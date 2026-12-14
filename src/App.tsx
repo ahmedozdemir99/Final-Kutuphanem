@@ -20,6 +20,7 @@ import { StandaloneWidgetView } from './components/StandaloneWidgetView';
 import { WidgetView } from './components/WidgetView';
 import { MainTab } from './types';
 import { OwnerGate } from './components/OwnerGate';
+import { AppToastHost } from './components/AppToastHost';
 
 
 const sections = [
@@ -252,6 +253,8 @@ function MainAppContent() {
 
       {/* Offline Status Notice */}
       <OfflineIndicator />
+
+      <AppToastHost />
 
       <SectionNavigation current={activeTab} select={setActiveTab} mobile />
     </div>

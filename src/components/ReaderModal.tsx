@@ -12,6 +12,25 @@ import { readLocalBookFile } from '../lib/bookMedia';
 import { openPhonePdf } from '../lib/phonePdfFolder';
 import { useApp } from '../context/AppContext';
 import { VOICE_PRESETS, speakVoiceText, stopAllSpeech, VoicePreset } from '../lib/speechEngine';
+import { notifyAppToast } from '../lib/appToast';
+
+const loadBookBookmarks = (bookId: string): number[] => {
+  try {
+    const raw = localStorage.getItem(`dk_bookmarks_${bookId}`);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return Array.from(
+      new Set(
+        parsed
+          .map(value => Number(value))
+          .filter(value => Number.isInteger(value) && value >= 1)
+      )
+    ).sort((a, b) => a - b);
+  } catch {
+    return [];
+  }
+};
 
 interface ReaderModalProps {
   book: UserBook;
@@ -64,9 +83,12 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
   const [currentPage, setCurrentPage] = useState<number>(getInitialPage);
   
-  // Sync page when switching to a different book
+  // Sync page, outline, and bookmarks when switching to a different book
   useEffect(() => {
+    setActiveBook(book);
+    setDocumentOutline([]);
     setCurrentPage(getInitialPage());
+    setBookmarks(loadBookBookmarks(book.id));
   }, [book.id]);
 
   const [totalPages, setTotalPages] = useState<number>(() => Math.max(book.totalPages || 100, getInitialPage()));
@@ -96,7 +118,8 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   const [selectedText, setSelectedText] = useState<string>('');
   const [quoteNote, setQuoteNote] = useState<string>('');
   const [showQuoteModal, setShowQuoteModal] = useState<boolean>(false);
-  const [bookmarks, setBookmarks] = useState<number[]>([]);
+  const [bookmarks, setBookmarks] = useState<number[]>(() => loadBookBookmarks(book.id));
+  const [documentOutline, setDocumentOutline] = useState<{ title: string; page: number; level: number }[]>([]);
   const [showToc, setShowToc] = useState<boolean>(false);
   const [showThemeMenu, setShowThemeMenu] = useState<boolean>(false);
   const [copiedSuccess, setCopiedSuccess] = useState<boolean>(false);
@@ -432,12 +455,26 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
     }
   };
 
+  const persistBookmarks = (bookId: string, next: number[]) => {
+    try {
+      localStorage.setItem(`dk_bookmarks_${bookId}`, JSON.stringify(next));
+    } catch {}
+  };
+
   const toggleBookmark = () => {
-    if (bookmarks.includes(currentPage)) {
-      setBookmarks(bookmarks.filter(p => p !== currentPage));
-    } else {
-      setBookmarks([...bookmarks, currentPage].sort((a, b) => a - b));
-    }
+    const exists = bookmarks.includes(currentPage);
+    const next = exists
+      ? bookmarks.filter(p => p !== currentPage)
+      : [...bookmarks, currentPage].sort((a, b) => a - b);
+    setBookmarks(next);
+    persistBookmarks(activeBook.id, next);
+    notifyAppToast(
+      exists
+        ? `Sayfa ${currentPage} yer imlerinden kaldırıldı.`
+        : `Sayfa ${currentPage} yer imlerine eklendi.`,
+      'info',
+      2200
+    );
   };
 
   const handleTextSelection = () => {
@@ -472,6 +509,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       setIsUploadingPdf(true);
       const objectUrl = await attachBookFile(activeBook.id, file);
       const fileType = /\.epub$/i.test(file.name) ? 'epub' : 'pdf';
+      setDocumentOutline([]);
       setActiveBook(prev => ({
         ...prev,
         fileStorageUrl: objectUrl,
@@ -480,7 +518,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       }));
     } catch (err) {
       console.error('File attach error:', err);
-        window.alert('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.');
+      notifyAppToast('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.', 'error');
     } finally {
       setIsUploadingPdf(false);
     }
@@ -488,8 +526,11 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
   const mockChapters = Array.from({ length: Math.min(12, Math.ceil(totalPages / 25)) }).map((_, i) => ({
     title: `Bölüm ${i + 1}: ${i === 0 ? 'Giriş ve Başlangıç' : i === 1 ? 'Temel Kavramlar' : `Tefekkür ve İncelemeler ${i + 1}`}`,
-    page: Math.min(totalPages, i * 25 + 1)
+    page: Math.min(totalPages, i * 25 + 1),
+    level: 0
   }));
+  const hasRealOutline = documentOutline.length > 0;
+  const activeChapters = hasRealOutline ? documentOutline : mockChapters;
 
   const getThemeClasses = () => {
     switch (readerTheme) {
@@ -867,31 +908,87 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
       {/* Main Reading View Area */}
       <div className="flex-1 overflow-hidden relative flex">
-        {/* Table of Contents Drawer */}
+        {/* Table of Contents & Bookmarks Drawer */}
         {showToc && (
-          <div className="w-72 border-r border-black/10 dark:border-white/10 bg-white/90 dark:bg-black/90 backdrop-blur-md p-4 overflow-y-auto z-30 animate-in slide-in-from-left duration-200">
-            <h4 className="font-serif-title font-bold text-lg mb-3 flex items-center justify-between">
-              <span>İçindekiler</span>
+          <div className="w-72 border-r border-black/10 dark:border-white/10 bg-white/95 dark:bg-black/90 backdrop-blur-md p-4 overflow-y-auto z-30 animate-in slide-in-from-left duration-200 space-y-5">
+            <div className="flex items-center justify-between">
+              <h4 className="font-serif-title font-bold text-lg">İçindekiler</h4>
               <button onClick={() => setShowToc(false)} className="text-xs opacity-60 hover:opacity-100 font-bold">Kapat</button>
-            </h4>
+            </div>
+
+            {bookmarks.length > 0 && (
+              <div className="space-y-2 pb-3 border-b border-black/10 dark:border-white/10">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#742C3C] dark:text-[#B79A63]">
+                  <span className="flex items-center gap-1">
+                    <Bookmark className="w-3.5 h-3.5 fill-current" />
+                    <span>Yer İmlerim ({bookmarks.length})</span>
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {bookmarks.map(pageNum => (
+                    <div
+                      key={pageNum}
+                      className={`inline-flex items-center rounded-lg border text-xs font-semibold overflow-hidden ${
+                        currentPage === pageNum
+                          ? 'bg-[#742C3C] text-white border-[#742C3C]'
+                          : 'bg-[#742C3C]/10 text-[#742C3C] dark:text-[#E8DCC4] border-[#742C3C]/20'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCurrentPage(Math.min(pageNum, totalPages));
+                          setShowToc(false);
+                        }}
+                        className="px-2.5 py-1 hover:opacity-80"
+                      >
+                        s. {pageNum}
+                      </button>
+                      <button
+                        type="button"
+                        aria-label={`Sayfa ${pageNum} yer imini kaldır`}
+                        onClick={() => {
+                          const next = bookmarks.filter(p => p !== pageNum);
+                          setBookmarks(next);
+                          persistBookmarks(activeBook.id, next);
+                        }}
+                        className="px-1.5 py-1 hover:bg-black/10 dark:hover:bg-white/10"
+                      >
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-1">
-              {mockChapters.map((chap, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => {
-                    setCurrentPage(chap.page);
-                    setShowToc(false);
-                  }}
-                  className={`w-full text-left px-3 py-2 rounded-lg text-sm flex items-center justify-between transition-colors ${
-                    currentPage >= chap.page && (idx === mockChapters.length - 1 || currentPage < mockChapters[idx + 1].page)
-                      ? 'bg-[#742C3C] text-white font-medium'
-                      : 'hover:bg-black/5 dark:hover:bg-white/10'
-                  }`}
-                >
-                  <span className="truncate pr-2">{chap.title}</span>
-                  <span className="text-xs opacity-70 shrink-0">s. {chap.page}</span>
-                </button>
-              ))}
+              {!hasRealOutline && (
+                <p className="text-[11px] opacity-60 pb-1.5">
+                  {activeBook.fileStorageUrl ? 'Yerleşik içindekiler bulunamadı · tahmini bölümler' : 'Tahmini bölümler'}
+                </p>
+              )}
+              {activeChapters.map((chap, idx) => {
+                const isActive = currentPage >= chap.page && (idx === activeChapters.length - 1 || currentPage < activeChapters[idx + 1].page);
+                const indentClass = chap.level >= 2 ? 'pl-8' : chap.level === 1 ? 'pl-5' : 'pl-3';
+                return (
+                  <button
+                    key={`${chap.page}-${idx}`}
+                    onClick={() => {
+                      setCurrentPage(chap.page);
+                      setShowToc(false);
+                    }}
+                    className={`w-full text-left pr-3 py-2 ${indentClass} rounded-lg text-sm flex items-center justify-between transition-colors ${
+                      isActive
+                        ? 'bg-[#742C3C] text-white font-medium'
+                        : 'hover:bg-black/5 dark:hover:bg-white/10'
+                    }`}
+                  >
+                    <span className="truncate pr-2">{chap.title}</span>
+                    <span className="text-xs opacity-70 shrink-0">s. {chap.page}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}
@@ -937,6 +1034,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                 isFullScreenMode={isFullscreen || isZenMode}
                 onToggleFullScreen={toggleFullscreenReadingMode}
                 onTextExtracted={(extractedStr) => setCurrentPageText(extractedStr)}
+                onOutlineLoaded={(outline) => setDocumentOutline(outline)}
                 onTotalPagesLoaded={(total) => {
                   if (total && total !== totalPages) {
                     setTotalPages(total);
@@ -956,6 +1054,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                 fontSize={fontSize}
                 lineHeight={lineHeight}
                 title={activeBook.title}
+                onChaptersLoaded={(chapters) => setDocumentOutline(chapters)}
                 onTotalChaptersLoaded={(total) => {
                   if (total && total !== totalPages) {
                     setTotalPages(total);

@@ -8,6 +8,7 @@ import { BookStatus, UserBook } from '../types';
 import { BookCoverImage } from './BookCoverImage';
 import { ChapterAnalysisModal } from './ChapterAnalysisModal';
 import { quotationColor } from '../lib/quotationColor';
+import { notifyAppToast } from '../lib/appToast';
 
 interface BookDetailModalProps {
   book: UserBook | null;
@@ -52,7 +53,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
         if (dataUrl) {
           const ok = await updateBookCover(bookId, dataUrl, 'user', 100);
           if (!ok) {
-            window.alert('Kapak görseli kaydedilemedi. Cihaz depolama alanını kontrol edin.');
+            notifyAppToast('Kapak görseli kaydedilemedi. Cihaz depolama alanını kontrol edin.', 'error');
           }
         }
       };
@@ -64,7 +65,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
     const trimmed = customCoverUrl.trim();
     if (!trimmed) return;
     if (!/^https?:\/\//i.test(trimmed)) {
-      window.alert('Lütfen geçerli bir https:// veya http:// kapak bağlantısı girin.');
+      notifyAppToast('Lütfen geçerli bir https:// veya http:// kapak bağlantısı girin.', 'error');
       return;
     }
     const safeHttps = trimmed.startsWith('http://') ? `https://${trimmed.slice(7)}` : trimmed;
@@ -101,7 +102,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
         await attachBookFile(currentBook.id, file);
       } catch (err) {
         console.error('File attach error:', err);
-        window.alert(err instanceof Error ? err.message : 'Dosya bağlanamadı. Geçerli bir PDF veya EPUB seçtiğinizden emin olun.');
+        notifyAppToast(err instanceof Error ? err.message : 'Dosya bağlanamadı. Geçerli bir PDF veya EPUB seçtiğinizden emin olun.', 'error');
       }
     }
   };

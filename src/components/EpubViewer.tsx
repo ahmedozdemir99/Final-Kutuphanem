@@ -8,6 +8,7 @@ interface EpubViewerProps {
   fontSize?: number;
   lineHeight?: number;
   onTotalChaptersLoaded?: (total: number) => void;
+  onChaptersLoaded?: (chapters: { title: string; page: number; level: number }[]) => void;
   title?: string;
 }
 
@@ -24,6 +25,7 @@ export const EpubViewer: React.FC<EpubViewerProps> = ({
   fontSize = 18,
   lineHeight = 1.6,
   onTotalChaptersLoaded,
+  onChaptersLoaded,
   title = 'EPUB Kitabı'
 }) => {
   const [chapters, setChapters] = useState<Chapter[]>([]);
@@ -109,6 +111,13 @@ export const EpubViewer: React.FC<EpubViewerProps> = ({
         setChapters(chapterList);
         if (onTotalChaptersLoaded) {
           onTotalChaptersLoaded(chapterList.length);
+        }
+        if (onChaptersLoaded) {
+          onChaptersLoaded(chapterList.map((chap, idx) => ({
+            title: chap.title,
+            page: idx + 1,
+            level: 0
+          })));
         }
         setLoading(false);
 

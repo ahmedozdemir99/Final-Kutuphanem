@@ -13,6 +13,7 @@ import { listPhonePdfBookIds } from '../lib/phonePdfFolder';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
 import { PhonePdfCoverPreview } from './PhonePdfCoverPreview';
 import { resolveCoverImageSource } from '../lib/coverImageSource';
+import { notifyAppToast } from '../lib/appToast';
 
 async function verifyOnlineImage(url: string) {
   const resolved = resolveCoverImageSource(url) || url;
@@ -178,7 +179,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
         const dataUrl = event.target?.result as string;
         if (dataUrl) {
           if (await updateBookCover(bookId, dataUrl, 'user', 100)) setEditingBook(null);
-          else window.alert('Kapak bu cihazda kaydedilemedi. Tarayıcıda boş depolama alanı olduğundan emin olun.');
+          else notifyAppToast('Kapak bu cihazda kaydedilemedi. Tarayıcıda boş depolama alanı olduğundan emin olun.', 'error');
         }
       };
       reader.readAsDataURL(file);
@@ -529,7 +530,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                             setTimeout(() => setPdfAttachSuccess(null), 3500);
                           } catch (err) {
                             console.error('PDF attach failed:', err);
-                            window.alert('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.');
+                            notifyAppToast('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.', 'error');
                           }
                         }
                       }}
@@ -610,7 +611,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                         const trimmed = customCoverUrl.trim();
                         if (!trimmed) return;
                         if (!/^https?:\/\//i.test(trimmed)) {
-                          window.alert('Lütfen geçerli bir https:// veya http:// kapak bağlantısı girin.');
+                          notifyAppToast('Lütfen geçerli bir https:// veya http:// kapak bağlantısı girin.', 'error');
                           return;
                         }
                         const safeUrl = resolveCoverImageSource(trimmed.startsWith('http://') ? `https://${trimmed.slice(7)}` : trimmed) || trimmed;

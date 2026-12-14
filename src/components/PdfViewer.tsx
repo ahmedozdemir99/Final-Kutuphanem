@@ -25,6 +25,7 @@ interface PdfViewerProps {
   isFullScreenMode?: boolean;
   onToggleFullScreen?: () => void;
   onTextExtracted?: (text: string) => void;
+  onOutlineLoaded?: (items: { title: string; page: number; level: number }[]) => void;
 }
 
 export const PdfViewer: React.FC<PdfViewerProps> = ({
@@ -39,7 +40,8 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   onDoubleClick,
   isFullScreenMode = false,
   onToggleFullScreen,
-  onTextExtracted
+  onTextExtracted,
+  onOutlineLoaded
 }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -104,6 +106,47 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         setPdfDoc(pdf);
         if (onTotalPagesLoaded && pdf.numPages) {
           onTotalPagesLoaded(pdf.numPages);
+        }
+        if (onOutlineLoaded) {
+          try {
+            const rawOutline = await pdf.getOutline();
+            const parsed: { title: string; page: number; level: number }[] = [];
+            if (Array.isArray(rawOutline) && rawOutline.length > 0) {
+              const walk = async (nodes: any[], level: number) => {
+                for (const node of nodes) {
+                  if (parsed.length >= 200) break;
+                  const itemTitle = typeof node?.title === 'string' ? node.title.trim() : '';
+                  let resolvedPage: number | null = null;
+                  try {
+                    let dest = node?.dest;
+                    if (typeof dest === 'string') {
+                      dest = await pdf.getDestination(dest);
+                    }
+                    if (Array.isArray(dest) && dest[0]) {
+                      const pageIndex = await pdf.getPageIndex(dest[0]);
+                      if (typeof pageIndex === 'number' && pageIndex >= 0) {
+                        resolvedPage = pageIndex + 1;
+                      }
+                    }
+                  } catch {
+                    resolvedPage = null;
+                  }
+                  if (itemTitle && resolvedPage && resolvedPage <= (pdf.numPages || Infinity)) {
+                    parsed.push({ title: itemTitle, page: resolvedPage, level });
+                  }
+                  if (Array.isArray(node?.items) && node.items.length > 0 && level < 2) {
+                    await walk(node.items, level + 1);
+                  }
+                }
+              };
+              await walk(rawOutline, 0);
+            }
+            if (isMounted) {
+              onOutlineLoaded(parsed);
+            }
+          } catch {
+            if (isMounted) onOutlineLoaded([]);
+          }
         }
         setLoading(false);
       } catch (err: any) {

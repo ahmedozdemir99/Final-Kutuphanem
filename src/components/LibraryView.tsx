@@ -12,6 +12,7 @@ import { BookCoverImage } from './BookCoverImage';
 import { PhonePdfFolderPanel } from './PhonePdfFolderPanel';
 import { isBookMissingCover } from '../lib/coverFetcher';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
+import { notifyAppToast } from '../lib/appToast';
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#742C3C] dark:focus-visible:outline-[#E6CA9C]';
 const secondary = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#742C3C]/20 px-2.5 text-xs font-semibold text-[#742C3C] hover:bg-[#742C3C]/5 dark:border-[#B79A63]/30 dark:text-[#E6CA9C] dark:hover:bg-white/5 sm:px-3';
@@ -292,7 +293,7 @@ export const LibraryView: React.FC = () => {
         }
       } catch (err) {
         console.error('File attach error:', err);
-        window.alert('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.');
+        notifyAppToast('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.', 'error');
       }
     }
   };
