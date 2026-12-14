@@ -12,6 +12,8 @@ interface BookCoverImageProps {
   volumeNumber?: number;
   progressPercent?: number; // 0 to 100
   isCompleted?: boolean;
+  onCoverLoadResult?: (ok: boolean) => void;
+  compact?: boolean;
 }
 
 const CATEGORY_COLORS: Record<string, { bg: string; text: string; accent: string }> = {
@@ -35,7 +37,9 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   isMultiVolume,
   volumeNumber,
   progressPercent = 0,
-  isCompleted = false
+  isCompleted = false,
+  onCoverLoadResult,
+  compact = false
 }) => {
   const [loadedSource, setLoadedSource] = useState<string>();
   const [failedSource, setFailedSource] = useState<string>();
@@ -44,7 +48,10 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
 
   const colors = CATEGORY_COLORS[category] || CATEGORY_COLORS["Edebiyat"];
 
-  const placeholderContent = !isLoaded ? (
+  const showPlaceholder = !isLoaded && (!onCoverLoadResult || !imageSource || failedSource === imageSource);
+  const placeholderContent = showPlaceholder && compact ? (
+    <div aria-hidden="true" className={`h-full w-full bg-gradient-to-br ${colors.bg}`} />
+  ) : showPlaceholder ? (
     <div role="img" aria-label={title + " — kapak bulunamadı"} className={`w-full h-full bg-gradient-to-br ${colors.bg} p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent pointer-events-none" />
@@ -87,13 +94,17 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
       {imageSource && failedSource !== imageSource && (
         <img key={imageSource} src={imageSource} alt={isLoaded ? alt || title : ''}
           aria-hidden={!isLoaded}
-          onError={() => setFailedSource(imageSource)}
+          onError={() => {
+            setFailedSource(imageSource);
+            onCoverLoadResult?.(false);
+          }}
           onLoad={({ currentTarget }) => {
             if (!isValidCoverDimensions(currentTarget.naturalWidth, currentTarget.naturalHeight)) {
               setFailedSource(imageSource);
             } else {
               setLoadedSource(imageSource);
             }
+            onCoverLoadResult?.(isValidCoverDimensions(currentTarget.naturalWidth, currentTarget.naturalHeight));
           }}
           className={`absolute inset-0 ${className} ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
           referrerPolicy="no-referrer"
