@@ -9,6 +9,8 @@ import { MAIN_CATEGORIES, DEFAULT_BOOK_COVERS } from '../data/catalogData';
 import { CoverManagerModal } from './CoverManagerModal';
 import { BookCoverImage } from './BookCoverImage';
 import { PhonePdfFolderPanel } from './PhonePdfFolderPanel';
+import { isBookMissingCover } from '../lib/coverFetcher';
+import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#742C3C] dark:focus-visible:outline-[#E6CA9C]';
 const secondary = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#742C3C]/20 px-2.5 text-xs font-semibold text-[#742C3C] hover:bg-[#742C3C]/5 dark:border-[#B79A63]/30 dark:text-[#E6CA9C] dark:hover:bg-white/5 sm:px-3';
@@ -100,6 +102,10 @@ export const LibraryView: React.FC = () => {
     totalVolumes: 1
   });
 
+  const booksWithoutRealCovers = React.useMemo(() => new Set(userBooks
+    .filter(book => isBookMissingCover(book) || isTemporaryBookCover(book.coverUrl))
+    .map(book => book.id)), [userBooks]);
+
   // Filtering Logic
   const filteredBooks = React.useMemo(() => userBooks.filter(book => {
     if (activeStatusTab !== 'all' && book.status !== activeStatusTab) {
@@ -140,6 +146,8 @@ export const LibraryView: React.FC = () => {
     }
     return true;
   }).sort((a, b) => {
+    const coverPriority = Number(booksWithoutRealCovers.has(b.id)) - Number(booksWithoutRealCovers.has(a.id));
+    if (coverPriority !== 0) return coverPriority;
     if (sortBy === 'title') return a.title.localeCompare(b.title, 'tr');
     if (sortBy === 'author') return a.author.localeCompare(b.author, 'tr');
     if (sortBy === 'progress') {
@@ -154,7 +162,7 @@ export const LibraryView: React.FC = () => {
       return b.id.localeCompare(a.id);
     }
     return timeB - timeA;
-  }), [userBooks, activeStatusTab, searchQuery, selectedCategory, selectedTag, sortBy]);
+  }), [userBooks, activeStatusTab, searchQuery, selectedCategory, selectedTag, sortBy, booksWithoutRealCovers]);
 
   const viewKey = JSON.stringify([viewMode, activeStatusTab, searchQuery, selectedCategory, selectedTag, sortBy]);
   const [visibleWindow, setVisibleWindow] = useState({ key: '', size: BOOK_PAGE_SIZE });
