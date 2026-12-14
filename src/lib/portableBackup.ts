@@ -400,16 +400,24 @@ export function normalizeCatalogForExport(catalog: PortableCatalog): PortableCat
 
 // Build and release one archive at a time. Each part is a regular restorable
 // ZIP with only its own books and linked records.
-async function fetchPortableCover(url: string): Promise<Blob | undefined> {
+async function fetchPortableCover(url: string, fallback?: (url: string, signal: AbortSignal) => Promise<Response>): Promise<Blob | undefined> {
   if (!safeUrl(url)) return;
   const limit = 2 * 1024 * 1024;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 5000);
+  const timer = setTimeout(() => controller.abort(), 14500);
   try {
     const source = new URL(resolveCoverImageSource(url) || url);
     if (source.username || source.password || source.port) return;
-    const response = await fetch(source, { signal: controller.signal, credentials: 'omit',
-      referrerPolicy: 'no-referrer', redirect: 'error', mode: 'cors' });
+    let response: Response | undefined;
+    try {
+      response = await fetch(source, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(4200)]), credentials: 'omit',
+        referrerPolicy: 'no-referrer', redirect: 'follow', mode: 'cors' });
+    } catch { /* Source is not readable from this browser. */ }
+    if ((!response?.ok || !response.headers.get('content-type')?.startsWith('image/')) && fallback) {
+      await response?.body?.cancel();
+      response = await fallback(source.href, controller.signal);
+    }
+    if (!response) return;
     const mime = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase() || '';
     if (!response.ok || !/^image\/(png|jpeg|webp|gif)$/.test(mime) ||
         Number(response.headers.get('content-length')) > limit || !response.body) return;
@@ -444,7 +452,7 @@ export async function* makePortableBackupParts(
   readMedia: (ids: string[]) => Promise<Map<string, PortableMediaRecord>>,
   targetBytes = 48 * 1024 * 1024,
   localLinkedPdfs?: { ids: ReadonlySet<string>; read: (id: string) => Promise<File | null> },
-  fetchRemoteCovers = false,
+  fetchRemoteCovers: boolean | ((url: string, signal: AbortSignal) => Promise<Response>) = false,
 ): AsyncGenerator<PortableBackupPart> {
   const catalog = normalizeCatalogForExport(rawCatalog);
   const known = new Set(catalog.books.map(book => book.id));
@@ -488,7 +496,7 @@ export async function* makePortableBackupParts(
         const media = await readMedia(sourceIds(book));
         let saved = false, skipped = false;
         if (fetchRemoteCovers && !isBookMissingCover(book) && safeUrl(book.coverUrl) && !hasLocalMedia(book, media).cover) {
-          const blob = await fetchPortableCover(book.coverUrl!);
+          const blob = await fetchPortableCover(book.coverUrl!, typeof fetchRemoteCovers === 'function' ? fetchRemoteCovers : undefined);
           if (blob) {
             media.set(book.id, { ...media.get(book.id), bookId: book.id, coverBlob: blob });
             saved = true;

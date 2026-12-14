@@ -1,3 +1,4 @@
+import { ownerApiFetch } from '../lib/ownerApiFetch';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
 import { isBookMissingCover } from '../lib/coverFetcher';
 import { MANUAL_CLOUD_BACKUP_LIMIT_MESSAGE, measureManualCloudBackup } from '../lib/manualCloudBackup';
@@ -1464,7 +1465,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       quotes: quotations.slice(), words: vocabulary.slice() };
     yield* makePortableBackupParts(catalog, readPortableMedia, undefined, {
       ids: await listPhonePdfBookIds(), read: getPhonePdfFile,
-    }, true);
+    }, (url, signal) => ownerApiFetch('/api/backup-cover?url=' + encodeURIComponent(url), { signal }));
   };
 
   const restorePortableBackup = async (backup: PreparedBackup) => {

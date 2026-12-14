@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { CheckCircle2, Download, HardDrive, Upload } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Download, HardDrive, Upload } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { preparePortableBackup, type PreparedBackup } from '../lib/portableBackup';
 
@@ -11,6 +11,7 @@ export const PortableBackupPanel = () => {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<PreparedBackup>();
   const [note, setNote] = useState('');
+  const [partial, setPartial] = useState(false);
   const [error, setError] = useState('');
 
   const disabled = busy || cloudSyncStatus === 'syncing';
@@ -21,6 +22,7 @@ export const PortableBackupPanel = () => {
     setBusy(true);
     setError('');
     setNote('');
+    setPartial(false);
     try {
       await fn();
     } catch (e) {
@@ -82,8 +84,10 @@ export const PortableBackupPanel = () => {
         await generator.return(undefined).catch(() => undefined);
       }
 
+      const incomplete = !!(totalMissingFiles || totalMissingLinkedPdfs || totalMissingCovers || totalRemoteCoversSkipped);
+      setPartial(incomplete);
       const details = [
-        partNum <= 1
+        incomplete ? 'ZIP indirildi, ancak yedekte eksikler var.' : partNum <= 1
           ? 'Tam kütüphane yedeğiniz (.ZIP) cihazınıza indirildi.'
           : `${partNum} parçalık tam kütüphane yedeğiniz (.ZIP) indirildi. Geri yüklerken bu parçaların tamamını sırayla seçebilirsiniz.`,
         totalMissingFiles ? `${totalMissingFiles} kitabın e-kitap dosyası henüz bu cihaza eklenmemiş.` : '',
@@ -219,8 +223,8 @@ export const PortableBackupPanel = () => {
 
       {busy && !note && <p role="status" className="text-xs font-medium text-slate-600 dark:text-slate-300">Yedek hazırlanıyor…</p>}
       {note && (
-        <p role="status" className="flex items-start gap-2 rounded-xl bg-emerald-500/10 p-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <p role="status" className={`flex items-start gap-2 rounded-xl p-2.5 text-xs font-medium ${partial ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200' : 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'}`}>
+          {partial ? <AlertCircle className="mt-0.5 size-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0" />}
           <span>{note}</span>
         </p>
       )}

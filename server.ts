@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';
+import { downloadBackupCover } from './server/backupCover.ts';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import fs from 'fs';
 import path from 'path';
@@ -34,6 +35,18 @@ async function startServer() {
 
   app.use('/api', requireLibraryOwner);
   app.use(express.json({ limit: '10mb' }));
+
+  // Owner-only fallback for public cover sources that do not support browser downloads.
+  app.get('/api/backup-cover', async (req, res) => {
+    res.setHeader('Cache-Control', 'private, no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    if (typeof req.query.url !== 'string') return res.sendStatus(400);
+    try {
+      const cover = await downloadBackupCover(req.query.url);
+      if (!cover) return res.sendStatus(404);
+      return res.type(cover.mime).send(cover.bytes);
+    } catch { return res.sendStatus(502); }
+  });
 
   // Helper to dynamically get GoogleGenAI client with latest environment variables
   function getGenAI() {
