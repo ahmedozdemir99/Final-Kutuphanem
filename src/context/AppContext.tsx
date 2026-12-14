@@ -118,17 +118,38 @@ export const normalizeBookKey = (str: string) => {
 const bookMergeKey = (book: UserBook) =>
   `${normalizeBookKey(book.title)}___${normalizeBookKey(book.author)}${book.isMultiVolume ? `_cilt${book.volumeNumber || 1}` : ''}`;
 
+// The owner explicitly removed this one entry from the built-in catalog.
+const removedCatalogBookId = 'bk-mto-0095';
+const removedCatalogBook = PERMANENT_BOOKS.find(book => book.id === removedCatalogBookId);
+const removedCatalogKey = removedCatalogBook ? bookMergeKey(removedCatalogBook) : undefined;
+const deletedBookStorageKey = 'dk_deleted_book_ids';
+
+function readDeletedBookIds(): Set<string> {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(deletedBookStorageKey) || '[]');
+    return new Set(Array.isArray(value) ? value.filter((v): v is string => typeof v === 'string') : []);
+  } catch { return new Set(); }
+}
+
+const isRemovedFromLibrary = (book: UserBook, deletedIds: ReadonlySet<string>) =>
+  book.id === removedCatalogBookId || deletedIds.has(book.id) ||
+  (!!removedCatalogKey && bookMergeKey(book) === removedCatalogKey);
+
+const filteredLibraryBooks = (books: UserBook[], deletedIds = readDeletedBookIds()) =>
+  books.filter(book => book && !isRemovedFromLibrary(book, deletedIds));
+
 export const mergePermanentBooksWithExisting = (existingBooks: UserBook[]): UserBook[] => {
+  const deletedIds = readDeletedBookIds();
   const map = new Map<string, UserBook>();
 
   // 1. Seed with permanent 504 books
-  PERMANENT_BOOKS.forEach(pb => {
+  filteredLibraryBooks(PERMANENT_BOOKS, deletedIds).forEach(pb => {
     const key = bookMergeKey(pb);
     map.set(key, { ...pb });
   });
 
   // 2. Overlay existing books (preserving user's custom progress, notes, ratings, covers, pdfs)
-  existingBooks.forEach(eb => {
+  filteredLibraryBooks(existingBooks, deletedIds).forEach(eb => {
     const key = bookMergeKey(eb);
     if (!map.has(key)) {
       map.set(key, { ...eb });
@@ -245,15 +266,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       if (saved) {
         const parsed = JSON.parse(saved);
         if (Array.isArray(parsed) && parsed.length >= PERMANENT_BOOKS.length) {
-          return parsed;
+          return filteredLibraryBooks(parsed);
         }
         if (Array.isArray(parsed) && parsed.length > 0) {
           return mergePermanentBooksWithExisting(parsed);
         }
       }
-      return PERMANENT_BOOKS;
+      return filteredLibraryBooks(PERMANENT_BOOKS);
     } catch {
-      return PERMANENT_BOOKS;
+      return filteredLibraryBooks(PERMANENT_BOOKS);
     }
   });
   const userBooksRef = useRef<UserBook[]>(userBooks);
@@ -915,6 +936,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const addBookToLibrary = (bookData: Omit<UserBook, 'id' | 'createdAt' | 'updatedAt'> | (Partial<UserBook> & { title: string; author: string; category: string })): UserBook => {
     const now = new Date().toISOString();
     let resultBook: UserBook;
+    if ('id' in bookData && bookData.id) {
+      const deletedIds = readDeletedBookIds();
+      if (deletedIds.delete(bookData.id)) {
+        try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
+      }
+    }
 
     setUserBooks(prev => {
       // Robust check for existing book by ID or case-insensitive title and author match
@@ -1067,7 +1094,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const clearBadgeNotification = () => setNewBadgeNotification(null);
 
   const mergeAndDeduplicateBooksList = (list1: UserBook[], list2?: UserBook[]): UserBook[] => {
-    const combined = [...(list1 || []), ...(list2 || [])];
+    const combined = filteredLibraryBooks([...(list1 || []), ...(list2 || [])]);
     const seen = new Map<string, UserBook>();
 
     const normalizeKey = (str?: string) => {
@@ -1244,6 +1271,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deleteBookFromLibrary = async (bookId: string) => {
+    const deletedIds = readDeletedBookIds();
+    deletedIds.add(bookId);
+    try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
     setUserBooks(prev => prev.filter(b => b.id !== bookId));
     setActiveBookForReaderState(current => (current && current.id === bookId ? null : current));
     
@@ -1434,7 +1464,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       quotes: quotations.slice(), words: vocabulary.slice() };
     yield* makePortableBackupParts(catalog, readPortableMedia, undefined, {
       ids: await listPhonePdfBookIds(), read: getPhonePdfFile,
-    });
+    }, true);
   };
 
   const restorePortableBackup = async (backup: PreparedBackup) => {
@@ -1453,7 +1483,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const destinationBySource = new Map<string, string>();
       const toStore: PortableMediaRecord[] = [];
       const stats = { booksAdded: 0, filesAdded: 0, coversAdded: 0, mediaKept: 0 };
-      for (const backupBook of backup.catalog.books) {
+      for (const backupBook of filteredLibraryBooks(backup.catalog.books)) {
         const key = bookMergeKey(backupBook);
         let target = byBook.get(key);
         if (!target) {

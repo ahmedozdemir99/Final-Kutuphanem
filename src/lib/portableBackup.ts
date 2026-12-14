@@ -1,6 +1,8 @@
 import JSZip from 'jszip';
 import type { UserBook, BookReview, Quotation, ReadingSession, VocabularyItem } from '../types';
 import type { PortableMediaRecord } from './indexedDb';
+import { isBookMissingCover } from './coverFetcher';
+import { resolveCoverImageSource } from './coverImageSource';
 
 export const PORTABLE_LIMITS = { archive: 192 * 1024 * 1024, file: 96 * 1024 * 1024, cover: 8 * 1024 * 1024, manifest: 16 * 1024 * 1024, entries: 12000 };
 const manifestPath = 'kutuphanem.json';
@@ -233,6 +235,8 @@ export interface PortableBackupPart {
   missingFiles: number;
   missingLinkedPdfs: number;
   missingCovers: number;
+  remoteCoversSaved: number;
+  remoteCoversSkipped: number;
   last: boolean;
 }
 
@@ -396,11 +400,51 @@ export function normalizeCatalogForExport(catalog: PortableCatalog): PortableCat
 
 // Build and release one archive at a time. Each part is a regular restorable
 // ZIP with only its own books and linked records.
+async function fetchPortableCover(url: string): Promise<Blob | undefined> {
+  if (!safeUrl(url)) return;
+  const limit = 2 * 1024 * 1024;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const source = new URL(resolveCoverImageSource(url) || url);
+    if (source.username || source.password || source.port) return;
+    const response = await fetch(source, { signal: controller.signal, credentials: 'omit',
+      referrerPolicy: 'no-referrer', redirect: 'error', mode: 'cors' });
+    const mime = response.headers.get('content-type')?.split(';', 1)[0]?.trim().toLowerCase() || '';
+    if (!response.ok || !/^image\/(png|jpeg|webp|gif)$/.test(mime) ||
+        Number(response.headers.get('content-length')) > limit || !response.body) return;
+    const reader = response.body.getReader();
+    const data = new Uint8Array(limit);
+    let length = 0;
+    try {
+      for (;;) {
+        const {value, done} = await reader.read();
+        if (done) break;
+        if (length + value.byteLength > limit) return;
+        data.set(value, length);
+        length += value.byteLength;
+      }
+    } finally { reader.releaseLock(); }
+    const raw = data.subarray(0, length);
+    if (!pngOrImage(raw, mime)) return;
+    const blob = new Blob([raw], {type: mime});
+    // Reject tiny placeholders and image files the browser cannot decode.
+    if (typeof createImageBitmap === 'function') {
+      const bitmap = await createImageBitmap(blob);
+      try { if (bitmap.width < 20 || bitmap.height < 20) return; }
+      finally { bitmap.close(); }
+    }
+    return blob;
+  } catch { return; }
+  finally { clearTimeout(timer); controller.abort(); }
+}
+
 export async function* makePortableBackupParts(
   rawCatalog: PortableCatalog,
   readMedia: (ids: string[]) => Promise<Map<string, PortableMediaRecord>>,
   targetBytes = 48 * 1024 * 1024,
   localLinkedPdfs?: { ids: ReadonlySet<string>; read: (id: string) => Promise<File | null> },
+  fetchRemoteCovers = false,
 ): AsyncGenerator<PortableBackupPart> {
   const catalog = normalizeCatalogForExport(rawCatalog);
   const known = new Set(catalog.books.map(book => book.id));
@@ -421,21 +465,41 @@ export async function* makePortableBackupParts(
   let records = new Map<string, PortableMediaRecord>();
   let size = JSON.stringify(part).length * 3;
   let count = 0;
+  let remoteCoversSaved = 0, remoteCoversSkipped = 0;
   const output = async (last = false) => {
     let missingCovers = part.books.filter(b => b.coverSource === 'user' && !/^https:\/\//i.test(b.coverUrl || '') && !hasLocalMedia(b, records).cover).length;
     const missingLinkedPdfs = part.books.filter(b => linkedIds(b).length && !hasLocalMedia(b, records).file).length;
     const missingFiles = part.books.filter(b => !linkedIds(b).length && (b.fileType === 'pdf' || b.fileType === 'epub') &&
       !/^https:\/\//i.test(b.fileStorageUrl || '') && !hasLocalMedia(b, records).file).length;
-    return { blob: await makePortableBackup(part, records, () => { missingCovers++; }), missingFiles, missingLinkedPdfs, missingCovers, last };
+    return { blob: await makePortableBackup(part, records, () => { missingCovers++; }), missingFiles, missingLinkedPdfs, missingCovers, remoteCoversSaved, remoteCoversSkipped, last };
   };
   const reset = () => {
     part = { books: [], sessions: [], reviews: [], quotes: [], words: [] };
     records = new Map();
     size = 0;
     count = 0;
+    remoteCoversSaved = 0;
+    remoteCoversSkipped = 0;
   };
-  for (const book of catalog.books) {
-    const media = await readMedia(sourceIds(book));
+  async function* readBooks() {
+    const concurrency = fetchRemoteCovers ? 8 : 1;
+    for (let start = 0; start < catalog.books.length; start += concurrency) {
+      const batch = await Promise.all(catalog.books.slice(start, start + concurrency).map(async book => {
+        const media = await readMedia(sourceIds(book));
+        let saved = false, skipped = false;
+        if (fetchRemoteCovers && !isBookMissingCover(book) && safeUrl(book.coverUrl) && !hasLocalMedia(book, media).cover) {
+          const blob = await fetchPortableCover(book.coverUrl!);
+          if (blob) {
+            media.set(book.id, { ...media.get(book.id), bookId: book.id, coverBlob: blob });
+            saved = true;
+          } else skipped = true;
+        }
+        return {book, media, saved, skipped};
+      }));
+      yield* batch;
+    }
+  }
+  for await (const {book, media, saved, skipped} of readBooks()) {
     if (localLinkedPdfs && !hasLocalMedia(book, media).file) {
       for (const key of linkedIds(book)) {
         const pdf = await localLinkedPdfs.read(key);
@@ -453,6 +517,8 @@ export async function* makePortableBackupParts(
     const bytes = (file?.blob.size ?? 0) + (cover ? Math.ceil(cover.length * 0.75) : coverBlob?.size ?? 0) +
       JSON.stringify([cleanBook(book), next]).length * 3 + 500;
     if (count && (size + bytes > targetBytes || count >= 2000)) { yield await output(); reset(); }
+    remoteCoversSaved += Number(saved);
+    remoteCoversSkipped += Number(skipped);
     part.books.push(book);
     part.sessions = part.sessions.concat(next.sessions);
     part.reviews = part.reviews.concat(next.reviews);

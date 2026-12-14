@@ -114,3 +114,33 @@ test('device ZIP includes readable linked phone PDFs, keeps existing files, and 
   assert.deepEqual(await restored.media.get('existing')?.file?.blob.arrayBuffer(), await existing.arrayBuffer());
   assert.equal(restored.media.get('missing')?.file, undefined);
 });
+
+test('full device ZIP embeds readable remote cover bytes and keeps the URL when download fails', async t => {
+  const good = 'https://covers.example.com/good.png';
+  const bad = 'https://covers.example.com/blocked.png';
+  const fake = 'https://covers.example.com/default.png';
+  const books = [
+    {...makeBook('good', 'Cover'), coverUrl: good},
+    {...makeBook('bad', 'Blocked'), coverUrl: bad},
+    {...makeBook('fake', 'Placeholder'), coverUrl: fake},
+  ];
+  const request = t.mock.method(globalThis, 'fetch', async (url: URL, init: RequestInit) => {
+    assert.equal(init.credentials, 'omit');
+    assert.equal(init.mode, 'cors');
+    return url.href === good
+      ? new Response(Buffer.from(png.split(',')[1], 'base64'), {headers: {'content-type': 'image/png'}})
+      : new Response('not an image', {headers: {'content-type': 'image/png'}});
+  });
+  const generator = makePortableBackupParts({books, ...blank}, async () => new Map(), undefined, undefined, true);
+  const result = await generator.next();
+  if (result.done) throw new Error('Expected device archive');
+  assert.equal(request.mock.callCount(), 2);
+  assert.equal(result.value.remoteCoversSaved, 1);
+  assert.equal(result.value.remoteCoversSkipped, 1);
+  const restored = await preparePortableBackup(result.value.blob);
+  assert.equal(restored.media.get('good')?.cover, png);
+  assert.equal(restored.catalog.books.find(b => b.id === 'good')?.coverUrl, good);
+  assert.equal(restored.catalog.books.find(b => b.id === 'bad')?.coverUrl, bad);
+  assert.equal(restored.media.get('bad'), undefined);
+  await generator.return(undefined);
+});

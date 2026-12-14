@@ -52,6 +52,7 @@ export const PortableBackupPanel = () => {
       let totalMissingFiles = 0;
       let totalMissingLinkedPdfs = 0;
       let totalMissingCovers = 0;
+      let totalRemoteCoversSaved = 0, totalRemoteCoversSkipped = 0;
 
       try {
         while (true) {
@@ -59,11 +60,13 @@ export const PortableBackupPanel = () => {
           const step = await generator.next();
           if (step.done) break;
 
-          const { blob, missingFiles, missingLinkedPdfs, missingCovers, last } = step.value;
+          const { blob, missingFiles, missingLinkedPdfs, missingCovers, remoteCoversSaved, remoteCoversSkipped, last } = step.value;
           partNum++;
           totalMissingFiles += missingFiles;
           totalMissingLinkedPdfs += missingLinkedPdfs;
           totalMissingCovers += missingCovers;
+          totalRemoteCoversSaved += remoteCoversSaved;
+          totalRemoteCoversSkipped += remoteCoversSkipped;
 
           const fileName = last && partNum === 1
             ? `dijital-kutuphanem-${stamp}.zip`
@@ -85,7 +88,9 @@ export const PortableBackupPanel = () => {
           : `${partNum} parçalık tam kütüphane yedeğiniz (.ZIP) indirildi. Geri yüklerken bu parçaların tamamını sırayla seçebilirsiniz.`,
         totalMissingFiles ? `${totalMissingFiles} kitabın e-kitap dosyası henüz bu cihaza eklenmemiş.` : '',
         totalMissingLinkedPdfs ? `${totalMissingLinkedPdfs} bağlı PDF okunamadı ve bu yedeğe alınmadı. Klasör erişimini yeniden verip yedeği tekrar alabilirsiniz.` : '',
-        totalMissingCovers ? `${totalMissingCovers} özel kapak dosyası okunamadı.` : ''
+        totalMissingCovers ? `${totalMissingCovers} özel kapak dosyası okunamadı.` : '',
+        totalRemoteCoversSaved ? `${totalRemoteCoversSaved} internet kapağı görsel olarak eklendi.` : '',
+        totalRemoteCoversSkipped ? `${totalRemoteCoversSkipped} internet kapağı indirilemedi; bağlantıları saklandı.` : ''
       ].filter(Boolean).join(' ');
 
       setNote(details);
@@ -138,7 +143,7 @@ export const PortableBackupPanel = () => {
       </div>
 
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Kitaplar, okuma ilerlemesi, notlar, cihaza kayıtlı kapaklar ve erişilebilen PDF/EPUB dosyaları ZIP yedeğine eklenir. İnternetteki kapaklar bağlantı olarak saklanır. Kitap_pdf klasöründeki bağlı PDF’ler yalnızca bu cihaz yedeğine girer. Geri yükleme .ZIP ve .JSON dosyalarını destekler.
+        Kitaplar, okuma ilerlemesi, notlar, cihaza kayıtlı kapaklar ve erişilebilen PDF/EPUB dosyaları ZIP yedeğine eklenir. İnternetteki kapaklar mümkünse görsel olarak eklenir; indirilemeyenlerin bağlantısı saklanır. Kitap_pdf klasöründeki bağlı PDF’ler yalnızca bu cihaz yedeğine girer. Geri yükleme .ZIP ve .JSON dosyalarını destekler.
       </p>
 
       <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">

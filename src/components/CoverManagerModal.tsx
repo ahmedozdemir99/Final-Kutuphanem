@@ -1,3 +1,4 @@
+import { normalizeLibrarySearch } from '../lib/librarySearch';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { 
   X, Image as ImageIcon, Sparkles, RefreshCw, CheckCircle2, 
@@ -27,9 +28,10 @@ async function verifyOnlineImage(url: string) {
 interface CoverManagerModalProps {
   isOpen: boolean;
   onClose: () => void;
+  waitingCoverIds?: ReadonlySet<string>;
 }
 
-export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, onClose }) => {
+export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, onClose, waitingCoverIds }) => {
   const { userBooks, updateBookCover, attachBookFile } = useApp();
   
   const [activeFilter, setActiveFilter] = useState<'all' | 'missing' | 'embedded' | 'external' | 'temporary' | 'phone'>('all');
@@ -64,24 +66,26 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
   // Stats calculation using isBookMissingCover
   const totalBooks = userBooks.length;
   const missingCount = userBooks.filter(b => isBookMissingCover(b)).length;
-  const embeddedCount = userBooks.filter(b => !temporaryIds.has(b.id) && (b.coverSource === 'embedded' || b.coverUrl?.startsWith('data:'))).length;
-  const externalCount = userBooks.filter(b => b.coverSource === 'google_books' || b.coverSource === 'open_library' || b.coverSource === 'user').length;
-  const withCoverCount = totalBooks - missingCount - temporaryIds.size;
+  const isWaiting = (book: UserBook) =>
+    !!waitingCoverIds?.has(book.id) || isBookMissingCover(book) || temporaryIds.has(book.id);
+  const isEmbeddedCover = (book: UserBook) => !!book.coverUrl?.startsWith('data:') || book.coverSource === 'embedded';
+  const realCoverBooks = userBooks.filter(b => !isWaiting(b));
+  const withCoverCount = realCoverBooks.length;
+  const waitingCount = totalBooks - withCoverCount;
+  const embeddedCount = realCoverBooks.filter(isEmbeddedCover).length;
+  const externalCount = withCoverCount - embeddedCount;
+  const normalizedQuery = normalizeLibrarySearch(searchTerm);
 
   // Filter books
   const filteredBooks = userBooks.filter(b => {
-    const isMissing = isBookMissingCover(b);
-    const isEmbedded = b.coverSource === 'embedded' || (b.coverUrl && b.coverUrl.startsWith('data:'));
-    const isExternal = b.coverSource === 'google_books' || b.coverSource === 'open_library' || b.coverSource === 'user';
-
-    if (activeFilter === 'missing' && !isMissing) return false;
-    if (activeFilter === 'embedded' && (!isEmbedded || temporaryIds.has(b.id))) return false;
-    if (activeFilter === 'external' && !isExternal) return false;
+    const waiting = isWaiting(b);
+    const embedded = isEmbeddedCover(b);
+    if (activeFilter === 'missing' && !waiting) return false;
+    if (activeFilter === 'embedded' && (waiting || !embedded)) return false;
+    if (activeFilter === 'external' && (waiting || embedded)) return false;
     if (activeFilter === 'temporary' && !temporaryIds.has(b.id)) return false;
     if (activeFilter === 'phone' && !phoneBooks.has(b.id) && !b.localMediaIds?.some(id => phoneBooks.has(id))) return false;
-    const q = searchTerm.trim().toLocaleLowerCase('tr');
-    if (q) return b.title.toLocaleLowerCase('tr').includes(q) ||
-      b.author.toLocaleLowerCase('tr').includes(q) || !!b.isbn?.includes(q);
+    if (normalizedQuery) return [b.title, b.author, b.isbn].some(value => normalizeLibrarySearch(value).includes(normalizedQuery));
 
     return true;
   });
@@ -205,7 +209,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
             </div>
 
             <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm">
-              <p className="text-[11px] text-slate-500 font-semibold">Geçici Olmayan Kapak</p>
+              <p className="text-[11px] text-slate-500 font-semibold">Gerçek Kapak</p>
               <p className="text-2xl font-bold font-serif-title text-emerald-600 dark:text-emerald-400">{withCoverCount}</p>
             </div>
 
@@ -220,8 +224,8 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
             </div>
 
             <div className="bg-white dark:bg-[#141414] p-4 rounded-2xl border border-black/5 dark:border-white/5 space-y-1 text-center shadow-sm col-span-2 md:col-span-1">
-              <p className="text-[11px] text-slate-500 font-semibold">Eksik Kapak</p>
-              <p className="text-2xl font-bold font-serif-title text-rose-600 dark:text-rose-400">{missingCount}</p>
+              <p className="text-[11px] text-slate-500 font-semibold">Gerçek Kapak Eksik</p>
+              <p className="text-2xl font-bold font-serif-title text-rose-600 dark:text-rose-400">{waitingCount}</p>
             </div>
           </div>
 
@@ -234,7 +238,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                   <span>Otomatik Kapak Bulma ve Tamamlama</span>
                 </h3>
                 <p className="text-xs text-white/80">
-                  <strong>{missingCount} eksik, {temporaryIds.size} geçici kapak.</strong> Önce bu cihazda kayıtlı kapakları ve PDF’lerin ilk sayfasını kullanın. Çevrimiçi tarama sıradaki 20 kitabı kontrol eder. ISBN zorunlu değil; eser ve yazar en az %80 eşleşmeli.
+                  <strong>{waitingCount} kitap gerçek kapak bekliyor ({temporaryIds.size} geçici tasarım).</strong> Önce bu cihazda kayıtlı kapakları ve PDF’lerin ilk sayfasını kullanın. Çevrimiçi tarama sıradaki 20 kitabı kontrol eder. ISBN zorunlu değil; eser ve yazar en az %80 eşleşmeli.
                 </p>
               </div>
 
@@ -293,7 +297,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                 onClick={() => setActiveFilter('missing')}
                 className={`px-3 py-1.5 rounded-lg transition-all ${activeFilter === 'missing' ? 'bg-[#742C3C] text-white shadow-sm' : 'text-slate-600 dark:text-slate-400'}`}
               >
-                Eksik Kapak ({missingCount})
+                Gerçek kapak eksik ({waitingCount})
               </button>
               <button
                 onClick={() => setActiveFilter('embedded')}
@@ -333,13 +337,14 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {filteredBooks.map(book => {
               const isMissing = isBookMissingCover(book);
+              const failed = isWaiting(book) && !isMissing && !temporaryIds.has(book.id);
               return (
                 <div 
                   key={book.id} 
                   className="bg-white dark:bg-[#141414] p-3 rounded-2xl border border-black/5 dark:border-white/5 flex items-center gap-3 shadow-sm hover:border-[#B79A63]/40 transition-all"
                 >
                   <div className="w-14 h-20 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 book-shadow book-spine-effect relative shrink-0">
-                    {book.coverUrl && !isMissing ? (
+                    {book.coverUrl && !isMissing && !failed ? (
                       <img src={book.coverUrl} alt={book.title} className="w-full h-full object-cover" />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center p-1 text-center bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63]">
@@ -361,7 +366,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                         book.coverSource === 'embedded' ? 'bg-amber-500/10 text-amber-600' :
                         'bg-blue-500/10 text-blue-600'
                       }`}>
-                        {isMissing ? 'Eksik Kapak' : temporaryIds.has(book.id) ? 'Geçici Kapak' : book.coverSource === 'embedded' ? 'Gömülü' : 'Bağlı kapak'}
+                        {isMissing ? 'Kapak yok' : failed ? 'Kapak açılmadı' : temporaryIds.has(book.id) ? 'Geçici Kapak' : book.coverSource === 'embedded' ? 'Gömülü' : 'Bağlı kapak'}
                       </span>
                       {book.isbn && (
                         <span className="text-[10px] text-slate-400 font-mono">ISBN: {book.isbn}</span>

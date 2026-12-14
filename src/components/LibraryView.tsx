@@ -1,3 +1,4 @@
+import { normalizeLibrarySearch } from '../lib/librarySearch';
 import React, { useState } from 'react';
 import { 
   BookOpen, Search, Filter, Grid, List, Plus, Star, BookCheck, Clock, 
@@ -41,6 +42,7 @@ export const LibraryView: React.FC = () => {
 
   const [activeStatusTab, setActiveStatusTab] = useState<BookStatus | 'all'>('all');
   const [viewMode, setViewMode] = useState<'shelf' | 'list'>('shelf');
+  const [onlyWaitingCovers, setOnlyWaitingCovers] = useState(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedTag, setSelectedTag] = useState<string>('all');
@@ -122,8 +124,11 @@ export const LibraryView: React.FC = () => {
   const shelfCoverSource = (book: UserBook) =>
     isBookMissingCover(book) || isTemporaryBookCover(book.coverUrl) ? undefined : book.coverUrl;
 
+  const normalizedSearchQuery = normalizeLibrarySearch(searchQuery);
+
   // Filtering Logic
   const filteredBooks = React.useMemo(() => userBooks.filter(book => {
+    if (onlyWaitingCovers && !booksWithoutRealCovers.has(book.id)) return false;
     if (activeStatusTab !== 'all' && book.status !== activeStatusTab) {
       return false;
     }
@@ -151,14 +156,10 @@ export const LibraryView: React.FC = () => {
       }
     }
 
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      const matchTitle = book.title.toLowerCase().includes(q);
-      const matchAuthor = book.author.toLowerCase().includes(q);
-      const matchCategory = book.category.toLowerCase().includes(q);
-      const matchTags = book.tags?.some(t => t.toLowerCase().includes(q));
-      const matchISBN = book.isbn?.toLowerCase().includes(q);
-      return matchTitle || matchAuthor || matchCategory || matchTags || matchISBN;
+    const q = normalizedSearchQuery;
+    if (q) {
+      return [book.title, book.author, book.category, book.subCategory, book.isbn, ...(book.tags || [])]
+        .some(value => normalizeLibrarySearch(value).includes(q));
     }
     return true;
   }).sort((a, b) => {
@@ -178,9 +179,9 @@ export const LibraryView: React.FC = () => {
       return b.id.localeCompare(a.id);
     }
     return timeB - timeA;
-  }), [userBooks, activeStatusTab, searchQuery, selectedCategory, selectedTag, sortBy, booksWithoutRealCovers]);
+  }), [userBooks, activeStatusTab, normalizedSearchQuery, selectedCategory, selectedTag, sortBy, booksWithoutRealCovers, onlyWaitingCovers]);
 
-  const viewKey = JSON.stringify([viewMode, activeStatusTab, searchQuery, selectedCategory, selectedTag, sortBy]);
+  const viewKey = JSON.stringify([viewMode, activeStatusTab, searchQuery, selectedCategory, selectedTag, sortBy, onlyWaitingCovers]);
   const [visibleWindow, setVisibleWindow] = useState({ key: '', size: BOOK_PAGE_SIZE });
   const limit = visibleWindow.key === viewKey ? visibleWindow.size : BOOK_PAGE_SIZE;
   const visibleBooks = filteredBooks.slice(0, limit);
@@ -357,6 +358,10 @@ export const LibraryView: React.FC = () => {
             </button>
           ))}
         </div>
+        <button type="button" aria-pressed={onlyWaitingCovers} onClick={() => setOnlyWaitingCovers(value => !value)}
+          className={`${secondary} ${focus} ${onlyWaitingCovers ? 'ring-2 ring-[#742C3C]/70 dark:ring-[#E6CA9C]/70' : ''}`}>
+          <ImageIcon aria-hidden="true" className="size-4" /> Gerçek kapak eksik ({booksWithoutRealCovers.size.toLocaleString('tr-TR')})
+        </button>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#D6C1B2]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
           <div className="dk-action-row flex items-center gap-1.5">
@@ -733,7 +738,8 @@ export const LibraryView: React.FC = () => {
 
       {/* COVER MANAGER MODAL */}
       <CoverManagerModal 
-        isOpen={showCoverManager} 
+        isOpen={showCoverManager}
+        waitingCoverIds={booksWithoutRealCovers} 
         onClose={() => setShowCoverManager(false)} 
       />
 
