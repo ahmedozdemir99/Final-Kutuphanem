@@ -1,14 +1,51 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import { createReadStream, readFileSync, readdirSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import type { Plugin } from 'vite';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+// PDF.js requests these named assets only for documents that need them
+// (embedded CJK text, standard fonts, JPX/JBIG2 scans, or ICC colours).
+function pdfResources(): Plugin {
+  const require = createRequire(import.meta.url);
+  const engineDir = path.dirname(require.resolve('pdfjs-dist/package.json'));
+  const sources = new Map<string, string>();
+  for (const folder of ['cmaps', 'standard_fonts', 'wasm', 'iccs']) {
+    const directory = path.join(engineDir, folder);
+    for (const file of readdirSync(directory, { withFileTypes: true })) {
+      if (file.isFile()) sources.set(`pdf-resources/${folder}/${file.name}`, path.join(directory, file.name));
+    }
+  }
+  return {
+    name: 'local-pdf-resources',
+    buildStart() {
+      if (this.meta.watchMode) return;
+      for (const [fileName, source] of sources) {
+        this.emitFile({ type: 'asset', fileName, source: readFileSync(source) });
+      }
+    },
+    configureServer(server) {
+      server.middlewares.use('/pdf-resources', (req, res, next) => {
+        const [requestPath] = (req.url || '').split('?');
+        const source = sources.get('pdf-resources' + requestPath);
+        if (!source) return next();
+        res.setHeader('Content-Type', source.endsWith('.wasm') ? 'application/wasm'
+          : source.endsWith('.js') ? 'text/javascript' : 'application/octet-stream');
+        createReadStream(source).pipe(res);
+      });
+    }
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(), 
       tailwindcss(),
+      pdfResources(),
       VitePWA({
         registerType: 'autoUpdate',
         injectRegister: null,
@@ -98,6 +135,7 @@ export default defineConfig(() => {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5MB limit
           importScripts: ['/notifications-sw.js'],
           globPatterns: ['**/*.{js,mjs,css,ico,png,svg,woff,woff2}'],
+          globIgnores: ['**/pdf-resources/**'],
           cleanupOutdatedCaches: true,
           clientsClaim: true,
           skipWaiting: true,

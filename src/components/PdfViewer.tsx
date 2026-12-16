@@ -1,11 +1,13 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { Loader2, FileText, Download, Eye, EyeOff, Sparkles, Move, Maximize2, Paperclip, ExternalLink, Crop, Lock, Search, X } from 'lucide-react';
-import { foldPdfSearchText, measurePdfMargins, pdfBitmapScale, type PdfCrop } from '../lib/pdfRendering';
+import { createPortal } from 'react-dom';
+import { Loader2, FileText, Download, Eye, EyeOff, Sparkles, Move, Maximize2, Paperclip, ExternalLink, Crop, Lock, Search, X, SlidersHorizontal } from 'lucide-react';
+import { foldPdfSearchText, measurePdfMargins, pdfBitmapScale, pdfPageHasVisibleInk, type PdfCrop } from '../lib/pdfRendering';
 
 interface PdfViewerProps {
   pdfUrl: string;
   pageNumber: number;
   onReplace?: () => void;
+  toolbarHost?: HTMLDivElement | null;
   onGoToPage?: (page: number) => void;
   zoomLocked?: boolean;
   onToggleZoomLock?: () => void;
@@ -26,6 +28,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   pdfUrl,
   pageNumber,
   onReplace,
+  toolbarHost,
   onGoToPage,
   zoomLocked = false,
   onToggleZoomLock,
@@ -45,6 +48,9 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [compatibility, setCompatibility] = useState(false);
+  const [blankPage, setBlankPage] = useState(false);
+  const [showTools, setShowTools] = useState(false);
   const [pdfDoc, setPdfDoc] = useState<any>(null);
   const [attempt, setAttempt] = useState(0);
   const [password, setPassword] = useState('');
@@ -152,7 +158,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         setPassword('');
         const { getDocument } = await import('../lib/pdfReaderEngine');
         if (!isMounted) return;
-        loadingTask = getDocument({ url: pdfUrl });
+        loadingTask = getDocument({
+          url: pdfUrl,
+          ...(compatibility ? { disableFontFace: true, useSystemFonts: false } : {})
+        });
         deadline = setTimeout(() => {
           if (!isMounted) return;
           setError('PDF belirtilen sürede yüklenemedi. Bağlantıyı kontrol edip yeniden deneyebilirsin.');
@@ -236,7 +245,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       clearTimeout(deadline);
       if (loadingTask) void loadingTask.destroy().catch(() => {});
     };
-  }, [pdfUrl, attempt]);
+  }, [pdfUrl, attempt, compatibility]);
 
   // Render Page to Canvas & Extract Text Content
   useEffect(() => {
@@ -271,12 +280,26 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
         // Large scanned pages can exhaust mobile canvas memory. Retry at a lower
         // bitmap resolution without changing the user's visual zoom.
+        setBlankPage(false);
         const draw = async (scale: number) => {
           const viewport = page.getViewport({ scale });
-          canvas.width = Math.max(1, Math.floor(viewport.width));
-          canvas.height = Math.max(1, Math.floor(viewport.height));
-          renderTask = page.render({canvas, canvasContext: ctx, viewport, background: '#fff'});
-          await renderTask.promise;
+          // Draw off-screen so Android cannot display an already-cleared canvas
+          // while the active page or fit zoom is changing.
+          const staging = document.createElement('canvas');
+          staging.width = Math.max(1, Math.floor(viewport.width));
+          staging.height = Math.max(1, Math.floor(viewport.height));
+          try {
+            const stagingContext = staging.getContext('2d', { alpha: false });
+            if (!stagingContext) throw new Error('Canvas unavailable');
+            renderTask = page.render({canvas: staging, canvasContext: stagingContext, viewport, background: '#fff'});
+            await renderTask.promise;
+            if (!isMounted) return;
+            canvas.width = staging.width;
+            canvas.height = staging.height;
+            ctx.drawImage(staging, 0, 0);
+          } finally {
+            staging.width = staging.height = 0;
+          }
         };
         try {
           await draw(preferredScale);
@@ -285,10 +308,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           await draw(preferredScale / 2);
         }
         if (!isMounted) return;
-        if (cropEnabled) {
+        const visible = pdfPageHasVisibleInk(canvas);
+        if (visible && cropEnabled) {
           try { setCrop(measurePdfMargins(canvas)); } catch { /* retain complete page */ }
         }
-        setLoading(false);
         setExtractedText('');
         onTextExtracted?.('');
 
@@ -302,11 +325,18 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             .trim();
           
           if (isMounted) {
+            if (!visible && pageTextStr && !compatibility) {
+              // The page has a text layer but produced no visible pixels.
+              // Reload once with font outlines instead of browser font loading.
+              setCompatibility(true);
+              return;
+            }
             setExtractedText(pageTextStr);
             onTextExtracted?.(pageTextStr);
+            setBlankPage(!visible);
           }
-        } catch (textErr) {
-          console.warn('Text extraction notice:', textErr);
+        } catch {
+          if (isMounted) setBlankPage(!visible);
         }
 
         if (isMounted) setLoading(false);
@@ -538,13 +568,18 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         </div>
       )}
 
-      {/* Floating Canvas Quick Controls (Gece Filtresi, Metin Katmanı, Dokunmatik İpucu, Tam Ekran) - Hidden in Fullscreen */}
-      {!isFullScreenMode && (
-        <div className="sticky top-2 z-10 flex flex-wrap items-center justify-center gap-2 mb-3 bg-white/90 dark:bg-black/90 backdrop-blur-md px-3 py-1.5 rounded-full shadow-lg border border-black/10 dark:border-white/10 text-xs">
+      {toolbarHost && !isFullScreenMode && createPortal(<>
+        <button type="button" aria-label="PDF araçları" aria-expanded={showTools} title="PDF araçları"
+          onClick={() => { setShowSearch(false); setShowTools(value => !value); }}
+          className="grid size-10 shrink-0 place-items-center rounded-lg text-[#742C3C] hover:bg-[#742C3C]/10 dark:text-[#E6CA9C]">
+          <SlidersHorizontal className="size-4" />
+        </button>
+        {showTools && <div aria-label="PDF araç seçenekleri"
+          className="absolute inset-x-0 top-full z-30 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-y border-[#742C3C]/20 bg-[#FFFCF6] px-3 py-2 text-xs shadow-md dark:bg-[#242024]">
           {/* Tam Ekran Okuma Modu Butonu */}
           {onToggleFullScreen && (
             <button
-              onClick={onToggleFullScreen}
+              onClick={() => { setShowTools(false); onToggleFullScreen(); }}
               className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#742C3C] hover:bg-[#5a222f] text-white shadow-xs transition-all active:scale-95"
               title="Tam Ekran Okuma Modu (F tuşu veya Çift Tıklama)"
             >
@@ -595,22 +630,16 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             <Lock className="size-3.5" /> Yakınlaştırmayı Kilitle
           </button>}
           {onGoToPage && <button type="button" aria-expanded={showSearch} onClick={() => {
+            setShowTools(false);
             if (showSearch) { searchGeneration.current++; setSearchNote(''); }
             setShowSearch(!showSearch);
           }} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 font-bold">
             <Search className="size-3.5" /> PDF’de Ara
           </button>}
 
-          {/* Pinch to Zoom Hint badge for mobile */}
-          <span className="hidden sm:inline-flex items-center gap-1 text-[10px] opacity-60 text-slate-600 dark:text-slate-400">
-            <Move className="w-3 h-3" />
-            <span>İki parmakla kıstırıp büyütün • Çift dokunarak sığdırın</span>
-          </span>
-        </div>
-      )}
-
+        </div>}
       {showSearch && onGoToPage && (
-        <section aria-label="PDF metin arama" className="sticky top-14 z-10 mb-3 w-full max-w-xl rounded-xl border border-current/15 bg-white p-3 shadow-lg dark:bg-[#242024]">
+        <section aria-label="PDF metin arama" className="absolute inset-x-2 top-full z-30 mx-auto w-auto max-w-xl rounded-b-xl border border-[#742C3C]/20 bg-[#FFFCF6] p-3 shadow-lg dark:bg-[#242024]">
           <form onSubmit={findInPdf} className="flex gap-2">
             <input type="search" value={query} onChange={event => {
               searchGeneration.current++;
@@ -632,8 +661,24 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         </section>
       )}
 
+      </>, toolbarHost)}
+
+      {blankPage && !loading && (
+        <section className="m-auto w-full max-w-2xl space-y-3 rounded-xl border border-current/15 px-4 py-5" aria-label="PDF sayfası görüntüleme durumu">
+          <p role="status" className="text-sm font-semibold">{extractedText ? 'Sayfa görsel olarak çizilemedi. Okunabilir metni aşağıda gösteriyorum.' : 'Bu sayfada görünür içerik bulunmadı.'}</p>
+          <div className="flex flex-wrap gap-2 text-sm">
+            <button type="button" className="rounded-lg border border-current/25 px-3 py-1.5"
+              onClick={() => { setCompatibility(true); setAttempt(value => value + 1); }}>Yeniden Çiz</button>
+            <a href={`${pdfUrl.split('#')[0]}#page=${pageNumber}`} target="_blank" rel="noopener noreferrer"
+              className="rounded-lg border border-current/25 px-3 py-1.5">PDF’yi Ayrı Aç</a>
+            {onGoToPage && pageNumber < (pdfDoc?.numPages ?? 0) && <button type="button"
+              onClick={() => onGoToPage(pageNumber + 1)} className="rounded-lg border border-current/25 px-3 py-1.5">Sonraki Sayfa</button>}
+          </div>
+          {extractedText && <p className="whitespace-pre-wrap select-text font-serif text-base leading-relaxed">{extractedText}</p>}
+        </section>
+      )}
       {/* PDF Canvas Container */}
-      <div className="min-w-fit flex flex-col items-center justify-center my-auto">
+      <div className={blankPage && !loading ? "hidden" : "min-w-fit flex flex-col items-center justify-center my-auto"}>
         <div className="overflow-hidden rounded-lg border border-black/10 shadow-2xl" style={crop && pageSize ? {
           width: pageSize.width * (1 - crop.left - crop.right),
           height: pageSize.height * (1 - crop.top - crop.bottom)

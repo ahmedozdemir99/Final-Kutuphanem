@@ -39,3 +39,23 @@ export function measurePdfMargins(canvas: HTMLCanvasElement): PdfCrop | null {
 
 export const foldPdfSearchText = (value: string) => value.toLocaleLowerCase('tr')
   .normalize('NFKD').replace(/\p{M}/gu, '').replace(/ı/g, 'i');
+
+/** Treat an all-white result as undecided, not as a successfully displayed page. */
+export function pdfPageHasVisibleInk(canvas: HTMLCanvasElement): boolean {
+  const thumb = document.createElement('canvas');
+  const scale = Math.min(1, 900 / Math.max(canvas.width, canvas.height));
+  const width = thumb.width = Math.max(1, Math.round(canvas.width * scale));
+  const height = thumb.height = Math.max(1, Math.round(canvas.height * scale));
+  const ctx = thumb.getContext('2d', { willReadFrequently: true });
+  // If the raster cannot be sampled, don't replace a potentially valid page.
+  if (!ctx) return true;
+  try {
+    ctx.drawImage(canvas, 0, 0, width, height);
+    const data = ctx.getImageData(0, 0, width, height).data;
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] > 10 && Math.min(data[i], data[i + 1], data[i + 2]) < 242) return true;
+    }
+    return false;
+  } catch { return true; }
+  finally { thumb.width = thumb.height = 0; }
+}

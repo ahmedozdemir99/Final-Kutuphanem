@@ -57,6 +57,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   const { userProfile, attachBookFile } = useApp();
   const [activeBook, setActiveBook] = useState<UserBook>(book);
 
+  const [pdfToolsHost, setPdfToolsHost] = useState<HTMLDivElement | null>(null);
   const [fileResolved, setFileResolved] = useState(false);
   const [fileUnavailable, setFileUnavailable] = useState(false);
   const fileChangeRevision = useRef(0);
@@ -606,7 +607,17 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
       {/* Top Controls Bar (Hidden in Zen / Fullscreen Reading Mode) */}
       {!isZenMode && (
-        <div className="flex flex-wrap gap-y-1.5 items-center justify-between px-3 sm:px-4 py-2.5 border-b border-black/10 dark:border-white/10 shrink-0 bg-white/75 dark:bg-black/65 backdrop-blur-md z-30 transition-all">
+        <div className="relative flex flex-wrap gap-y-1.5 items-center justify-between px-2.5 sm:px-4 py-2 border-b border-black/10 dark:border-white/10 shrink-0 bg-[#FFFCF6] dark:bg-[#1F191D] z-30">
+          {/* Left: Close & Book Title */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <button
+              onClick={handleClose}
+              className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+              title="Kapat ve Kaldığım Yeri Kaydet (Esc)"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
             {/* Attach PDF File Button */}
             <button
               type="button"
@@ -617,16 +628,6 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               title={activeBook.fileStorageUrl ? 'PDF / EPUB Dosyasını Değiştir' : 'PDF veya EPUB Dosyası Yükle'}
             >
               <Paperclip className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
-            </button>
-
-          {/* Left: Close & Book Title */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button 
-              onClick={handleClose}
-              className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-              title="Kapat ve Kaldığım Yeri Kaydet (Esc)"
-            >
-              <X className="w-5 h-5" />
             </button>
 
             <div className="hidden sm:block">
@@ -727,9 +728,10 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
             )}
 
             {/* Gece / Fildişi / Sepya Modu Seçici */}
-            <div className="relative">
-              <button 
-                onClick={() => setShowThemeMenu(!showThemeMenu)}
+            <div className="static sm:relative">
+              <button
+                aria-expanded={showThemeMenu}
+                onClick={() => { setShowVoiceMenu(false); setShowThemeMenu(!showThemeMenu); }}
                 className={`p-2 rounded-xl transition-all flex items-center gap-1 ${
                   readerTheme === 'dark' 
                     ? 'bg-black/20 text-amber-400 border border-amber-400/30' 
@@ -752,7 +754,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               {showThemeMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowThemeMenu(false)} />
-                  <div className="absolute right-0 mt-2 w-48 rounded-2xl bg-white dark:bg-[#1E1E1E] shadow-2xl border border-black/10 dark:border-white/10 p-2 z-50 space-y-1 animate-in fade-in zoom-in-95">
+                  <div role="dialog" aria-label="Okuma teması" className="absolute inset-x-2 top-full mt-1 sm:inset-x-auto sm:right-0 sm:w-48 rounded-xl bg-white dark:bg-[#1E1E1E] shadow-2xl border border-black/10 dark:border-white/10 p-2 z-50 space-y-1 animate-in fade-in zoom-in-95">
                     <button
                       onClick={() => handleThemeChange('ivory')}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between ${
@@ -788,9 +790,10 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
             </div>
 
             {/* Sesli Okuma ve 6 Gerçekçi Ses Seçenekleri (3 Erkek & 3 Kadın) */}
-            <div className="relative">
-              <button 
-                onClick={() => setShowVoiceMenu(!showVoiceMenu)}
+            <div className="static sm:relative">
+              <button
+                aria-expanded={showVoiceMenu}
+                onClick={() => { setShowThemeMenu(false); setShowVoiceMenu(!showVoiceMenu); }}
                 className={`p-2 rounded-xl transition-all flex items-center gap-1.5 ${
                   isPlayingVoice 
                     ? 'bg-[#742C3C] text-amber-200 ring-2 ring-amber-400 shadow-md animate-pulse' 
@@ -812,14 +815,14 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               {showVoiceMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowVoiceMenu(false)} />
-                  <div className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl bg-[#FFFCF6] dark:bg-[#221B1D] shadow-2xl border border-[#A78254]/25 dark:border-[#C2A06E]/25 p-3 z-50 space-y-2.5 animate-in fade-in zoom-in-95">
+                  <div role="dialog" aria-label="Ses seçenekleri" className="absolute inset-x-2 top-full mt-1 max-h-[min(65dvh,29rem)] overflow-y-auto sm:inset-x-auto sm:right-0 sm:w-80 rounded-xl bg-[#FFFCF6] dark:bg-[#221B1D] shadow-2xl border border-[#A78254]/25 dark:border-[#C2A06E]/25 p-3 z-50 space-y-2.5 animate-in fade-in zoom-in-95">
                     
                     {/* Header & Quick Play/Stop Action */}
                     <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
                       <div className="flex items-center gap-1.5">
                         <Sparkles className="w-4 h-4 text-[#B79A63]" />
                         <h4 className="font-serif-title font-bold text-xs text-[#742C3C] dark:text-[#E8DCC4]">
-                          Ses Motoru (3 Erkek & 3 Kadın)
+                          Ses seçenekleri
                         </h4>
                       </div>
                       <button
@@ -936,6 +939,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
             >
               <BookOpen className="w-4 h-4" />
             </button>
+            {activeBook.fileType === 'pdf' && <div ref={setPdfToolsHost} className="shrink-0" />}
           </div>
         </div>
       )}
@@ -1079,6 +1083,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
             <div className="w-full h-full flex flex-col overflow-hidden">
               <PdfViewer
                 key={activeBook.fileStorageUrl}
+                toolbarHost={pdfToolsHost}
                 onReplace={() => fileInputRef.current?.click()}
                 onGoToPage={page => setCurrentPage(Math.max(1, Math.min(page, totalPages)))}
                 zoomLocked={zoomLocked}
