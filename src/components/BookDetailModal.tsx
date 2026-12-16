@@ -9,6 +9,7 @@ import { BookCoverImage } from './BookCoverImage';
 import { ChapterAnalysisModal } from './ChapterAnalysisModal';
 import { quotationColor } from '../lib/quotationColor';
 import { notifyAppToast } from '../lib/appToast';
+import { BookFileButton } from './BookFileButton';
 
 interface BookDetailModalProps {
   book: UserBook | null;
@@ -21,7 +22,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
     updateBookStatus,
     updateBookCover,
     setActiveBookForReader,
-    attachBookFile,
     updateBookTags,
     quotations,
     addQuotation,
@@ -93,18 +93,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
     setInlineQuotePage('');
     setInlineQuoteNote('');
     setShowAddQuoteForm(false);
-  };
-
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      try {
-        await attachBookFile(currentBook.id, file);
-      } catch (err) {
-        console.error('File attach error:', err);
-        notifyAppToast(err instanceof Error ? err.message : 'Dosya bağlanamadı. Geçerli bir PDF veya EPUB seçtiğinizden emin olun.', 'error');
-      }
-    }
   };
 
   const bookProg = Math.round((currentBook.currentPage / Math.max(1, currentBook.totalPages)) * 100);
@@ -355,16 +343,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                 <span>Okuyucuda Aç</span>
               </button>
 
-              <label className="cursor-pointer w-full min-h-12 py-2 px-2 rounded-xl bg-[#E9F5EE] text-[#155E43] hover:bg-[#D9EFE2] dark:bg-[#1B2E25] dark:text-[#8FD7B7] dark:hover:bg-[#233B30] text-xs font-bold transition-colors flex items-center justify-center gap-1.5 border border-[#B0D6C0] dark:border-[#3B614F]">
-                <Paperclip className="w-3.5 h-3.5 shrink-0" />
-                <span>{currentBook.fileStorageUrl ? 'Dosya Bağlı' : 'PDF / EPUB Bağla'}</span>
-                <input 
-                  type="file"
-                  accept=".pdf,.epub"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-              </label>
+              <BookFileButton book={currentBook} />
             </div>
           </div>
         </div>

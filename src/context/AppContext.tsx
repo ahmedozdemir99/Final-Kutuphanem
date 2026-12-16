@@ -927,6 +927,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     void requestPersistentStorage().then(setStoragePersisted);
     const fileType = /\.epub$/i.test(fileBlob.name) ? 'epub' : 'pdf';
+    if (fileType === 'pdf' && !(await fileBlob.slice(0, 1024).text()).includes('%PDF-')) {
+      throw new Error('Bu dosya geçerli bir PDF değil. Varsa eski bağlantı korunuyor.');
+    }
     const objectUrl = await saveBookFileToIDB(bookId, fileBlob, fileBlob.name, fileType);
     
     setUserBooks(prev => prev.map(b => {

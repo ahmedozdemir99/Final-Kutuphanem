@@ -12,7 +12,7 @@ import { BookCoverImage } from './BookCoverImage';
 import { PhonePdfFolderPanel } from './PhonePdfFolderPanel';
 import { isBookMissingCover } from '../lib/coverFetcher';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
-import { notifyAppToast } from '../lib/appToast';
+import { BookFileButton } from './BookFileButton';
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#742C3C] dark:focus-visible:outline-[#E6CA9C]';
 const secondary = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#742C3C]/20 px-2.5 text-xs font-semibold text-[#742C3C] hover:bg-[#742C3C]/5 dark:border-[#B79A63]/30 dark:text-[#E6CA9C] dark:hover:bg-white/5 sm:px-3';
@@ -30,7 +30,7 @@ const statusTone = (status: BookStatus) => {
     default: return 'text-[#1C4E78] dark:text-[#9AC8EE]';
   }
 };
-const BOOK_PAGE_SIZE = 48;
+const BOOK_PAGE_SIZE = 24;
 
 export const LibraryView: React.FC = () => {
   const { 
@@ -40,7 +40,6 @@ export const LibraryView: React.FC = () => {
     updateBookCover,
     updateBookTags,
     setActiveBookForReader,
-    attachBookFile,
     reviews,
     quotations,
     addQuotation,
@@ -284,34 +283,12 @@ export const LibraryView: React.FC = () => {
     }));
   };
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, bookId: string) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      try {
-        const fileType = /\.epub$/i.test(file.name) ? 'epub' : 'pdf';
-        const objectUrl = await attachBookFile(bookId, file);
-        
-        if (selectedBookForDetail && selectedBookForDetail.id === bookId) {
-          setSelectedBookForDetail({
-            ...selectedBookForDetail,
-            fileStorageUrl: objectUrl,
-            fileType: fileType as 'pdf' | 'epub',
-            fileName: file.name
-          });
-        }
-      } catch (err) {
-        console.error('File attach error:', err);
-        notifyAppToast('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.', 'error');
-      }
-    }
-  };
-
   const counts = React.useMemo(() => {
     const result: Record<BookStatus | 'all', number> = { all: userBooks.length, reading: 0, completed: 0, paused: 0, want_to_read: 0 };
     for (const book of userBooks) result[book.status] += 1;
     return result;
   }, [userBooks]);
-  const activeFilters = Number(selectedCategory !== 'all') + Number(selectedTag !== 'all') + Number(sortBy !== 'recent');
+  const activeFilters = Number(selectedCategory !== 'all') + Number(selectedTag !== 'all') + Number(sortBy !== 'recent') + Number(onlyWaitingCovers);
 
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
@@ -367,10 +344,6 @@ export const LibraryView: React.FC = () => {
             </button>
           ))}
         </div>
-        <button type="button" data-action-color="gold" aria-pressed={onlyWaitingCovers} onClick={() => setOnlyWaitingCovers(value => !value)}
-          className={`w-full justify-center sm:w-auto ${secondary} ${focus} ${onlyWaitingCovers ? 'ring-2 ring-[#8D5915]/80 dark:ring-[#ECC682]/80' : ''}`}>
-          <ImageIcon aria-hidden="true" className="size-4" /> Gerçek kapak eksik ({booksWithoutRealCovers.size.toLocaleString('tr-TR')})
-        </button>
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5">
           <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#D6C1B2]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
           <div className="dk-action-row flex items-center gap-1.5">
@@ -388,6 +361,11 @@ export const LibraryView: React.FC = () => {
           </div>
         </div>
         <div id="library-extra-filters" hidden={!showFilters} className="rounded-xl border border-[#742C3C]/15 bg-[#FCF6EC] p-3 dark:border-[#B79A63]/25 dark:bg-[#251D20]">
+          <label className="mb-2 flex min-h-10 items-center gap-2 text-xs font-semibold">
+            <input type="checkbox" checked={onlyWaitingCovers} onChange={event => setOnlyWaitingCovers(event.target.checked)} className="size-4 accent-[#742C3C]" />
+            Yalnızca kapağı eksik olanlar
+          </label>
+
           <div className="grid min-w-0 gap-2 sm:grid-cols-3">
             <label className="grid min-w-0 gap-1 text-xs font-medium">Kategori
               <select aria-label="Kategori" value={selectedCategory} onChange={event => setSelectedCategory(event.target.value)} className={`${field} ${focus}`}>
@@ -408,7 +386,7 @@ export const LibraryView: React.FC = () => {
               </select>
             </label>
           </div>
-          {activeFilters > 0 && <button type="button" onClick={() => { setSelectedCategory('all'); setSelectedTag('all'); setSortBy('recent'); }}
+          {activeFilters > 0 && <button type="button" onClick={() => { setSelectedCategory('all'); setSelectedTag('all'); setSortBy('recent'); setOnlyWaitingCovers(false); }}
             className={`mt-2 min-h-11 rounded-lg px-2 text-xs font-semibold text-[#742C3C] underline dark:text-[#E6CA9C] ${focus}`}>Filtreleri temizle</button>}
         </div>
       </section>
@@ -429,11 +407,11 @@ export const LibraryView: React.FC = () => {
           {visibleBooks.map(book => {
             const progress = Math.min(100, Math.max(0, Math.round(100 * book.currentPage / (book.totalPages || 1))));
             return (
-              <li key={book.id} className="group relative min-w-0 rounded-xl border border-[#A78254]/20 bg-[#FCF6EC] p-1.5 shadow-[0_2px_7px_#492c2410] hover:border-[#A78254]/45 sm:p-2 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:hover:border-[#B79A63]/45">
+              <li key={book.id} className="group relative flex min-w-0 flex-col rounded-xl border border-[#A78254]/20 bg-[#FCF6EC] p-1.5 shadow-[0_2px_7px_#492c2410] hover:border-[#A78254]/45 sm:p-2 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:hover:border-[#B79A63]/45">
                 <button type="button" onClick={() => setSelectedBookForDetail(book)} aria-label={`${book.title}, ${book.author} – ayrıntılar`}
-                  className={`flex h-full w-full min-w-0 flex-col rounded-lg text-left ${focus}`}>
+                  className={`flex w-full min-w-0 flex-col rounded-lg text-left ${focus}`}>
                   <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-md bg-[#ECDDCF] dark:bg-[#382A2E]">
-                    <BookCoverImage src={shelfCoverSource(book)} alt="" title={book.title} author={book.author} category={book.category}
+                    <BookCoverImage deferLoad src={shelfCoverSource(book)} alt="" title={book.title} author={book.author} category={book.category}
                       onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)}
                       isMultiVolume={book.isMultiVolume} volumeNumber={book.volumeNumber}
                       progressPercent={progress} isCompleted={book.status === 'completed' || progress >= 100} />
@@ -450,6 +428,7 @@ export const LibraryView: React.FC = () => {
                     </span>
                   </span>
                 </button>
+                <BookFileButton book={book} compact />
               </li>
             );
           })}
@@ -469,7 +448,7 @@ export const LibraryView: React.FC = () => {
                     className={`flex min-w-0 flex-1 items-center gap-3 text-left ${focus}`}
                   >
                     <span className="block w-11 h-16 overflow-hidden rounded-md bg-[#ECDDCF] shrink-0 dark:bg-[#382A2E]">
-                      <BookCoverImage src={shelfCoverSource(book)} alt="" title={book.title} category={book.category}
+                      <BookCoverImage deferLoad src={shelfCoverSource(book)} alt="" title={book.title} category={book.category}
                         onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)} compact />
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
@@ -489,6 +468,7 @@ export const LibraryView: React.FC = () => {
                     </div>
                   </button>
                   <div className="flex shrink-0 flex-col gap-1.5">
+                    <BookFileButton book={book} compact iconOnly />
                     <button
                       type="button"
                       onClick={() => setActiveBookForReader(book)}
@@ -536,7 +516,7 @@ export const LibraryView: React.FC = () => {
                           className={`group flex min-h-11 items-center gap-3 rounded-lg text-left ${focus}`}
                         >
                           <span className="block w-9 h-12 overflow-hidden rounded bg-[#ECDDCF] shrink-0 dark:bg-[#382A2E]">
-                            <BookCoverImage src={shelfCoverSource(book)} alt="" title={book.title} category={book.category}
+                            <BookCoverImage deferLoad src={shelfCoverSource(book)} alt="" title={book.title} category={book.category}
                               onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)} compact />
                           </span>
                           <div>
@@ -572,23 +552,7 @@ export const LibraryView: React.FC = () => {
                       </td>
 
                       <td className="px-4 py-3">
-                        {book.fileStorageUrl ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
-                            <Paperclip className="w-3.5 h-3.5" />
-                            {book.fileType?.toUpperCase()}
-                          </span>
-                        ) : (
-                          <label className="cursor-pointer text-[11px] text-[#742C3C] dark:text-[#E6CA9C] hover:underline flex items-center gap-1">
-                            <FileUp className="w-3.5 h-3.5" />
-                            <span>Dosya Bağla</span>
-                            <input 
-                              type="file" 
-                              accept=".pdf,.epub" 
-                              onChange={e => handleFileUpload(e, book.id)} 
-                              className="hidden" 
-                            />
-                          </label>
-                        )}
+                        <BookFileButton book={book} />
                       </td>
 
                       <td className="px-4 py-3 text-right space-x-1">

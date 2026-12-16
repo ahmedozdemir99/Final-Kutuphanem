@@ -16,14 +16,10 @@ export async function recoverCoverFromAttachedPdf(book: UserBook): Promise<strin
 
 export async function renderPdfFirstPageAsCover(blob: Blob): Promise<string | null> {
   if (blob.size < 5 || blob.size > 128 * 1024 * 1024) return null;
-  const [pdf, worker] = await Promise.all([
-    import('pdfjs-dist'),
-    import('pdfjs-dist/build/pdf.worker.min.mjs?url')
-  ]);
-  pdf.GlobalWorkerOptions.workerSrc ||= worker.default;
+  const { getDocument } = await import('./pdfReaderEngine');
   const bytes = new Uint8Array(await blob.arrayBuffer());
   if (new TextDecoder().decode(bytes.subarray(0, 5)) !== '%PDF-') return null;
-  const task = pdf.getDocument({ data: bytes, enableXfa: false });
+  const task = getDocument({ data: bytes, enableXfa: false });
   let timeout: ReturnType<typeof setTimeout> | undefined;
   let render: {cancel():void} | undefined;
   let canvas: HTMLCanvasElement | undefined;

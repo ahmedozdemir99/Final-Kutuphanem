@@ -9,7 +9,8 @@ import { UserBook } from '../types';
 import { PdfViewer } from './PdfViewer';
 import { EpubViewer } from './EpubViewer';
 import { readLocalBookFile } from '../lib/bookMedia';
-import { openPhonePdf } from '../lib/phonePdfFolder';
+import { getBookFileFromIDB } from '../lib/indexedDb';
+import { listPhonePdfBookIds, openPhonePdf } from '../lib/phonePdfFolder';
 import { useApp } from '../context/AppContext';
 import { VOICE_PRESETS, speakVoiceText, stopAllSpeech, VoicePreset } from '../lib/speechEngine';
 import { notifyAppToast } from '../lib/appToast';
@@ -32,6 +33,14 @@ const loadBookBookmarks = (bookId: string): number[] => {
   }
 };
 
+function getLockedZoom(bookId: string) {
+  try {
+    const stored = Number(localStorage.getItem(`dk_pdf_locked_zoom_${bookId}`));
+    if (Number.isFinite(stored) && stored >= 50 && stored <= 350) return stored;
+  } catch {}
+  return null;
+}
+
 interface ReaderModalProps {
   book: UserBook;
   onClose: () => void;
@@ -48,14 +57,27 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   const { userProfile, attachBookFile } = useApp();
   const [activeBook, setActiveBook] = useState<UserBook>(book);
 
+  const [fileResolved, setFileResolved] = useState(false);
+  const [fileUnavailable, setFileUnavailable] = useState(false);
+  const fileChangeRevision = useRef(0);
+  const pageClampedTo = useRef<number | null>(null);
+
   // Auto-restore fresh blob object URL from IndexedDB on mount
   useEffect(() => {
     let isMounted = true;
     let restoredUrl: string | undefined;
+    const revision = fileChangeRevision.current;
+    setFileResolved(false);
+    setFileUnavailable(false);
     async function restoreBookFile() {
-      const idbFile = await openPhonePdf(book.id) ?? await readLocalBookFile(book);
-      if (!isMounted && idbFile) { URL.revokeObjectURL(idbFile.objectUrl); return; }
-      if (idbFile && isMounted) {
+      // An explicit attachment must win over a folder match for the same book.
+      const idbFile = await getBookFileFromIDB(book.id) ?? await openPhonePdf(book.id) ?? await readLocalBookFile(book);
+      const folderLinked = !idbFile && await listPhonePdfBookIds().then(ids => ids.has(book.id)).catch(() => false);
+      if (!isMounted || revision !== fileChangeRevision.current) {
+        if (idbFile) URL.revokeObjectURL(idbFile.objectUrl);
+        return;
+      }
+      if (idbFile) {
         restoredUrl = idbFile.objectUrl;
         setActiveBook(prev => ({
           ...prev,
@@ -63,9 +85,12 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
           fileName: idbFile.fileName,
           fileType: idbFile.fileType
         }));
+      } else if (book.fileStorageUrl?.startsWith('blob:') || (!book.fileStorageUrl && (book.fileName || folderLinked))) {
+        setFileUnavailable(true);
       }
+      setFileResolved(true);
     }
-    restoreBookFile();
+    void restoreBookFile().catch(() => { if (isMounted && revision === fileChangeRevision.current) { setFileUnavailable(true); setFileResolved(true); } });
     return () => { isMounted = false; if (restoredUrl) URL.revokeObjectURL(restoredUrl); };
   }, [book.id]);
 
@@ -85,6 +110,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   
   // Sync page, outline, and bookmarks when switching to a different book
   useEffect(() => {
+    pageClampedTo.current = null;
     setActiveBook(book);
     setDocumentOutline([]);
     setCurrentPage(getInitialPage());
@@ -94,7 +120,12 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   const [totalPages, setTotalPages] = useState<number>(() => Math.max(book.totalPages || 100, getInitialPage()));
   
   // PDF Zoom level & Dimensions
-  const [zoomLevel, setZoomLevel] = useState<number>(100);
+  const [zoomLevel, setZoomLevel] = useState(() => getLockedZoom(book.id) ?? 100);
+  const [zoomLocked, setZoomLocked] = useState(() => getLockedZoom(book.id) !== null);
+  useEffect(() => {
+    if (!zoomLocked) return;
+    try { localStorage.setItem(`dk_pdf_locked_zoom_${book.id}`, String(zoomLevel)); } catch {}
+  }, [book.id, zoomLocked, zoomLevel]);
   const [pdfDimensions, setPdfDimensions] = useState<{ width: number; height: number } | null>(null);
   const [hasAutoFitted, setHasAutoFitted] = useState<boolean>(false);
 
@@ -168,7 +199,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       textToRead = currentPageText.trim();
     } else if (activeBook.fileStorageUrl && activeBook.fileType === 'pdf') {
       try {
-        const pdfjs = await import('pdfjs-dist');
+        const pdfjs = await import('../lib/pdfReaderEngine');
         const loadingTask = pdfjs.getDocument({ url: activeBook.fileStorageUrl });
         const pdf = await loadingTask.promise;
         const page = await pdf.getPage(currentPage);
@@ -222,7 +253,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
     setPdfDimensions({ width, height });
 
     // On initial open: automatically fit the book to full screen dimensions
-    if (!hasAutoFitted && width > 0 && height > 0) {
+    if (!zoomLocked && !hasAutoFitted && width > 0 && height > 0) {
       const containerW = contentAreaRef.current?.clientWidth || window.innerWidth;
       const containerH = contentAreaRef.current?.clientHeight || window.innerHeight;
 
@@ -241,7 +272,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       setZoomLevel(optimalZoom);
       setHasAutoFitted(true);
     }
-  }, [hasAutoFitted]);
+  }, [hasAutoFitted, zoomLocked]);
 
   // Persist theme changes
   const handleThemeChange = (newTheme: 'ivory' | 'dark' | 'sepia') => {
@@ -255,6 +286,8 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   // Sync page change back to parent and storage instantly
   useEffect(() => {
     setCurrentPageText('');
+    if (pageClampedTo.current === currentPage) return;
+    pageClampedTo.current = null;
     try {
       localStorage.setItem(`dk_last_page_${activeBook.id}`, String(currentPage));
     } catch {}
@@ -263,13 +296,15 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
   const handleClose = () => {
     stopAllSpeech();
-    try {
-      localStorage.setItem(`dk_last_page_${activeBook.id}`, String(currentPage));
-    } catch {}
+    if (pageClampedTo.current !== currentPage && !fileUnavailable) {
+      try {
+        localStorage.setItem(`dk_last_page_${activeBook.id}`, String(currentPage));
+      } catch {}
+      onUpdatePage(activeBook.id, currentPage);
+    }
     if (typeof document !== 'undefined' && document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
-    onUpdatePage(activeBook.id, currentPage);
     onClose();
   };
 
@@ -504,12 +539,19 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   // Direct PDF/EPUB file attachment from reader
   const handleDirectFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
+    e.currentTarget.value = "";
+    if (!file || isUploadingPdf) return;
     try {
       setIsUploadingPdf(true);
       const objectUrl = await attachBookFile(activeBook.id, file);
       const fileType = /\.epub$/i.test(file.name) ? 'epub' : 'pdf';
+      fileChangeRevision.current++;
+      setFileResolved(true);
+      setFileUnavailable(false);
+      setCurrentPageText("");
+      setHasAutoFitted(false);
       setDocumentOutline([]);
+      notifyAppToast(activeBook.fileName || activeBook.fileStorageUrl ? 'Dosya değiştirildi.' : 'Dosya kitaba bağlandı.', 'success');
       setActiveBook(prev => ({
         ...prev,
         fileStorageUrl: objectUrl,
@@ -518,7 +560,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       }));
     } catch (err) {
       console.error('File attach error:', err);
-      notifyAppToast('Dosya bu cihazda kaydedilemedi. Geçerli bir PDF veya EPUB seçtiğinizden ve tarayıcıda boş depolama alanı olduğundan emin olun.', 'error');
+      notifyAppToast(err instanceof Error ? err.message : 'Dosya bu cihazda kaydedilemedi. Varsa eski bağlantı korunuyor.', 'error');
     } finally {
       setIsUploadingPdf(false);
     }
@@ -564,7 +606,19 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
       {/* Top Controls Bar (Hidden in Zen / Fullscreen Reading Mode) */}
       {!isZenMode && (
-        <div className="flex items-center justify-between px-3 sm:px-4 py-2.5 border-b border-black/10 dark:border-white/10 shrink-0 bg-white/75 dark:bg-black/65 backdrop-blur-md z-30 transition-all">
+        <div className="flex flex-wrap gap-y-1.5 items-center justify-between px-3 sm:px-4 py-2.5 border-b border-black/10 dark:border-white/10 shrink-0 bg-white/75 dark:bg-black/65 backdrop-blur-md z-30 transition-all">
+            {/* Attach PDF File Button */}
+            <button
+              type="button"
+              disabled={isUploadingPdf}
+              aria-label="PDF / EPUB dosyasını bağla veya değiştir"
+              onClick={() => fileInputRef.current?.click()}
+              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#742C3C]/25 bg-[#742C3C]/10 hover:bg-[#742C3C]/15 disabled:opacity-50 dark:border-[#B79A63]/40 dark:bg-[#B79A63]/15"
+              title={activeBook.fileStorageUrl ? 'PDF / EPUB Dosyasını Değiştir' : 'PDF veya EPUB Dosyası Yükle'}
+            >
+              <Paperclip className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
+            </button>
+
           {/* Left: Close & Book Title */}
           <div className="flex items-center gap-2 sm:gap-3">
             <button 
@@ -861,15 +915,6 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               )}
             </div>
 
-            {/* Attach PDF File Button */}
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
-              title={activeBook.fileStorageUrl ? 'PDF / EPUB Dosyasını Değiştir' : 'PDF veya EPUB Dosyası Yükle'}
-            >
-              <Paperclip className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
-            </button>
-
             {/* Bookmark Button */}
             <button 
               onClick={toggleBookmark}
@@ -1019,10 +1064,30 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
           onTouchStart={handleContentTouchStart}
           className="flex-1 overflow-hidden relative flex justify-center items-stretch w-full h-full"
         >
-          {activeBook.fileStorageUrl && activeBook.fileType === 'pdf' ? (
+          {!fileResolved ? (
+            <p role="status" className="m-auto px-4 py-6 text-center text-sm">Kitap dosyası açılıyor…</p>
+          ) : fileUnavailable ? (
+            <div role="alert" className="m-auto max-w-md space-y-3 px-5 text-center">
+              <p className="font-semibold">Bağlı dosya bu cihazda okunamadı.</p>
+              <p className="text-sm">Dosya taşınmış olabilir veya klasör izni kapanmış olabilir. Aynı dosyayı ya da yeni baskıyı yeniden seçebilirsin.</p>
+              <button type="button" disabled={isUploadingPdf} onClick={() => fileInputRef.current?.click()} className="mx-auto inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#742C3C] px-4 text-sm font-semibold text-white">
+                <Paperclip className="size-4" /> Dosya Seç
+              </button>
+            </div>
+          ) : activeBook.fileStorageUrl && activeBook.fileType === 'pdf' ? (
             /* Upgraded Canvas PDF Viewer - Two-Finger Pinch Zoom + Auto-Fit */
             <div className="w-full h-full flex flex-col overflow-hidden">
-              <PdfViewer 
+              <PdfViewer
+                key={activeBook.fileStorageUrl}
+                onReplace={() => fileInputRef.current?.click()}
+                onGoToPage={page => setCurrentPage(Math.max(1, Math.min(page, totalPages)))}
+                zoomLocked={zoomLocked}
+                onToggleZoomLock={() => {
+                  if (zoomLocked) {
+                    try { localStorage.removeItem(`dk_pdf_locked_zoom_${book.id}`); } catch {}
+                  }
+                  setZoomLocked(!zoomLocked);
+                }}
                 pdfUrl={activeBook.fileStorageUrl}
                 pageNumber={currentPage}
                 zoomScale={zoomLevel / 100}
@@ -1038,6 +1103,12 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                 onTotalPagesLoaded={(total) => {
                   if (total && total !== totalPages) {
                     setTotalPages(total);
+                    if (currentPage > total) {
+                      // A shorter edition may display its last page without replacing
+                      // the saved reading position until the reader navigates.
+                      pageClampedTo.current = total;
+                      setCurrentPage(total);
+                    }
                   }
                 }}
               />

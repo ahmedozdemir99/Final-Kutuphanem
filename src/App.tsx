@@ -166,7 +166,7 @@ function MainAppContent() {
 
   const handleSelectTab = (id: MainTab) => {
     setIsMobileMenuOpen(false);
-    setActiveTab(id);
+    React.startTransition(() => setActiveTab(id));
   };
 
   return (
@@ -335,24 +335,16 @@ function MainAppContent() {
       <AppToastHost />
 
       {/* Mobile Secondary Navigation Drawer (Arşiv, İstatistik, Profil ve Yedekleme) */}
-      <AnimatePresence>
         {isMobileMenuOpen && (
           <>
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
+            <div
               onClick={() => setIsMobileMenuOpen(false)}
-              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[1px] lg:hidden"
+              className="fixed inset-0 z-40 bg-black/40 lg:hidden"
               aria-hidden="true"
             />
-            <motion.div
+            <div
               role="dialog"
               aria-label="Diğer sayfalar"
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 16 }}
-              transition={{ duration: 0.18 }}
               className="fixed inset-x-3 bottom-[calc(var(--dk-bottom-nav)+0.5rem)] z-50 rounded-2xl border border-[#A78254]/30 bg-[#FFFCF6] p-2.5 shadow-2xl dark:border-[#C2A06E]/30 dark:bg-[#221B1D] lg:hidden"
             >
               <div className="mb-1.5 flex items-center justify-between px-2 pt-0.5">
@@ -403,10 +395,9 @@ function MainAppContent() {
                   );
                 })}
               </div>
-            </motion.div>
+            </div>
           </>
         )}
-      </AnimatePresence>
 
       <SectionNavigation
         current={activeTab}

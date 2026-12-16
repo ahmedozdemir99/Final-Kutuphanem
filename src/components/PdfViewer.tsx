@@ -1,20 +1,14 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { Loader2, FileText, Download, Eye, EyeOff, Sparkles, ZoomIn, ZoomOut, Move, Maximize2, Minimize2 } from 'lucide-react';
-
-// Configure matching worker
-try {
-  if (typeof window !== 'undefined') {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl || `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
-  }
-} catch {
-  // fallback if needed
-}
+import { Loader2, FileText, Download, Eye, EyeOff, Sparkles, Move, Maximize2, Paperclip, ExternalLink, Crop, Lock, Search, X } from 'lucide-react';
+import { foldPdfSearchText, measurePdfMargins, pdfBitmapScale, type PdfCrop } from '../lib/pdfRendering';
 
 interface PdfViewerProps {
   pdfUrl: string;
   pageNumber: number;
+  onReplace?: () => void;
+  onGoToPage?: (page: number) => void;
+  zoomLocked?: boolean;
+  onToggleZoomLock?: () => void;
   zoomScale?: number;
   readerTheme?: 'ivory' | 'dark' | 'sepia';
   onTotalPagesLoaded?: (total: number) => void;
@@ -31,6 +25,10 @@ interface PdfViewerProps {
 export const PdfViewer: React.FC<PdfViewerProps> = ({
   pdfUrl,
   pageNumber,
+  onReplace,
+  onGoToPage,
+  zoomLocked = false,
+  onToggleZoomLock,
   zoomScale = 1.0,
   readerTheme = 'ivory',
   onTotalPagesLoaded,
@@ -48,9 +46,62 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [pdfDoc, setPdfDoc] = useState<any>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [password, setPassword] = useState('');
+  const [passwordRequest, setPasswordRequest] = useState<{ submit: (password: string) => void; invalid: boolean } | null>(null);
+
   const [extractedText, setExtractedText] = useState<string>('');
   const [showTextLayer, setShowTextLayer] = useState<boolean>(false);
   const [invertNightFilter, setInvertNightFilter] = useState<boolean>(true);
+
+  const [cropEnabled, setCropEnabled] = useState(() => {
+    try { return localStorage.getItem('dk_pdf_crop') === '1'; } catch { return false; }
+  });
+  const [crop, setCrop] = useState<PdfCrop | null>(null);
+  const [pageSize, setPageSize] = useState<{ width: number; height: number } | null>(null);
+  const [showSearch, setShowSearch] = useState(false);
+  const [query, setQuery] = useState('');
+  const [searchNote, setSearchNote] = useState('');
+  const [hits, setHits] = useState<{ page: number; excerpt: string }[]>([]);
+  const searchGeneration = useRef(0);
+
+  const findInPdf = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!pdfDoc || query.trim().length < 2) return;
+    const needle = foldPdfSearchText(query.trim());
+    const generation = ++searchGeneration.current;
+    setSearchNote('PDF metni taranıyor…');
+    setHits([]);
+    let count = 0;
+    let readable = false;
+    for (let number = 1; number <= pdfDoc.numPages; number++) {
+      if (searchGeneration.current !== generation) return;
+      try {
+        const page = await pdfDoc.getPage(number);
+        const content = await page.getTextContent();
+        const pageText = content.items.map((item: any) => 'str' in item ? item.str : '').join(' ').replace(/\s+/g, ' ').trim();
+        if (searchGeneration.current !== generation) return;
+        if (pageText) readable = true;
+        const index = foldPdfSearchText(pageText).indexOf(needle);
+        if (index >= 0) {
+          const from = Math.max(0, index - 35);
+          const end = Math.min(pageText.length, index + needle.length + 44);
+          const excerpt = (from > 0 ? '…' : '') + pageText.slice(from,end) + (end < pageText.length ? '…' : '');
+          setHits(previous => [...previous, { page: number, excerpt }]);
+          if (++count === 60) {
+            setSearchNote('İlk 60 eşleşen sayfa gösteriliyor.');
+            return;
+          }
+        }
+      } catch { /* a damaged page must not stop searching the remaining pages */ }
+      if (number % 16 === 0) await new Promise(resolve => setTimeout(resolve, 0));
+    }
+    if (searchGeneration.current === generation) {
+      setSearchNote(!readable ? 'Bu PDF’de aranabilir metin bulunamadı. Görüntü olarak taranmış olabilir.' : count ? `${count} sayfada eşleşme` : 'Eşleşme bulunamadı.');
+    }
+  };
+
+  useEffect(() => () => { searchGeneration.current++; }, [pdfUrl, attempt]);
 
   // Pinch-to-zoom and touch panning state
   const touchStateRef = useRef<{
@@ -87,26 +138,45 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
   // Load PDF Document
   useEffect(() => {
     let isMounted = true;
-    let loadingTask: any = null;
+    let loadingTask: import('pdfjs-dist').PDFDocumentLoadingTask | undefined;
+    let deadline: ReturnType<typeof setTimeout> | undefined;
 
     async function loadDocument() {
       if (!pdfUrl) return;
       try {
         setLoading(true);
         setError(null);
-
-        if (!pdfjsLib.GlobalWorkerOptions.workerSrc) {
-          pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl || `https://unpkg.com/pdfjs-dist@${pdfjsLib.version}/build/pdf.worker.min.mjs`;
-        }
-
-        loadingTask = pdfjsLib.getDocument({ url: pdfUrl });
+        setPdfDoc(null);
+        setExtractedText('');
+        setPasswordRequest(null);
+        setPassword('');
+        const { getDocument } = await import('../lib/pdfReaderEngine');
+        if (!isMounted) return;
+        loadingTask = getDocument({ url: pdfUrl });
+        deadline = setTimeout(() => {
+          if (!isMounted) return;
+          setError('PDF belirtilen sürede yüklenemedi. Bağlantıyı kontrol edip yeniden deneyebilirsin.');
+          setLoading(false);
+          if (loadingTask) void loadingTask.destroy().catch(() => {});
+        }, 35000);
+        loadingTask.onPassword = (submit: (password: string) => void, reason: number) => {
+          clearTimeout(deadline);
+          if (isMounted) {
+            setLoading(false);
+            setPasswordRequest({ submit, invalid: reason === 2 });
+          }
+        };
         const pdf = await loadingTask.promise;
 
+        clearTimeout(deadline);
         if (!isMounted) return;
+        setPasswordRequest(null);
+        setPassword('');
         setPdfDoc(pdf);
         if (onTotalPagesLoaded && pdf.numPages) {
           onTotalPagesLoaded(pdf.numPages);
         }
+        setLoading(false);
         if (onOutlineLoaded) {
           try {
             const rawOutline = await pdf.getOutline();
@@ -148,11 +218,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             if (isMounted) onOutlineLoaded([]);
           }
         }
-        setLoading(false);
       } catch (err: any) {
-        console.warn('PDF load warning:', err);
+        clearTimeout(deadline);
         if (isMounted) {
-          setError(err?.message || 'PDF dosyası doğrudan ayrıştırılamadı. Alternatif görüntüleyici başlatılıyor.');
+          setError(previous => previous ?? (err?.name === 'InvalidPDFException'
+            ? 'Dosya geçerli bir PDF olarak okunamadı. Orijinal dosyayı ya da başka bir baskıyı yeniden seçebilirsin.'
+            : 'Bu PDF uygulama içinde açılamadı. Dosyayı ayrı açabilir veya yeniden bağlayabilirsin.'));
           setLoading(false);
         }
       }
@@ -162,11 +233,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
     return () => {
       isMounted = false;
-      if (loadingTask) {
-        try { loadingTask.destroy(); } catch {}
-      }
+      clearTimeout(deadline);
+      if (loadingTask) void loadingTask.destroy().catch(() => {});
     };
-  }, [pdfUrl]);
+  }, [pdfUrl, attempt]);
 
   // Render Page to Canvas & Extract Text Content
   useEffect(() => {
@@ -188,33 +258,39 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
           onPageDimensionsLoaded(baseViewport.width, baseViewport.height);
         }
 
-        // High-DPI Sharp Rendering: factor in zoom scale & device pixel ratio
-        const pixelRatio = Math.max(1, Math.min(window.devicePixelRatio || 1, 2.5));
-        const renderScale = zoomScale * pixelRatio;
-        const viewport = page.getViewport({ scale: renderScale });
-
         const canvas = canvasRef.current;
         const ctx = canvas.getContext('2d', { alpha: false });
+        if (!ctx) throw new Error('Canvas unavailable');
+        const cssWidth = Math.max(1, Math.round(baseViewport.width * zoomScale));
+        const cssHeight = Math.max(1, Math.round(baseViewport.height * zoomScale));
+        canvas.style.width = `${cssWidth}px`;
+        canvas.style.height = `${cssHeight}px`;
+        setPageSize({ width: cssWidth, height: cssHeight });
+        setCrop(null);
+        const preferredScale = pdfBitmapScale(baseViewport.width, baseViewport.height, zoomScale, window.devicePixelRatio || 1);
 
-        if (ctx) {
-          // Internal canvas bitmap size
-          canvas.width = Math.round(viewport.width);
-          canvas.height = Math.round(viewport.height);
-
-          // Visible CSS display size (allows genuine zoom and horizontal/vertical scroll)
-          const cssWidth = Math.round(baseViewport.width * zoomScale);
-          const cssHeight = Math.round(baseViewport.height * zoomScale);
-          canvas.style.width = `${cssWidth}px`;
-          canvas.style.height = `${cssHeight}px`;
-
-          const renderContext = {
-            canvasContext: ctx,
-            viewport: viewport
-          };
-
-          renderTask = page.render(renderContext);
+        // Large scanned pages can exhaust mobile canvas memory. Retry at a lower
+        // bitmap resolution without changing the user's visual zoom.
+        const draw = async (scale: number) => {
+          const viewport = page.getViewport({ scale });
+          canvas.width = Math.max(1, Math.floor(viewport.width));
+          canvas.height = Math.max(1, Math.floor(viewport.height));
+          renderTask = page.render({canvas, canvasContext: ctx, viewport, background: '#fff'});
           await renderTask.promise;
+        };
+        try {
+          await draw(preferredScale);
+        } catch (err: any) {
+          if (!isMounted || err?.name === 'RenderingCancelledException') return;
+          await draw(preferredScale / 2);
         }
+        if (!isMounted) return;
+        if (cropEnabled) {
+          try { setCrop(measurePdfMargins(canvas)); } catch { /* retain complete page */ }
+        }
+        setLoading(false);
+        setExtractedText('');
+        onTextExtracted?.('');
 
         // Extract Text Content for selection & quoting
         try {
@@ -235,10 +311,10 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
         if (isMounted) setLoading(false);
       } catch (err: any) {
-        if (err?.name !== 'RenderingCancelledException') {
-          console.warn('Page render warning:', err);
+        if (isMounted && err?.name !== 'RenderingCancelledException') {
+          setError('Bu PDF sayfası görüntülenemedi. Yeniden deneyebilir veya PDF’yi ayrı açabilirsin.');
+          setLoading(false);
         }
-        if (isMounted) setLoading(false);
       }
     }
 
@@ -250,7 +326,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         try { renderTask.cancel(); } catch {}
       }
     };
-  }, [pdfDoc, pageNumber, zoomScale]);
+  }, [pdfDoc, pageNumber, zoomScale, cropEnabled]);
 
   // Touch: Native Pinch-to-Zoom with Two Fingers & Single Finger Panning
   useEffect(() => {
@@ -399,31 +475,39 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
     return 'bg-[#F5F2EB] text-slate-800';
   };
 
-  if (error) {
+  if (error || passwordRequest) {
     return (
-      <div className="w-full h-full min-h-[500px] flex flex-col items-center justify-center p-6 bg-slate-50 dark:bg-[#1A1A1A] rounded-2xl border border-black/10">
-        <object 
-          data={`${pdfUrl}#page=${pageNumber}`} 
-          type="application/pdf" 
-          className="w-full h-[650px] rounded-xl shadow-lg border border-black/10"
-        >
-          <div className="text-center space-y-4 p-8">
-            <FileText className="w-12 h-12 stroke-1 mx-auto text-[#742C3C]" />
-            <h4 className="font-serif-title font-bold text-lg text-slate-800 dark:text-slate-200">{title}</h4>
-            <p className="text-xs text-slate-500 max-w-sm mx-auto">
-              PDF dosyasını tarayıcınızın dahili okuyucusunda açmak için aşağıdaki düğmeye tıklayabilirsiniz.
-            </p>
-            <a 
-              href={pdfUrl} 
-              target="_blank" 
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#742C3C] text-white text-xs font-semibold shadow-md"
-            >
-              <Download className="w-4 h-4 text-[#B79A63]" />
-              <span>PDF Dosyasını Ayrı Pencerede Aç</span>
-            </a>
+      <div className={`flex h-full w-full items-center justify-center overflow-auto px-4 py-6 ${getContainerBg()}`}>
+        <div className="w-full max-w-md space-y-4 rounded-2xl border border-current/15 p-4 text-center">
+          <h4 className="font-serif-title text-lg font-bold">{title}</h4>
+          {error ? <p role="alert" className="text-sm">{error}</p> :
+            <form className="space-y-2" onSubmit={event => {
+              event.preventDefault();
+              if (!password) return;
+              passwordRequest?.submit(password);
+              setPassword('');
+              setPasswordRequest(null);
+              setLoading(true);
+            }}>
+              <label className="block space-y-2 text-sm">
+                <span>{passwordRequest?.invalid ? 'Şifre doğru değil. Yeniden gir.' : 'Bu PDF şifreli. Açmak için şifresini gir.'}</span>
+                <input type="password" autoComplete="off" value={password} onChange={event => setPassword(event.target.value)}
+                  className="block min-h-11 w-full rounded-lg border border-current/30 bg-transparent px-3" />
+              </label>
+              <button type="submit" disabled={!password} className="min-h-10 rounded-lg bg-[#742C3C] px-4 text-sm text-white disabled:opacity-50">PDF’yi Aç</button>
+            </form>
+          }
+          <div className="flex flex-wrap justify-center gap-2 text-sm">
+            {error && <button type="button" onClick={() => { setError(null); setLoading(true); setAttempt(value => value + 1); }}
+              className="min-h-10 rounded-lg bg-[#742C3C] px-3 font-semibold text-white">Yeniden Dene</button>}
+            <a href={pdfUrl} target="_blank" rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-current/30 px-3"><ExternalLink className="size-4" /> Ayrı Aç</a>
+            <a href={pdfUrl} download rel="noopener noreferrer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-current/30 px-3"><Download className="size-4" /> PDF’yi İndir</a>
+            {onReplace && <button type="button" onClick={onReplace}
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg border border-current/30 px-3"><Paperclip className="size-4" /> Dosyayı Değiştir</button>}
           </div>
-        </object>
+        </div>
       </div>
     );
   }
@@ -499,6 +583,24 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
             </button>
           )}
 
+          <button type="button" aria-pressed={cropEnabled} onClick={() => {
+            const next = !cropEnabled;
+            setCropEnabled(next);
+            try { localStorage.setItem('dk_pdf_crop', next ? '1' : '0'); } catch {}
+          }} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 font-bold aria-pressed:bg-[#742C3C] aria-pressed:text-white">
+            <Crop className="size-3.5" /> Kenarları Gizle
+          </button>
+          {onToggleZoomLock && <button type="button" aria-pressed={zoomLocked} onClick={onToggleZoomLock}
+            className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 font-bold aria-pressed:bg-[#742C3C] aria-pressed:text-white">
+            <Lock className="size-3.5" /> Yakınlaştırmayı Kilitle
+          </button>}
+          {onGoToPage && <button type="button" aria-expanded={showSearch} onClick={() => {
+            if (showSearch) { searchGeneration.current++; setSearchNote(''); }
+            setShowSearch(!showSearch);
+          }} className="inline-flex min-h-9 items-center gap-1 rounded-full px-2 font-bold">
+            <Search className="size-3.5" /> PDF’de Ara
+          </button>}
+
           {/* Pinch to Zoom Hint badge for mobile */}
           <span className="hidden sm:inline-flex items-center gap-1 text-[10px] opacity-60 text-slate-600 dark:text-slate-400">
             <Move className="w-3 h-3" />
@@ -507,15 +609,42 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         </div>
       )}
 
+      {showSearch && onGoToPage && (
+        <section aria-label="PDF metin arama" className="sticky top-14 z-10 mb-3 w-full max-w-xl rounded-xl border border-current/15 bg-white p-3 shadow-lg dark:bg-[#242024]">
+          <form onSubmit={findInPdf} className="flex gap-2">
+            <input type="search" value={query} onChange={event => {
+              searchGeneration.current++;
+              setQuery(event.target.value);
+              setHits([]);
+              setSearchNote('');
+            }} aria-label="PDF’de aranacak metin" placeholder="Kelime veya ifade" className="min-h-10 min-w-0 flex-1 rounded-lg border border-current/25 bg-transparent px-2 text-sm" />
+            <button type="submit" disabled={!pdfDoc || query.trim().length < 2} className="rounded-lg bg-[#742C3C] px-3 text-sm text-white disabled:opacity-50">Ara</button>
+            <button type="button" aria-label="Aramayı kapat" onClick={() => { searchGeneration.current++; setSearchNote(''); setShowSearch(false); }} className="grid size-10 place-items-center rounded-lg"><X className="size-4" /></button>
+          </form>
+          {searchNote && <p role="status" className="mt-2 text-xs">{searchNote}</p>}
+          {hits.length > 0 && <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto">
+            {hits.map(hit => <li key={hit.page}><button type="button"
+              onClick={() => { searchGeneration.current++; setShowSearch(false); onGoToPage(hit.page); }}
+              className="w-full rounded-lg px-2 py-2 text-left text-xs hover:bg-[#742C3C]/10">
+              <strong>Sayfa {hit.page}:</strong> {hit.excerpt}
+            </button></li>)}
+          </ul>}
+        </section>
+      )}
+
       {/* PDF Canvas Container */}
-      <div className="min-w-fit flex flex-col items-center justify-center my-auto transition-transform duration-100">
-        <canvas 
-          ref={canvasRef} 
-          className="bg-white shadow-2xl rounded-lg border border-black/10 dark:border-white/10 transition-[filter] duration-200"
-          style={{ 
-            filter: getCanvasFilter()
-          }}
-        />
+      <div className="min-w-fit flex flex-col items-center justify-center my-auto">
+        <div className="overflow-hidden rounded-lg border border-black/10 shadow-2xl" style={crop && pageSize ? {
+          width: pageSize.width * (1 - crop.left - crop.right),
+          height: pageSize.height * (1 - crop.top - crop.bottom)
+        } : undefined}>
+          <canvas ref={canvasRef} className="block max-w-none bg-white transition-[filter] duration-200"
+            style={{
+              filter: getCanvasFilter(),
+              transform: crop && pageSize ? `translate(${-crop.left * pageSize.width}px, ${-crop.top * pageSize.height}px)` : undefined
+            }}
+          />
+        </div>
 
         {/* Extracted Text Layer for Copying & Selecting */}
         {showTextLayer && extractedText && (

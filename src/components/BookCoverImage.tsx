@@ -14,6 +14,7 @@ interface BookCoverImageProps {
   isCompleted?: boolean;
   onCoverLoadResult?: (ok: boolean) => void;
   compact?: boolean;
+  deferLoad?: boolean;
 }
 
 const CATEGORY_COLORS: Record<string, { bg: string; text: string; accent: string }> = {
@@ -43,7 +44,8 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   progressPercent = 0,
   isCompleted = false,
   onCoverLoadResult,
-  compact = false
+  compact = false,
+  deferLoad = false
 }) => {
   const [loadedSource, setLoadedSource] = useState<string>();
   const [failedSource, setFailedSource] = useState<string>();
@@ -111,6 +113,8 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
             onCoverLoadResult?.(isValidCoverDimensions(currentTarget.naturalWidth, currentTarget.naturalHeight));
           }}
           className={`absolute inset-0 ${className} ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+          loading={deferLoad ? "lazy" : "eager"}
+          decoding={deferLoad ? "async" : "auto"}
           referrerPolicy="no-referrer"
         />
       )}
