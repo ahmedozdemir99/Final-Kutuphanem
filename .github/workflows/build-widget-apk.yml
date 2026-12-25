@@ -2,12 +2,18 @@ name: Android Widget APK Derle
 
 on:
   push:
-    branches: [ main, master ]
+    paths:
+      - 'android-widget/**'
+      - '.github/workflows/build-widget-apk.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-widget-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - name: Kodu Çek (Checkout)
         uses: actions/checkout@v4
@@ -18,19 +24,42 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Gradle İzinlerini Ayarla
-        run: |
-          cd android-widget
-          chmod +x gradlew || true
+      - name: Gradle 8.2.1 ve Bağımlılık Önbelleği
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2.1'
 
-      - name: Android Widget APK Derle (Release / Debug)
+      - name: Android SDK 34
         run: |
-          cd android-widget
-          gradle assembleRelease || gradle assembleDebug
+          test -f "$ANDROID_HOME/platforms/android-34/android.jar"
+          test -x "$ANDROID_HOME/build-tools/34.0.0/aapt2"
 
-      - name: APK Dosyasını Çıktı Olarak Yükle (Artifact)
+      - name: Android Widget derlemesini doğrula
+        working-directory: android-widget
+        shell: bash
+        run: |
+          set -o pipefail
+          log="$(mktemp)"
+          trap 'rm -f "$log"' EXIT
+          for attempt in 1 2 3; do
+            if gradle --no-daemon --console=plain :app:compileDebugJavaWithJavac :app:processDebugResources 2>&1 | tee "$log"; then
+              exit 0
+            fi
+            if (( attempt == 3 )) || ! grep -Eq 'status code 429|429 Too Many Requests' "$log"; then
+              exit 1
+            fi
+            sleep "$(( attempt * 30 ))"
+          done
+
+      - name: Sürüm APK’sını derle
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch }}
+        working-directory: android-widget
+        run: gradle --no-daemon --console=plain :app:assembleRelease
+
+      - name: APK dosyasını çıktı olarak yükle
+        if: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == github.event.repository.default_branch }}
         uses: actions/upload-artifact@v4
         with:
           name: DijitalKutuphanem-Widget-APK
-          path: |
-            android-widget/app/build/outputs/apk/**/*.apk
+          path: android-widget/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
