@@ -35,6 +35,17 @@ export function matchPhonePdfs(names: string[], books: Book[]) {
   return candidates.map(({name, hits}) => ({name, book: hits.length === 1 && counts.get(hits[0].id) === 1 ? hits[0] : null}));
 }
 
+/** Looser guesses for files that did not match exactly. The user must confirm them. */
+export function suggestPdfBooks<T extends Book>(name: string, books: T[], limit = 3): T[] {
+  const words = new Set(normalize(name.replace(/\.pdf$/i, '')).split(' ').filter(w => w.length > 2));
+  return books.map(book => {
+    const title = normalize(book.title).split(' ').filter(w => w.length > 2);
+    const hit = title.filter(w => words.has(w)).length;
+    const author = normalize(book.author).split(' ').some(w => w.length > 2 && words.has(w));
+    return { book, score: title.length ? hit / title.length + (hit && author ? 0.2 : 0) : 0 };
+  }).filter(x => x.score >= 0.6).sort((a, b) => b.score - a.score).slice(0, limit).map(x => x.book);
+}
+
 export async function loadPhonePdfFolder() {
   if (state === undefined) state = (await getAppDataFromIDB(key)) ?? null;
   return state;

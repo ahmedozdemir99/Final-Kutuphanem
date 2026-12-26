@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { UserBook } from '../types';
 import {
-  applyPhonePdfLinks, disconnectPhonePdfFolder, loadPhonePdfFolder, matchPhonePdfs, type PhonePdfFolder
+  applyPhonePdfLinks, disconnectPhonePdfFolder, loadPhonePdfFolder, matchPhonePdfs, suggestPdfBooks, type PhonePdfFolder
 } from '../lib/phonePdfFolder';
 
 const panelButton = 'inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2.5 py-2 text-center text-xs font-semibold leading-tight transition disabled:opacity-50';
@@ -16,6 +16,7 @@ export function PhonePdfFolderPanel({ books, onClose }: {books: UserBook[]; onCl
   const [rows, setRows] = useState<{name: string; bookId: string}[]>([]);
   const [hint, setHint] = useState('');
   const [page, setPage] = useState(0);
+  const [onlyUnmatched, setOnlyUnmatched] = useState(false);
   const [busy, setBusy] = useState(false);
   const picker = (window as Window & {showDirectoryPicker?: (options: {mode: 'read'}) => Promise<PhonePdfFolder>}).showDirectoryPicker;
   const fileInput = useRef<HTMLInputElement>(null);
@@ -49,6 +50,9 @@ export function PhonePdfFolderPanel({ books, onClose }: {books: UserBook[]; onCl
     } catch { setHint('Erişim için klasörü yeniden seç.'); }
   };
   const count = rows.filter(x => x.bookId).length;
+  const shown = rows.map((row, index) => ({row, index})).filter(x => !onlyUnmatched || !x.row.bookId);
+  const lastPageIndex = Math.max(0, Math.ceil(shown.length / 12) - 1);
+  const current = Math.min(page, lastPageIndex);
   return <div className="rounded-2xl border border-amber-500/35 bg-amber-500/5 p-4 space-y-3 text-sm" role="region" aria-label="Telefon PDF klasörü">
     <div className="flex items-center justify-between gap-3"><h2 className="font-bold">Telefon PDF klasörü</h2><button className={panelSecondary + " w-11 shrink-0"} onClick={onClose} type="button" aria-label="Telefon PDF panelini kapat"><X className="size-4" /></button></div>
     <p>Yalnızca seçtiğin klasör okunur. PDF’ler buluta yüklenmez ve özgün dosyalar değiştirilmez. Eşleşmeleri inceleyip onayla.</p>
@@ -68,16 +72,18 @@ export function PhonePdfFolderPanel({ books, onClose }: {books: UserBook[]; onCl
       setHint(picked.length === unique.length ? 'Dosya seçimi bu oturum için geçerli. Kalıcı bağlantı için klasör bağla.' : 'Aynı adlı dosyalardan yalnızca ilki gösteriliyor. Farklı adlarla yeniden seçebilirsin.');
     }} />
     {!!rows.length && <><p>{rows.length} PDF bulundu, {count} tanesi bir kitaba bağlanmaya hazır.</p>
-      <div className="max-h-72 overflow-y-auto space-y-2">{rows.slice(page * 12, (page + 1) * 12).map((row, offset) => { const index = page * 12 + offset; return <label key={row.name} className="block rounded-lg border p-2">
+      <div className="max-h-72 overflow-y-auto space-y-2">{shown.slice(current * 12, (current + 1) * 12).map(({row, index}) => { const guesses = row.bookId ? [] : suggestPdfBooks(row.name, books).filter(book => !rows.some(r => r.bookId === book.id)); return <label key={row.name} className="block rounded-lg border p-2">
         <span className="block break-all">{row.name}</span>
         <select value={row.bookId} className="w-full rounded bg-white text-slate-900 dark:bg-slate-900 dark:text-white" onChange={e => setRows(old => old.map((r,i) => i === index ? {...r,bookId:e.target.value} : r))}>
           <option value="">Bağlama</option>{books.map(book => <option key={book.id} value={book.id} disabled={rows.some((r,i) => i !== index && r.bookId === book.id)}>{book.title} · {book.author}{book.volumeNumber ? ' · Cilt ' + book.volumeNumber : ''}</option>)}
         </select>
+        {guesses.map(book => <button key={book.id} type="button" className={panelSecondary + " mt-1 mr-1"} onClick={e => { e.preventDefault(); setRows(old => old.map((r,i) => i === index ? {...r,bookId:book.id} : r)); }}>Öneri: {book.title}</button>)}
       </label>; })}</div>
-      {rows.length > 12 && <div className="grid grid-cols-3 items-center gap-2 text-center">
-        <button className={panelSecondary} disabled={!page} onClick={() => setPage(p => p - 1)}>Önceki</button><span>{page + 1} / {Math.ceil(rows.length / 12)}</span>
-        <button className={panelSecondary} disabled={(page + 1) * 12 >= rows.length} onClick={() => setPage(p => p + 1)}>Sonraki</button>
+      {shown.length > 12 && <div className="grid grid-cols-3 items-center gap-2 text-center">
+        <button className={panelSecondary} disabled={!current} onClick={() => setPage(current - 1)}>Önceki</button><span>{current + 1} / {lastPageIndex + 1}</span>
+        <button className={panelSecondary} disabled={current >= lastPageIndex} onClick={() => setPage(current + 1)}>Sonraki</button>
       </div>}
+      <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={onlyUnmatched} onChange={e => { setOnlyUnmatched(e.target.checked); setPage(0); }} /> Yalnız bağlanmayanları göster ({rows.length - count})</label>
       <button className={panelPrimary + " w-full sm:w-auto"} disabled={!count || busy} onClick={async () => {
         setBusy(true);
         try {

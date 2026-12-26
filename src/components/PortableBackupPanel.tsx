@@ -3,6 +3,7 @@ import { AlertCircle, CheckCircle2, Download, HardDrive, Upload } from 'lucide-r
 import { useApp } from '../context/AppContext';
 import { PhonePdfFolderPanel } from './PhonePdfFolderPanel';
 import { preparePortableBackup, type PreparedBackup } from '../lib/portableBackup';
+import { backupReminderText, daysSinceBackup, markBackupDone } from '../lib/backupReminder';
 
 export const PortableBackupPanel = () => {
   const { exportPortableBackupParts, importUserDataJSON, restorePortableBackup, cloudSyncStatus, userBooks } = useApp();
@@ -64,6 +65,8 @@ export const PortableBackupPanel = () => {
       let totalMissingLinkedPdfs = 0;
       let totalMissingCovers = 0;
       let totalRemoteCoversSaved = 0, totalRemoteCoversSkipped = 0;
+      const verified = { books: 0, files: 0, covers: 0 };
+      let unverifiedParts = 0;
 
       try {
         while (true) {
@@ -89,6 +92,14 @@ export const PortableBackupPanel = () => {
 
           triggerDownload(new File([blob], fileName, { type: 'application/zip' }));
 
+          // Read the archive back so the report states what is really inside it.
+          try {
+            const check = await preparePortableBackup(blob);
+            verified.books += check.catalog.books.length;
+            verified.files += [...check.media.values()].filter((x) => x.file).length;
+            verified.covers += [...check.media.values()].filter((x) => x.cover).length;
+          } catch { unverifiedParts++; }
+
           if (last) break;
           // Slight pause between sequential downloads so mobile Chrome accepts every part
           await new Promise((resolve) => setTimeout(resolve, 450));
@@ -98,11 +109,15 @@ export const PortableBackupPanel = () => {
       }
 
       const incomplete = !!(totalMissingFiles || totalMissingLinkedPdfs || totalMissingCovers || totalRemoteCoversSkipped);
-      setPartial(incomplete);
+      setPartial(incomplete || unverifiedParts > 0);
+      if (!incomplete && !unverifiedParts) markBackupDone();
       const details = [
         incomplete ? 'ZIP indirildi, ancak yedekte eksikler var.' : partNum <= 1
           ? 'Tam kütüphane yedeğiniz (.ZIP) cihazınıza indirildi.'
           : `${partNum} parçalık tam kütüphane yedeğiniz (.ZIP) indirildi. Geri yüklerken bu parçaların tamamını birlikte seçebilirsiniz.`,
+        unverifiedParts
+          ? `${unverifiedParts} parça okunup doğrulanamadı; yedeği yeniden alın.`
+          : `Doğrulandı: ${verified.books} kitap, ${verified.files} PDF/EPUB, ${verified.covers} kapak.`,
         incomplete && partNum > 1 ? `İndirilen ${partNum} parçayı birlikte saklayın.` : '',
         totalMissingFiles ? `${totalMissingFiles} kitabın e-kitap dosyası henüz bu cihaza eklenmemiş.` : '',
         totalMissingLinkedPdfs ? `${totalMissingLinkedPdfs} bağlı PDF okunamadı ve bu yedeğe alınmadı. Klasör erişimini yeniden verip yedeği tekrar alabilirsiniz.` : '',
@@ -187,6 +202,8 @@ export const PortableBackupPanel = () => {
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
         Kitaplar, okuma ilerlemesi, notlar, Kur&apos;an takibi, cihaza kayıtlı kapaklar ve erişilebilen PDF/EPUB dosyaları ZIP yedeğine eklenir. İnternetteki kapaklar mümkünse görsel olarak eklenir; indirilemeyenlerin bağlantısı saklanır. Kitap_pdf klasöründeki bağlı PDF’ler yalnızca bu cihaz yedeğine girer. Geri yükleme çok parçalı .ZIP ve .JSON dosyalarını destekler.
       </p>
+
+      <p className="text-xs font-semibold">{backupReminderText(daysSinceBackup())}</p>
 
       <div className="grid grid-cols-1 gap-2.5 min-[440px]:grid-cols-2">
         <button

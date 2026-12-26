@@ -62,6 +62,32 @@ async function fetchCatalog(url: string, method = 'GET') {
   return fetch(url, { method, signal: AbortSignal.timeout(7_000) });
 }
 
+/** Several choices for manual picking, including weaker matches the user can judge by eye. */
+export async function searchCoverCandidates(book: UserBook, limit = 8): Promise<CoverFetchResult[]> {
+  const query = encodeURIComponent(`${cleanTitleForSearch(book.title)} ${book.author && book.author !== 'Bilinmiyor' ? book.author : ''}`.trim());
+  const results: CoverFetchResult[] = [];
+  const add = (url: string, source: 'google_books' | 'open_library', title: string, authors: string[] | undefined) => {
+    const coverUrl = resolveCoverImageSource(url) || url;
+    if (results.some(r => r.coverUrl === coverUrl)) return;
+    results.push({ bookId: book.id, coverUrl, source, matchedTitle: title, matchedAuthor: authors?.join(', '),
+      confidence: calculateMatchConfidence(book.title, book.author, title, authors?.join(', ') ?? '', false, book.volumeNumber) });
+  };
+  try {
+    const res = await fetchCatalog(`https://www.googleapis.com/books/v1/volumes?q=${query}&maxResults=10`);
+    for (const item of res.ok ? (await res.json()).items ?? [] : []) {
+      const info = item.volumeInfo;
+      const image = info?.imageLinks?.thumbnail || info?.imageLinks?.smallThumbnail;
+      if (image) add(image.replace('http://', 'https://'), 'google_books', info.title, info.authors);
+    }
+  } catch { /* the other catalogue may still answer */ }
+  try {
+    const res = await fetchCatalog(`https://openlibrary.org/search.json?q=${query}&limit=10`);
+    for (const doc of res.ok ? (await res.json()).docs ?? [] : [])
+      if (doc.cover_i) add(`https://covers.openlibrary.org/b/id/${doc.cover_i}-L.jpg?default=false`, 'open_library', doc.title, doc.author_name);
+  } catch { /* keep what was found */ }
+  return results.sort((a, b) => b.confidence - a.confidence).slice(0, limit);
+}
+
 export async function fetchCoverFromGoogleBooks(book: UserBook): Promise<CoverFetchResult | null> {
   try {
     const cleanTitle = cleanTitleForSearch(book.title);
