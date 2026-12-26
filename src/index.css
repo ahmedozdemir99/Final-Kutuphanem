@@ -713,3 +713,18 @@ html {
 .dark .dk-poem-reading { background: #2D1F27; border-color: #6B4A5D; color: #FFF2F8; }
 
 
+
+
+/* Shared control alignment: consistent text centering and safe sizing on narrow screens. */
+:where(button, [role="button"], [role="tab"]) {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+:where(button, [role="button"], [role="tab"]) > svg {
+  flex: 0 0 auto;
+}
