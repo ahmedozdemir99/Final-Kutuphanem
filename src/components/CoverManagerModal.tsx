@@ -5,7 +5,8 @@ import {
   AlertCircle, Upload, Search, Link as LinkIcon, ShieldCheck, Download, Layers
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { findSmartCoverForBook, isBookMissingCover } from '../lib/coverFetcher';
+import { findSmartCoverForBook, isBookMissingCover, searchCoverCandidates } from '../lib/coverFetcher';
+import { CoverCropper } from './CoverCropper';
 import { recoverCoverFromAttachedPdf } from '../lib/pdfCoverRecovery';
 import { restoreLocalBookMedia } from '../lib/bookMedia';
 import { UserBook } from '../types';
@@ -58,6 +59,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
   const [phoneBooks, setPhoneBooks] = useState<Set<string>>(new Set());
   const [brokenThumbs, setBrokenThumbs] = useState<Set<string>>(new Set());
   const [scanTick, setScanTick] = useState(0);
+  const [cropFile, setCropFile] = useState<{ file: File; bookId: string } | null>(null);
   const temporaryIds = useMemo(() => isOpen
     ? new Set(userBooks.filter(b => isTemporaryBookCover(b.coverUrl)).map(b => b.id))
     : new Set<string>(), [userBooks, isOpen]);
@@ -173,17 +175,12 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>, bookId: string) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = async (event) => {
-        const dataUrl = event.target?.result as string;
-        if (dataUrl) {
-          if (await updateBookCover(bookId, dataUrl, 'user', 100)) setEditingBook(null);
-          else notifyAppToast('Kapak bu cihazda kaydedilemedi. Tarayıcıda boş depolama alanı olduğundan emin olun.', 'error');
-        }
-      };
-      reader.readAsDataURL(file);
-    }
+    e.target.value = '';
+    if (file) setCropFile({ file, bookId });
+  };
+  const saveCroppedCover = async (bookId: string, dataUrl: string) => {
+    if (await updateBookCover(bookId, dataUrl, 'user', 100)) { setCropFile(null); setEditingBook(null); }
+    else notifyAppToast('Kapak bu cihazda kaydedilemedi. Tarayıcıda boş depolama alanı olduğundan emin olun.', 'error');
   };
 
   const handleManualSearchApi = async () => {
@@ -191,10 +188,9 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
     setIsSearchingApi(true);
     setApiResults([]);
     
-    const res = await findSmartCoverForBook(editingBook, true);
-    if (res) {
-      setApiResults([res]);
-    }
+    const found = await searchCoverCandidates(editingBook);
+    setApiResults(found);
+    if (!found.length) notifyAppToast('Kataloglarda kapak bulunamadı. Kamerayla çekebilirsiniz.', 'error');
     setIsSearchingApi(false);
   };
 
@@ -507,6 +503,13 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                       onChange={e => handleFileUpload(e, editingBook.id)}
                       className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#742C3C] file:text-white hover:file:bg-[#4B1E2B]"
                     />
+                    <label className="flex min-h-11 cursor-pointer items-center justify-center rounded-xl border border-[#742C3C] text-xs font-semibold">
+                      Kamerayla kapak çek
+                      <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={e => handleFileUpload(e, editingBook.id)} />
+                    </label>
+                    {cropFile?.bookId === editingBook.id && (
+                      <CoverCropper file={cropFile.file} onCancel={() => setCropFile(null)} onDone={url => void saveCroppedCover(cropFile.bookId, url)} />
+                    )}
                   </div>
 
                   <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/5">

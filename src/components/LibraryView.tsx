@@ -1,4 +1,6 @@
 import { normalizeLibrarySearch } from '../lib/librarySearch';
+import { lookupIsbn, normalizeIsbn, readIsbnBarcode } from '../lib/isbnLookup';
+import { backupReminderText, daysSinceBackup } from '../lib/backupReminder';
 import React, { useState } from 'react';
 import { 
   BookOpen, Search, Filter, Grid, List, Plus, Star, BookCheck, Clock, 
@@ -270,17 +272,35 @@ export const LibraryView: React.FC = () => {
     });
   };
 
-  const handleIsbnLookup = () => {
-    if (!newBook.isbn) return;
-    setNewBook(prev => ({
-      ...prev,
-      title: prev.isbn === '9789759955748' ? 'Saatleri Ayarlama Enstitüsü' : 'Örnek Klasik Eser',
-      author: prev.isbn === '9789759955748' ? 'Ahmet Hamdi Tanpınar' : 'Mütefekkir Yazar',
-      category: 'Edebiyat',
-      publisher: 'Klasik Yayınları',
-      totalPages: 380,
-      description: 'ISBN aramasıyla doğrulanmış kitap açıklaması.'
-    }));
+  const [isbnStatus, setIsbnStatus] = useState('');
+  const handleIsbnLookup = async (value: string = newBook.isbn) => {
+    if (!normalizeIsbn(value)) { setIsbnStatus('10 veya 13 haneli bir ISBN yazın.'); return; }
+    setIsbnStatus('Kataloglarda aranıyor…');
+    try {
+      const found = await lookupIsbn(value);
+      if (!found) { setIsbnStatus('Bu ISBN kataloglarda bulunamadı; bilgileri elle yazın.'); return; }
+      setNewBook(prev => ({
+        ...prev,
+        title: found.title,
+        author: found.author || prev.author,
+        publisher: found.publisher || prev.publisher,
+        totalPages: found.totalPages || prev.totalPages,
+        description: found.description || prev.description
+      }));
+      setIsbnStatus('Bilgiler dolduruldu; kaydetmeden önce kontrol edin.');
+    } catch { setIsbnStatus('Kataloglara ulaşılamadı. İnternet bağlantısını kontrol edip yeniden deneyin.'); }
+  };
+  const handleBarcodePhoto = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const photo = event.target.files?.[0];
+    event.target.value = '';
+    if (!photo) return;
+    setIsbnStatus('Barkod okunuyor…');
+    try {
+      const isbn = await readIsbnBarcode(photo);
+      if (!isbn) { setIsbnStatus('Barkod okunamadı. Daha yakından, net bir fotoğraf çekin.'); return; }
+      setNewBook(prev => ({ ...prev, isbn }));
+      await handleIsbnLookup(isbn);
+    } catch (error) { setIsbnStatus(error instanceof Error ? error.message : 'Barkod okunamadı.'); }
   };
 
   const counts = React.useMemo(() => {
@@ -329,6 +349,9 @@ export const LibraryView: React.FC = () => {
         </div>
       </header>
 
+      {userBooks.length > 0 && (daysSinceBackup() ?? 99) >= 7 && (
+        <p role="note" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs">{backupReminderText(daysSinceBackup())} Profil bölümündeki “Tam Yedek İndir” ile yedek alın.</p>
+      )}
       {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
 
 
@@ -622,12 +645,17 @@ export const LibraryView: React.FC = () => {
                 </div>
                 <button
                   type="button"
-                  onClick={handleIsbnLookup}
+                  onClick={() => void handleIsbnLookup()}
                   className="px-3 py-2 rounded-xl bg-[#B79A63] text-slate-900 font-semibold"
                 >
                   Ara
                 </button>
+                <label className="px-3 py-2 rounded-xl border border-[#B79A63] font-semibold cursor-pointer">
+                  Barkod
+                  <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Barkod fotoğrafı çek" onChange={handleBarcodePhoto} />
+                </label>
               </div>
+              {isbnStatus && <p role="status">{isbnStatus}</p>}
 
               <div>
                 <label className="block font-medium mb-1">Kitap Adı *</label>
