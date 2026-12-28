@@ -394,7 +394,7 @@ export const LibraryView: React.FC = () => {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label="Okuma durumu">
           {statuses.map(({ value, label }) => (
             <button type="button" key={value} data-color={value === 'reading' ? 'blue' : value === 'completed' ? 'green' : value === 'paused' ? 'gold' : 'rose'} aria-pressed={activeStatusTab === value} onClick={() => setActiveStatusTab(value)}
-              className={`dk-color-choice flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-center text-xs font-semibold leading-tight transition-colors ${focus} ${activeStatusTab === value
+              className={`dk-color-choice flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-center text-xs font-semibold leading-tight transition-colors last:col-span-2 last:w-1/2 last:justify-self-center sm:last:col-span-1 sm:last:w-full ${focus} ${activeStatusTab === value
                 ? 'border-[#6B2735] bg-[#6B2735] text-white shadow-sm dark:border-[#E6CA9C]/30'
                 : 'border-[#742C3C]/15 bg-[#FCF6EC] text-[#5C3D43] hover:border-[#742C3C]/35 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:text-[#EAD8C9]'}`}>
               <span>{label}</span><span className="tabular-nums opacity-90">{counts[value]}</span>
