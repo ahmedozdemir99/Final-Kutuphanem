@@ -19,7 +19,7 @@ export function BookFileButton({ book, compact = false, iconOnly = false }: {
     <button type="button" disabled={saving} title={action}
       aria-label={`${book.title}: ${action}`}
       onClick={() => input.current?.click()}
-      className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold text-[#174A70] bg-[#EAF2FA] border-[#B9D0E5] hover:bg-[#D8E8F6] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#247EA8] disabled:opacity-60 dark:bg-[#233B52] dark:border-[#496985] dark:text-[#D9EAF7] dark:hover:bg-[#304F6B] ${iconOnly ? 'w-10' : compact ? 'mt-1.5 w-full' : 'min-h-12 w-full'}`}>
+      className={`inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border px-2.5 text-xs font-bold text-[#173B22] bg-[#C9F2A7] border-[#9CCB78] hover:bg-[#B9E98E] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[#78B94B] disabled:opacity-60 dark:bg-[#B9F28B] dark:border-[#8EC75B] dark:text-[#152311] dark:hover:bg-[#A8E875] ${iconOnly ? 'w-10' : compact ? 'mt-1.5 w-full' : 'min-h-12 w-full'}`}>
       <Paperclip aria-hidden="true" className="size-3.5 shrink-0" />
       {!iconOnly && <span>{saving ? 'Kaydediliyor…' : compact ? (linked ? 'Dosyayı değiştir' : 'Dosya bağla') : action}</span>}
     </button>
