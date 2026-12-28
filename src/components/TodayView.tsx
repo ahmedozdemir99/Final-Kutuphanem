@@ -296,6 +296,7 @@ export const TodayView: React.FC = () => {
 
     if (existing) {
       // Remove from library
+      if (!window.confirm(`“${existing.title}” kütüphaneden silinsin mi? Bu kitaba bağlı PDF, kapak ve okuma ilerlemesi de silinir.`)) return;
       deleteBookFromLibrary(existing.id);
     } else {
       // Add to library
