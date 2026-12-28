@@ -42,6 +42,12 @@ const PoetAvatar: React.FC<{ name: string; portraitUrl?: string }> = ({ name, po
   );
 };
 
+// Sekmeye her girişte yeniden üretilmemesi için bir kez hazırlanır.
+let catalogCache: ReturnType<typeof generateFull1024Catalog> | undefined;
+let poetryCache: ReturnType<typeof getFull256PoetryCollection> | undefined;
+const curriculumTitles = new Set(FULL_FOUR_YEAR_CURRICULUM.flatMap(year =>
+  year.months.flatMap(month => month.weeklyBooks.map(wb => wb.title.toLowerCase()))));
+
 export const ExploreView: React.FC = () => {
   const { 
     userBooks, 
@@ -71,10 +77,10 @@ export const ExploreView: React.FC = () => {
   const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
 
   // Load 1024 works catalog lazily
-  const fullCatalog = useMemo(() => generateFull1024Catalog(), []);
+  const fullCatalog = useMemo(() => (catalogCache ??= generateFull1024Catalog()), []);
 
   // Load 256 poems collection
-  const fullPoetryCollection = useMemo(() => getFull256PoetryCollection(), []);
+  const fullPoetryCollection = useMemo(() => (poetryCache ??= getFull256PoetryCollection()), []);
 
   // Count total poems
   const totalPoemsCount = useMemo(() => {
@@ -224,14 +230,19 @@ export const ExploreView: React.FC = () => {
     return accYear + year.months.reduce((accMonth, month) => accMonth + month.weeklyBooks.length, 0);
   }, 0);
 
-  const completedCurriculumBooks = userBooks.filter(userBook => {
-    if (userBook.status !== 'completed') return false;
-    return FULL_FOUR_YEAR_CURRICULUM.some(year => 
-      year.months.some(month => 
-        month.weeklyBooks.some(wb => wb.title.toLowerCase() === userBook.title.toLowerCase())
-      )
-    );
-  }).length;
+  // Ada göre tek seferlik dizin: her kartta yüzlerce kitabı yeniden taramamak için.
+  const libraryByTitle = useMemo(() => {
+    const map = new Map<string, (typeof userBooks)[number]>();
+    for (const book of userBooks) {
+      const key = book.title.toLowerCase().trim();
+      if (!map.has(key)) map.set(key, book);
+    }
+    return map;
+  }, [userBooks]);
+
+  const completedCurriculumBooks = useMemo(() => userBooks.filter(
+    book => book.status === 'completed' && curriculumTitles.has(book.title.toLowerCase())
+  ).length, [userBooks]);
 
   const curriculumCompletionPercent = Math.round((completedCurriculumBooks / Math.max(1, totalCurriculumBooksCount)) * 100);
 
@@ -369,7 +380,7 @@ export const ExploreView: React.FC = () => {
                         {/* 1-Click Clear / Add Entire Year */}
                         {(() => {
                           const yearBooks = year.months.flatMap(m => m.weeklyBooks);
-                          const addedCount = yearBooks.filter(wb => userBooks.some(b => b.title.toLowerCase() === wb.title.toLowerCase())).length;
+                          const addedCount = yearBooks.filter(wb => libraryByTitle.has(wb.title.toLowerCase().trim())).length;
                           const hasAny = addedCount > 0;
                           const isConfirming = confirmRemoveYear === year.yearNumber;
 
@@ -502,7 +513,7 @@ export const ExploreView: React.FC = () => {
                                 <div className="dk-curriculum-week-grid p-3 md:p-4 bg-[#F3F6FA]/60 dark:bg-[#141414]/60 border-t border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 grid grid-cols-1 md:grid-cols-2 gap-3">
                                   {month.weeklyBooks.map(wb => {
                                     const inUserLib = userBooks.some(b => b.title.toLowerCase() === wb.title.toLowerCase());
-                                    const userBookObj = userBooks.find(b => b.title.toLowerCase() === wb.title.toLowerCase());
+                                    const userBookObj = libraryByTitle.get(wb.title.toLowerCase().trim());
                                     const isCompleted = userBookObj?.status === 'completed';
 
                                     return (
@@ -625,13 +636,13 @@ export const ExploreView: React.FC = () => {
             {/* Catalog Grid - Library Shelf Sized Cards with Aligned Footers */}
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 pt-2 items-stretch">
               {paginatedCatalog.map(catBook => {
-                const existing = userBooks.find(b => b.title.toLowerCase().trim() === catBook.title.toLowerCase().trim());
+                const existing = libraryByTitle.get(catBook.title.toLowerCase().trim());
                 const inLib = Boolean(existing);
                 return (
                   <div 
                     key={catBook.id}
                     onClick={() => handleOpenBookDetail(catBook)}
-                    className="group flex h-full min-w-0 flex-col rounded-xl border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 bg-[#F4F7FB] dark:bg-[#20242D] p-1.5 sm:p-2 cursor-pointer hover:border-[#6C8BB2]/50 dark:hover:border-[#84A0C4]/50 transition-colors"
+                    className="group [content-visibility:auto] [contain-intrinsic-size:auto_420px] flex h-full min-w-0 flex-col rounded-xl border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 bg-[#F4F7FB] dark:bg-[#20242D] p-1.5 sm:p-2 cursor-pointer hover:border-[#6C8BB2]/50 dark:hover:border-[#84A0C4]/50 transition-colors"
                   >
                     {/* Visual 3D Book Cover matching LibraryView */}
                     <div className="w-full aspect-[2/3] rounded-md overflow-hidden relative shrink-0">
