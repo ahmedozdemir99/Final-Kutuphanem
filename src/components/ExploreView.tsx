@@ -66,9 +66,9 @@ export const ExploreView: React.FC = () => {
   const [confirmRemoveYear, setConfirmRemoveYear] = useState<number | null>(null);
 
   // Accordion Expand/Collapse States for 4-Year Curriculum (Year -> Month -> Week)
-  const [expandedYears, setExpandedYears] = useState<number[]>([1]); // Default Year 1 open
-  const [expandedMonths, setExpandedMonths] = useState<string[]>(['1-1']); // Default Year 1 - Month 1 open
-  const [expandedWeeks, setExpandedWeeks] = useState<string[]>(['1-1-1']); // Default Year 1 - Month 1 - Week 1 open
+  const [expandedYears, setExpandedYears] = useState<number[]>([]); // Keep the annual curriculum collapsed until the user opens it.
+  const [expandedMonths, setExpandedMonths] = useState<string[]>([]);
+  const [expandedWeeks, setExpandedWeeks] = useState<string[]>([]);
 
   // Load 1024 works catalog lazily
   const fullCatalog = useMemo(() => generateFull1024Catalog(), []);
