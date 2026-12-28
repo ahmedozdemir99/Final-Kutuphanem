@@ -1622,3 +1622,79 @@ html {
 .dark #root .dk-editorial .dk-mobile-nav .dk-nav-link {
   color: #E5E8ED;
 }
+
+
+/* Screenshot follow-up: remove plum and brown blocks from the night reading dashboard. */
+/* Monthly author / featured reading: match the near-black night chrome, not plum. */
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] {
+  background: linear-gradient(145deg, #191B20 0%, #111317 100%) !important;
+  border-color: #3B4049 !important;
+  color: #F1F3F5 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] :is(h1,h2,h3,h4,p,span,strong) {
+  color: #E9ECF0 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] :is(button,a) {
+  background: #202329 !important;
+  color: #E9ECF0 !important;
+  border-color: #454B55 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="bg-[#F4ECE0]"],
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="dark:bg-[#2A2023]"] {
+  background: #202329 !important;
+  border-color: #414751 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="text-[#642856]"],
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="dark:text-[#E5B8DE]"],
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="text-[#742C3C]"],
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="dark:text-[#E6CA9C]"] {
+  color: #DCE2E9 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] .book-shadow {
+  border-color: #454B55;
+}
+
+/* Statistics: remove the brown tile and retain green only for success metrics. */
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] {
+  background: linear-gradient(145deg, #191B20 0%, #111317 100%) !important;
+  border-color: #3B4049 !important;
+  color: #F1F3F5 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] > div > div:first-child {
+  background: #202329 !important;
+  border-color: #414751 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] > div > div:first-child > div:first-child {
+  background: #76243B !important;
+  color: #FFFFFF !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] > div > div:first-child p:last-child {
+  color: #F0F2F5 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] :is(h3,p,span) {
+  text-shadow: none !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] [class*="bg-[#231C15]"],
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] [class*="bg-[#1B232D]"] {
+  background: #202329 !important;
+  border-color: #414751 !important;
+}
+
+/* Calendar and its selected-day summary also use neutral charcoal in night mode. */
+.dark #root .dk-editorial .dk-color-panel[data-color="rose"] {
+  background: linear-gradient(145deg, #191B20 0%, #111317 100%) !important;
+  border-color: #3B4049 !important;
+  color: #F1F3F5 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="rose"] > div.mt-4 {
+  background: #202329 !important;
+  border-color: #414751 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="rose"] > div.mt-4 :is(span,p,strong) {
+  color: #E9ECF0 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="rose"] > div.flex.gap-1\.5.overflow-x-auto > button:not(.bg-\\[\\#742C3C\\]) {
+  background: #202329 !important;
+  color: #E9ECF0 !important;
+  border-color: #414751 !important;
+}
