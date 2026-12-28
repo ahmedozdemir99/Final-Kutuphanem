@@ -480,7 +480,7 @@ export const QuranSection: React.FC = () => {
                               <span className="truncate">{surah.nameTurkish}</span>
                               {isLastRead && <span className="w-2 h-2 rounded-full bg-[#D4AF37] shrink-0" title="Son Okunan" />}
                             </p>
-                            <p className={`text-[10px] truncate ${isSelected ? 'text-white/80' : 'text-slate-400'}`}>
+                            <p className={`text-[11px] truncate ${isSelected ? 'text-white/80' : 'text-slate-400'}`}>
                               {surah.translationName} • {surah.verseCount} Âyet
                             </p>
                           </div>
@@ -541,7 +541,7 @@ export const QuranSection: React.FC = () => {
               {/* Toolbar - Responsive & Proportional */}
               <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 text-xs w-full sm:w-auto">
                 <div className="flex-1 sm:flex-none flex items-center justify-between gap-2 bg-[#F8F5EF] dark:bg-[#1E1E1E] px-3 py-1.5 rounded-xl border border-black/5 dark:border-white/10">
-                  <span className="text-[10px] font-bold text-slate-500 whitespace-nowrap">Yazı Boyutu</span>
+                  <span className="text-[11px] font-bold text-slate-500 whitespace-nowrap">Yazı Boyutu</span>
                   <input
                     type="range"
                     min={20}
@@ -556,19 +556,19 @@ export const QuranSection: React.FC = () => {
                 <div className="flex-1 sm:flex-none flex bg-[#F8F5EF] dark:bg-[#1E1E1E] p-1 rounded-xl border border-black/5 dark:border-white/10 justify-between">
                   <button
                     onClick={() => setQuranTheme('ivory')}
-                    className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${quranTheme === 'ivory' ? 'bg-[#044B35] text-white shadow-sm' : 'text-slate-500'}`}
+                    className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${quranTheme === 'ivory' ? 'bg-[#044B35] text-white shadow-sm' : 'text-slate-500'}`}
                   >
                     Fildişi
                   </button>
                   <button
                     onClick={() => setQuranTheme('sepia')}
-                    className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${quranTheme === 'sepia' ? 'bg-[#8C6D46] text-white shadow-sm' : 'text-slate-500'}`}
+                    className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${quranTheme === 'sepia' ? 'bg-[#8C6D46] text-white shadow-sm' : 'text-slate-500'}`}
                   >
                     Sepya
                   </button>
                   <button
                     onClick={() => setQuranTheme('night')}
-                    className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-[10px] font-bold transition-all ${quranTheme === 'night' ? 'bg-[#0F1715] text-[#D4AF37] shadow-sm' : 'text-slate-500'}`}
+                    className={`flex-1 sm:flex-none px-2.5 py-1 rounded-lg text-[11px] font-bold transition-all ${quranTheme === 'night' ? 'bg-[#0F1715] text-[#D4AF37] shadow-sm' : 'text-slate-500'}`}
                   >
                     Gece
                   </button>
@@ -618,7 +618,7 @@ export const QuranSection: React.FC = () => {
                           <span className="font-semibold text-slate-700 dark:text-slate-300">
                             {selectedSurahMeta.nameTurkish} • {ayah.number}. Âyet
                           </span>
-                          <span className="text-[10px] text-slate-400 font-medium">Sayfa {ayah.pageNumber}</span>
+                          <span className="text-[11px] text-slate-400 font-medium">Sayfa {ayah.pageNumber}</span>
                         </div>
 
                         {/* Action Buttons - Flex Wrap for Mobile Fit */}
@@ -692,7 +692,7 @@ export const QuranSection: React.FC = () => {
 
                       {/* Turkish Meal Text */}
                       <div className="pt-3 border-t border-black/5 dark:border-white/5 space-y-1">
-                        <span className="text-[10px] font-bold text-[#044B35] dark:text-[#D4AF37] uppercase tracking-wider block">
+                        <span className="text-[11px] font-bold text-[#044B35] dark:text-[#D4AF37] uppercase tracking-wider block">
                           Diyanet Kur'an Yolu Meali:
                         </span>
                         <p className="text-sm md:text-base leading-relaxed text-slate-800 dark:text-slate-200 font-serif-title">
@@ -813,7 +813,7 @@ export const QuranSection: React.FC = () => {
                             <span>{v.surahName} Sûresi, {v.number}. Âyet</span>
                             <button
                               onClick={() => handlePlayAyah(idx, true)}
-                              className="px-2 py-0.5 rounded bg-[#044B35] text-white text-[10px] hover:bg-[#033626]"
+                              className="px-2 py-0.5 rounded bg-[#044B35] text-white text-[11px] hover:bg-[#033626]"
                             >
                               ▶ Dinle
                             </button>
@@ -960,7 +960,7 @@ export const QuranSection: React.FC = () => {
                 <span className="text-2xl font-bold font-serif-title text-[#044B35] dark:text-[#D4AF37]">
                   %{Math.round(((quranProgress.completedJuzs?.length || 0) / 30) * 100)}
                 </span>
-                <p className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">Hatim İlerlemesi</p>
+                <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Hatim İlerlemesi</p>
                 <p className="text-[11px] font-semibold text-[#044B35] dark:text-[#D4AF37]">{quranProgress.completedJuzs?.length || 0} / 30 Cüz</p>
               </div>
             </div>
@@ -1029,7 +1029,7 @@ export const QuranSection: React.FC = () => {
               </div>
 
               <div className="flex flex-col items-center gap-1 w-full sm:w-auto">
-                <label className="text-[9px] font-bold text-white/70">Hız: {playbackSpeed}x</label>
+                <label className="text-[10px] font-bold text-white/70">Hız: {playbackSpeed}x</label>
                 <input
                   type="range"
                   min="0.5"

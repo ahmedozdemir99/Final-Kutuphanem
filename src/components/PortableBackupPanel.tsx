@@ -186,15 +186,15 @@ export const PortableBackupPanel = () => {
     'inline-flex min-h-11 w-full min-w-0 items-center justify-center gap-2 rounded-xl px-3.5 py-2.5 text-center text-xs font-bold transition-all active:scale-[0.98] disabled:opacity-50 cursor-pointer';
 
   return (
-    <section aria-labelledby="portable-backup" className="space-y-3 rounded-2xl border border-[#B79A63]/35 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
+    <section aria-labelledby="portable-backup" className="space-y-3 rounded-2xl border border-[#84A0C4]/35 bg-[#F3F6FA] p-4 dark:bg-[#141414]">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <HardDrive className="size-4 text-[#742C3C] dark:text-[#B79A63]" aria-hidden="true" />
+          <HardDrive className="size-4 text-[#742C3C] dark:text-[#84A0C4]" aria-hidden="true" />
           <h3 id="portable-backup" className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Cihaz Yedeği (.ZIP / .JSON)
           </h3>
         </div>
-        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+        <span className="rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:text-sky-300">
           Ücretsiz · Sınırsız
         </span>
       </div>
@@ -212,7 +212,7 @@ export const PortableBackupPanel = () => {
           className={`${btnBase} bg-[#742C3C] text-white hover:bg-[#5b212e] shadow-sm`}
           onClick={handleDownloadFullBackup}
         >
-          <Download aria-hidden="true" className="size-4 shrink-0 text-[#B79A63]" />
+          <Download aria-hidden="true" className="size-4 shrink-0 text-[#84A0C4]" />
           <span>Tam Yedek İndir (.ZIP)</span>
         </button>
 
@@ -222,7 +222,7 @@ export const PortableBackupPanel = () => {
           className={`${btnBase} border border-black/15 bg-white text-slate-800 hover:bg-slate-50 dark:border-white/15 dark:bg-[#1E1E1E] dark:text-slate-100 dark:hover:bg-[#252525]`}
           onClick={() => inputRef.current?.click()}
         >
-          <Upload aria-hidden="true" className="size-4 shrink-0 text-[#742C3C] dark:text-[#B79A63]" />
+          <Upload aria-hidden="true" className="size-4 shrink-0 text-[#742C3C] dark:text-[#84A0C4]" />
           <span>Yedek Yükle (.ZIP / .JSON)</span>
         </button>
 
@@ -245,7 +245,7 @@ export const PortableBackupPanel = () => {
       {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
 
       {previews.length > 0 && (
-        <div className="space-y-2.5 rounded-xl border border-[#B79A63]/35 bg-white p-3.5 dark:bg-[#1C1C1C]">
+        <div className="space-y-2.5 rounded-xl border border-[#84A0C4]/35 bg-white p-3.5 dark:bg-[#1C1C1C]">
           <p className="text-xs font-bold text-slate-900 dark:text-slate-100">
             {previews.length > 1 ? `${previews.length} Parçalı Yedek İçeriği Doğrulandı` : 'Yedek İçeriği Doğrulandı'}
           </p>
@@ -295,14 +295,14 @@ export const PortableBackupPanel = () => {
       )}
 
       {busy && zipProgress && zipProgress.total > 0 && (
-        <div className="space-y-1.5 rounded-xl border border-[#B79A63]/25 bg-white p-3 dark:bg-[#1C1C1C]">
+        <div className="space-y-1.5 rounded-xl border border-[#84A0C4]/25 bg-white p-3 dark:bg-[#1C1C1C]">
           <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-200">
             <span>{note || 'Yedek hazırlanıyor…'}</span>
             <span>%{Math.round((zipProgress.completed / zipProgress.total) * 100)}</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
             <div
-              className="h-full rounded-full bg-[#742C3C] transition-all duration-300 dark:bg-[#B79A63]"
+              className="h-full rounded-full bg-[#742C3C] transition-all duration-300 dark:bg-[#84A0C4]"
               style={{ width: `${Math.max(4, Math.round((zipProgress.completed / zipProgress.total) * 100))}%` }}
             />
           </div>
@@ -311,7 +311,7 @@ export const PortableBackupPanel = () => {
 
       {busy && !note && !zipProgress && <p role="status" className="text-xs font-medium text-slate-600 dark:text-slate-300">Yedek hazırlanıyor…</p>}
       {note && !(busy && zipProgress) && (
-        <p role="status" className={`flex items-start gap-2 rounded-xl p-2.5 text-xs font-medium ${partial ? 'bg-amber-500/15 text-amber-900 dark:text-amber-200' : 'bg-emerald-500/10 text-emerald-800 dark:text-emerald-200'}`}>
+        <p role="status" className={`flex items-start gap-2 rounded-xl p-2.5 text-xs font-medium ${partial ? 'bg-sky-500/15 text-blue-900 dark:text-sky-200' : 'bg-sky-500/10 text-blue-800 dark:text-sky-200'}`}>
           {partial ? <AlertCircle className="mt-0.5 size-4 shrink-0" /> : <CheckCircle2 className="mt-0.5 size-4 shrink-0" />}
           <span>{note}</span>
         </p>

@@ -34,10 +34,10 @@ export function CoverCropper({ file, onDone, onCancel }: { file: File; onDone: (
   };
 
   return (
-    <div className="space-y-2 rounded-xl border border-[#B79A63]/40 p-3">
+    <div className="space-y-2 rounded-xl border border-[#84A0C4]/40 p-3">
       <div className="relative mx-auto w-fit">
         {url && <img src={url} alt="Kırpılacak kapak" className="max-h-64 w-auto" />}
-        <div aria-hidden="true" className="pointer-events-none absolute border-2 border-amber-400"
+        <div aria-hidden="true" className="pointer-events-none absolute border-2 border-sky-400"
           style={{ top: crop.top + '%', bottom: crop.bottom + '%', left: crop.left + '%', right: crop.right + '%' }} />
       </div>
       {EDGES.map(([edge, label]) => (

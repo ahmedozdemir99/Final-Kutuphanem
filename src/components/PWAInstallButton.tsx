@@ -33,7 +33,7 @@ export const PWAInstallButton: React.FC = () => {
         aria-label="Uygulamayı yükle"
         title="Uygulamayı Cihaza Yükle (PWA)"
       >
-        <Download className="w-3.5 h-3.5 text-[#E0B15A] shrink-0" />
+        <Download className="w-3.5 h-3.5 text-[#99BBE7] shrink-0" />
         <span className="hidden sm:inline">Uygulamayı Yükle</span>
         
       </button>
@@ -55,7 +55,7 @@ export const PWAInstallButton: React.FC = () => {
                   className="w-12 h-12 rounded-xl shadow-md shrink-0"
                 />
                 <div>
-                  <h3 className="text-base font-serif-title font-bold text-[#440405] dark:text-[#E0B15A]">
+                  <h3 className="text-base font-serif-title font-bold text-[#440405] dark:text-[#99BBE7]">
                     Dijital Kütüphanem Yükle
                   </h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -73,7 +73,7 @@ export const PWAInstallButton: React.FC = () => {
             </div>
 
             {isInIframe && (
-              <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/30 text-xs text-amber-800 dark:text-amber-300 space-y-2">
+              <div className="p-3 rounded-2xl bg-sky-500/10 border border-sky-500/30 text-xs text-blue-800 dark:text-sky-300 space-y-2">
                 <p className="font-semibold">Önizleme Penceresindesiniz</p>
                 <p className="leading-relaxed">
                   Tarayıcı güvenlik kuralları gereği PWA kurulumu için uygulamayı doğrudan tarayıcı sekmesinde açmanız gerekir.
@@ -84,15 +84,15 @@ export const PWAInstallButton: React.FC = () => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#440405] text-white font-semibold hover:bg-[#5c0b0d] transition"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-[#E0B15A]" />
+                  <ExternalLink className="w-3.5 h-3.5 text-[#99BBE7]" />
                   <span>Tarayıcıda Aç</span>
                 </a>
               </div>
             )}
 
             {isIOS ? (
-              <div className="p-3.5 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">
-                <p className="font-bold flex items-center gap-1.5 text-[#440405] dark:text-[#E0B15A]">
+              <div className="p-3.5 rounded-2xl bg-[#F3F6FA] dark:bg-[#141414] text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">
+                <p className="font-bold flex items-center gap-1.5 text-[#440405] dark:text-[#99BBE7]">
                   <Smartphone className="w-4 h-4" />
                   iPhone / iPad (Safari):
                 </p>
@@ -101,8 +101,8 @@ export const PWAInstallButton: React.FC = () => {
                 <p>3. Sağ üstteki <strong>Ekle</strong> butonuna basın.</p>
               </div>
             ) : (
-              <div className="p-3.5 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">
-                <p className="font-bold flex items-center gap-1.5 text-[#440405] dark:text-[#E0B15A]">
+              <div className="p-3.5 rounded-2xl bg-[#F3F6FA] dark:bg-[#141414] text-xs text-slate-700 dark:text-slate-300 leading-relaxed space-y-1.5">
+                <p className="font-bold flex items-center gap-1.5 text-[#440405] dark:text-[#99BBE7]">
                   <Smartphone className="w-4 h-4" />
                   Android Chrome / Masaüstü:
                 </p>

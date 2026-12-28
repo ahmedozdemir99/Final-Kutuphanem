@@ -31,8 +31,8 @@ const THEMES: Record<StoryTheme, {
     gradMid: '#742C3C',
     gradEnd: '#240A10',
     textColor: '#FFFFFF',
-    subTextColor: '#F3E5AB',
-    goldColor: '#D4AF37',
+    subTextColor: '#D9E6F6',
+    goldColor: '#91B5E5',
   },
   midnight: {
     name: 'Gece & Yıldız',
@@ -41,23 +41,23 @@ const THEMES: Record<StoryTheme, {
     gradEnd: '#020617',
     textColor: '#FFFFFF',
     subTextColor: '#A5B4FC',
-    goldColor: '#F59E0B',
+    goldColor: '#8EB4E5',
   },
   emerald: {
     name: 'Zümrüt & İrfan',
-    gradStart: '#044B35',
-    gradMid: '#063826',
-    gradEnd: '#011B13',
+    gradStart: '#1D4272',
+    gradMid: '#153155',
+    gradEnd: '#0A1728',
     textColor: '#FFFFFF',
-    subTextColor: '#D4AF37',
-    goldColor: '#D4AF37',
+    subTextColor: '#91B5E5',
+    goldColor: '#91B5E5',
   },
   parchment: {
     name: 'Klasik Fildişi',
-    gradStart: '#FAF6EE',
-    gradMid: '#F3EAD7',
-    gradEnd: '#E5DAC0',
-    textColor: '#2C2523',
+    gradStart: '#F3F7FB',
+    gradMid: '#E4ECF6',
+    gradEnd: '#D0DCEB',
+    textColor: '#222631',
     subTextColor: '#742C3C',
     goldColor: '#742C3C',
   },
@@ -302,7 +302,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
       }
 
       ctx.font = 'italic 22px Georgia, serif';
-      ctx.fillStyle = '#D4AF37';
+      ctx.fillStyle = '#91B5E5';
       ctx.fillText(book.author || 'Mütefekkir Yazar', width / 2, coverY + coverHeight / 2 + 70);
     }
 
@@ -319,7 +319,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
     ctx.restore();
 
     // Book Cover Inner Gold Border
-    ctx.strokeStyle = 'rgba(212, 175, 55, 0.75)';
+    ctx.strokeStyle = 'rgba(145, 181, 229, 0.75)';
     ctx.lineWidth = 3;
     drawRoundedRect(ctx, coverX, coverY, coverWidth, coverHeight, 20);
     ctx.stroke();
@@ -381,18 +381,18 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
 
       // Determine Quote Box Background and Border
       if (quoteBgStyle === 'parchment') {
-        ctx.fillStyle = 'rgba(253, 251, 247, 0.96)'; // Solid Fildişi Parşömen
-        ctx.strokeStyle = '#D4AF37';
+        ctx.fillStyle = 'rgba(250, 251, 253, 0.96)'; // Solid Fildişi Parşömen
+        ctx.strokeStyle = '#91B5E5';
       } else if (quoteBgStyle === 'midnight') {
         ctx.fillStyle = 'rgba(10, 10, 18, 0.92)'; // Deep Obsidian
-        ctx.strokeStyle = '#F59E0B';
+        ctx.strokeStyle = '#8EB4E5';
       } else if (quoteBgStyle === 'emerald') {
-        ctx.fillStyle = 'rgba(4, 60, 42, 0.9)'; // Deep Emerald
-        ctx.strokeStyle = '#D4AF37';
+        ctx.fillStyle = 'rgba(23, 52, 91, 0.9)'; // Deep Emerald
+        ctx.strokeStyle = '#91B5E5';
       } else {
         // gold_luxury
-        ctx.fillStyle = 'rgba(212, 175, 55, 0.28)';
-        ctx.strokeStyle = '#D4AF37';
+        ctx.fillStyle = 'rgba(145, 181, 229, 0.28)';
+        ctx.strokeStyle = '#91B5E5';
       }
 
       ctx.save();
@@ -405,7 +405,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
       ctx.restore();
 
       // Big Quote Decorative Symbol
-      ctx.fillStyle = quoteBgStyle === 'parchment' ? 'rgba(116, 44, 60, 0.3)' : 'rgba(212, 175, 55, 0.4)';
+      ctx.fillStyle = quoteBgStyle === 'parchment' ? 'rgba(116, 44, 60, 0.3)' : 'rgba(145, 181, 229, 0.4)';
       ctx.font = 'bold 96px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText('“', quoteBoxX + 65, quoteY + 85);
@@ -413,7 +413,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
       // Quote Text Color Selection
       let finalTextColor = fontColor;
       if (!finalTextColor) {
-        finalTextColor = quoteBgStyle === 'parchment' ? '#1C1917' : '#FFFFFF';
+        finalTextColor = quoteBgStyle === 'parchment' ? '#181A1D' : '#FFFFFF';
       }
       ctx.fillStyle = finalTextColor;
 
@@ -457,7 +457,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
       if (activeQuoteObj?.userNote) {
         const noteY = startTextY + Math.min(4, lines.length) * lineStep + 20;
         ctx.font = 'italic bold 22px Georgia, serif';
-        ctx.fillStyle = quoteBgStyle === 'parchment' ? '#742C3C' : '#F59E0B';
+        ctx.fillStyle = quoteBgStyle === 'parchment' ? '#742C3C' : '#8EB4E5';
         ctx.fillText(`💭 Notum: "${activeQuoteObj.userNote}"`, width / 2, noteY);
       }
     }
@@ -559,7 +559,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
         
         {/* Toast Feedback */}
         {toastMessage && (
-          <div className="p-3 rounded-2xl bg-[#742C3C] text-amber-200 border border-amber-400/30 text-xs font-bold text-center shadow-lg animate-in fade-in slide-in-from-top-2">
+          <div className="p-3 rounded-2xl bg-[#742C3C] text-sky-200 border border-sky-400/30 text-xs font-bold text-center shadow-lg animate-in fade-in slide-in-from-top-2">
             {toastMessage}
           </div>
         )}
@@ -567,7 +567,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#D4AF37]" />
+            <Sparkles className="w-5 h-5 text-[#91B5E5]" />
             <h3 className="font-serif-title font-bold text-base sm:text-lg">
               Hikaye (Story) Kartı Özelleştirici 📸
             </h3>
@@ -584,7 +584,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
         <div className="space-y-3 bg-black/40 p-3.5 rounded-2xl border border-white/10 text-xs">
           {/* Card Theme */}
           <div className="flex items-center justify-between gap-2">
-            <span className="font-bold text-amber-300 flex items-center gap-1">
+            <span className="font-bold text-sky-300 flex items-center gap-1">
               <Palette className="w-3.5 h-3.5" />
               <span>Kart Teması:</span>
             </span>
@@ -593,9 +593,9 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
                 <button
                   key={tKey}
                   onClick={() => setSelectedTheme(tKey)}
-                  className={`px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all ${
+                  className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${
                     selectedTheme === tKey
-                      ? 'bg-[#D4AF37] text-slate-950 shadow-md scale-105'
+                      ? 'bg-[#91B5E5] text-slate-950 shadow-md scale-105'
                       : 'bg-white/10 hover:bg-white/20 text-white/80'
                   }`}
                 >
@@ -607,16 +607,16 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
 
           {/* Quote Box Background Style (CRITICAL FOR HIGH CONTRAST) */}
           <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2.5">
-            <span className="font-bold text-amber-300 flex items-center gap-1">
+            <span className="font-bold text-sky-300 flex items-center gap-1">
               <Sparkle className="w-3.5 h-3.5" />
               <span>Alıntı Kutusu Arka Planı:</span>
             </span>
             <div className="flex gap-1 overflow-x-auto no-scrollbar">
               <button
                 onClick={() => setQuoteBgStyle('parchment')}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all ${
+                className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${
                   quoteBgStyle === 'parchment'
-                    ? 'bg-[#FAF6EE] text-[#742C3C] ring-2 ring-[#D4AF37]'
+                    ? 'bg-[#F3F7FB] text-[#742C3C] ring-2 ring-[#91B5E5]'
                     : 'bg-white/10 text-white/80'
                 }`}
               >
@@ -624,9 +624,9 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
               </button>
               <button
                 onClick={() => setQuoteBgStyle('midnight')}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all ${
+                className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${
                   quoteBgStyle === 'midnight'
-                    ? 'bg-[#0A0A12] text-[#F59E0B] ring-2 ring-[#F59E0B]'
+                    ? 'bg-[#0A0A12] text-[#8EB4E5] ring-2 ring-[#8EB4E5]'
                     : 'bg-white/10 text-white/80'
                 }`}
               >
@@ -634,9 +634,9 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
               </button>
               <button
                 onClick={() => setQuoteBgStyle('emerald')}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all ${
+                className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${
                   quoteBgStyle === 'emerald'
-                    ? 'bg-[#044B35] text-white ring-2 ring-[#D4AF37]'
+                    ? 'bg-[#1D4272] text-white ring-2 ring-[#91B5E5]'
                     : 'bg-white/10 text-white/80'
                 }`}
               >
@@ -644,9 +644,9 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
               </button>
               <button
                 onClick={() => setQuoteBgStyle('gold_luxury')}
-                className={`px-2 py-1 rounded-lg text-[10px] font-bold whitespace-nowrap transition-all ${
+                className={`px-2 py-1 rounded-lg text-[11px] font-bold whitespace-nowrap transition-all ${
                   quoteBgStyle === 'gold_luxury'
-                    ? 'bg-[#D4AF37]/30 text-white ring-2 ring-[#D4AF37]'
+                    ? 'bg-[#91B5E5]/30 text-white ring-2 ring-[#91B5E5]'
                     : 'bg-white/10 text-white/80'
                 }`}
               >
@@ -658,26 +658,26 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
           {/* Font Size & Font Style Controls */}
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-2.5">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-amber-300 flex items-center gap-1">
+              <span className="font-bold text-sky-300 flex items-center gap-1">
                 <Type className="w-3.5 h-3.5" />
                 <span>Boyut:</span>
               </span>
               <div className="flex gap-1">
                 <button
                   onClick={() => setFontSize('small')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold ${fontSize === 'small' ? 'bg-amber-400 text-slate-950' : 'bg-white/10'}`}
+                  className={`px-2 py-0.5 rounded text-[11px] font-bold ${fontSize === 'small' ? 'bg-sky-400 text-slate-950' : 'bg-white/10'}`}
                 >
                   Küçük
                 </button>
                 <button
                   onClick={() => setFontSize('medium')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold ${fontSize === 'medium' ? 'bg-amber-400 text-slate-950' : 'bg-white/10'}`}
+                  className={`px-2 py-0.5 rounded text-[11px] font-bold ${fontSize === 'medium' ? 'bg-sky-400 text-slate-950' : 'bg-white/10'}`}
                 >
                   Orta
                 </button>
                 <button
                   onClick={() => setFontSize('large')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold ${fontSize === 'large' ? 'bg-amber-400 text-slate-950' : 'bg-white/10'}`}
+                  className={`px-2 py-0.5 rounded text-[11px] font-bold ${fontSize === 'large' ? 'bg-sky-400 text-slate-950' : 'bg-white/10'}`}
                 >
                   Büyük
                 </button>
@@ -685,29 +685,29 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="font-bold text-amber-300">Stil:</span>
+              <span className="font-bold text-sky-300">Stil:</span>
               <div className="flex gap-1">
                 <button
                   onClick={() => setFontStyle('serif')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-serif ${fontStyle === 'serif' ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10'}`}
+                  className={`px-2 py-0.5 rounded text-[11px] font-serif ${fontStyle === 'serif' ? 'bg-sky-400 text-slate-950 font-bold' : 'bg-white/10'}`}
                 >
                   Serif
                 </button>
                 <button
                   onClick={() => setFontStyle('italic')}
-                  className={`px-2 py-0.5 rounded text-[10px] italic ${fontStyle === 'italic' ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10'}`}
+                  className={`px-2 py-0.5 rounded text-[11px] italic ${fontStyle === 'italic' ? 'bg-sky-400 text-slate-950 font-bold' : 'bg-white/10'}`}
                 >
                   İtalik
                 </button>
                 <button
                   onClick={() => setFontStyle('sans')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-sans ${fontStyle === 'sans' ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10'}`}
+                  className={`px-2 py-0.5 rounded text-[11px] font-sans ${fontStyle === 'sans' ? 'bg-sky-400 text-slate-950 font-bold' : 'bg-white/10'}`}
                 >
                   Sans
                 </button>
                 <button
                   onClick={() => setFontStyle('mono')}
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono ${fontStyle === 'mono' ? 'bg-amber-400 text-slate-950 font-bold' : 'bg-white/10'}`}
+                  className={`px-2 py-0.5 rounded text-[11px] font-mono ${fontStyle === 'mono' ? 'bg-sky-400 text-slate-950 font-bold' : 'bg-white/10'}`}
                 >
                   Daktilo
                 </button>
@@ -717,20 +717,20 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
 
           {/* Font Color Selector */}
           <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-2.5">
-            <span className="font-bold text-amber-300">Yazı Rengi:</span>
+            <span className="font-bold text-sky-300">Yazı Rengi:</span>
             <div className="flex items-center gap-2">
               {[
-                { label: 'Siyah', value: '#1C1917', bg: 'bg-[#1C1917]' },
+                { label: 'Siyah', value: '#181A1D', bg: 'bg-[#181A1D]' },
                 { label: 'Beyaz', value: '#FFFFFF', bg: 'bg-white' },
-                { label: 'Altın', value: '#D4AF37', bg: 'bg-[#D4AF37]' },
-                { label: 'Kehribar', value: '#F59E0B', bg: 'bg-[#F59E0B]' },
-                { label: 'Açık Sarı', value: '#FEF08A', bg: 'bg-[#FEF08A]' },
+                { label: 'Altın', value: '#91B5E5', bg: 'bg-[#91B5E5]' },
+                { label: 'Kehribar', value: '#8EB4E5', bg: 'bg-[#8EB4E5]' },
+                { label: 'Açık Sarı', value: '#E6EFF9', bg: 'bg-[#E6EFF9]' },
               ].map(c => (
                 <button
                   key={c.value}
                   onClick={() => setFontColor(c.value)}
                   className={`w-5 h-5 rounded-full ${c.bg} border-2 transition-all cursor-pointer ${
-                    fontColor === c.value ? 'border-amber-400 scale-125 ring-2 ring-amber-400/50' : 'border-white/30'
+                    fontColor === c.value ? 'border-sky-400 scale-125 ring-2 ring-sky-400/50' : 'border-white/30'
                   }`}
                   title={c.label}
                 />
@@ -738,7 +738,7 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
               {fontColor && (
                 <button
                   onClick={() => setFontColor('')}
-                  className="text-[9px] underline opacity-70 hover:opacity-100"
+                  className="text-[10px] underline opacity-70 hover:opacity-100"
                 >
                   Otomatik
                 </button>
@@ -748,8 +748,8 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
             {/* Toggle Quote On/Off */}
             <button
               onClick={() => setShowQuote(!showQuote)}
-              className={`px-2 py-1 rounded-lg text-[10px] font-bold flex items-center gap-1 transition-all ${
-                showQuote ? 'bg-amber-400/20 text-amber-200 border border-amber-400/40' : 'bg-white/10 text-white/60'
+              className={`px-2 py-1 rounded-lg text-[11px] font-bold flex items-center gap-1 transition-all ${
+                showQuote ? 'bg-sky-400/20 text-sky-200 border border-sky-400/40' : 'bg-white/10 text-white/60'
               }`}
             >
               <QuoteIcon className="w-3 h-3" />
@@ -760,11 +760,11 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
 
         {/* Quote Switcher if multiple quotes exist */}
         {bookQuotes.length > 1 && (
-          <div className="flex items-center justify-between text-xs bg-amber-500/10 p-2 rounded-xl border border-amber-500/20 text-amber-200">
+          <div className="flex items-center justify-between text-xs bg-sky-500/10 p-2 rounded-xl border border-sky-500/20 text-sky-200">
             <span>Kayıtlı Alıntılardan Seçin ({selectedQuoteIndex % bookQuotes.length + 1}/{bookQuotes.length}):</span>
             <button
               onClick={() => setSelectedQuoteIndex(prev => prev + 1)}
-              className="px-2 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[10px] cursor-pointer"
+              className="px-2 py-1 rounded-lg bg-sky-500 text-slate-950 font-bold text-[11px] cursor-pointer"
             >
               Diğer Alıntı ➔
             </button>
@@ -787,23 +787,23 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
             disabled={isExporting}
             className="py-3 px-4 rounded-2xl bg-[#742C3C] hover:bg-[#8e374a] text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
           >
-            <Download className="w-4 h-4 text-[#D4AF37]" />
+            <Download className="w-4 h-4 text-[#91B5E5]" />
             <span>{isExporting ? 'Hazırlanıyor…' : 'PNG Olarak İndir (HD)'}</span>
           </button>
 
           <button
             onClick={handleShareStory}
             disabled={isExporting}
-            className="py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
+            className="py-3 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-700 hover:from-sky-500 hover:to-blue-600 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition-all active:scale-95 disabled:opacity-50 cursor-pointer"
           >
             {copiedSuccess ? (
               <>
-                <Check className="w-4 h-4 text-emerald-200" />
+                <Check className="w-4 h-4 text-sky-200" />
                 <span>İndirildi!</span>
               </>
             ) : (
               <>
-                <Share2 className="w-4 h-4 text-amber-200" />
+                <Share2 className="w-4 h-4 text-sky-200" />
                 <span>Story Paylaş</span>
               </>
             )}

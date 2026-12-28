@@ -25,7 +25,7 @@ const PoetAvatar: React.FC<{ name: string; portraitUrl?: string }> = ({ name, po
   if (!portraitUrl || imgError) {
     const initials = name.split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase();
     return (
-      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#742C3C] to-[#4B1E2B] text-[#B79A63] border-2 border-[#B79A63] flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
+      <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#742C3C] to-[#4B1E2B] text-[#84A0C4] border-2 border-[#84A0C4] flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
         {initials}
       </div>
     );
@@ -36,7 +36,7 @@ const PoetAvatar: React.FC<{ name: string; portraitUrl?: string }> = ({ name, po
       src={portraitUrl} 
       alt={name} 
       onError={() => setImgError(true)}
-      className="w-12 h-12 rounded-full object-cover border-2 border-[#B79A63] shrink-0 shadow-sm"
+      className="w-12 h-12 rounded-full object-cover border-2 border-[#84A0C4] shrink-0 shadow-sm"
       referrerPolicy="no-referrer"
     />
   );
@@ -187,7 +187,7 @@ export const ExploreView: React.FC = () => {
 
     if (existing) {
       // Toggle remove from library
-      if (!window.confirm(`“${existing.title}” kütüphaneden silinsin mi? Bu kitaba bağlı PDF, kapak ve okuma ilerlemesi de silinir.`)) return;
+      if (!window.confirm(`“${existing.title}” Kaldırılanlar bölümüne taşınsın mı? PDF, kapak ve okuma ilerlemesi saklanır.`)) return;
       deleteBookFromLibrary(existing.id);
     } else {
       // Toggle add to library
@@ -238,7 +238,7 @@ export const ExploreView: React.FC = () => {
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
       {/* Top Banner Navigation Toggles */}
-      <div className="dk-color-hero rounded-[1.4rem] border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FFFBF4] dark:bg-[#21191C] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d]">
+      <div className="dk-color-hero rounded-[1.4rem] border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 bg-[#FAFCFD] dark:bg-[#181B23] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d]">
         <div className="flex flex-col justify-between gap-4 sm:gap-6">
           <div>
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#805A37] dark:text-[#E6CA9C] mb-1">
@@ -258,10 +258,10 @@ export const ExploreView: React.FC = () => {
             <button
               onClick={() => setExploreSubTab('curriculum')}
               aria-pressed={exploreSubTab === 'curriculum'} data-color="blue"
-              className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
+              className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C8BB2] ${
                 exploreSubTab === 'curriculum'
                   ? 'bg-[#6B2735] text-white'
-                  : 'text-[#512632] hover:bg-[#F3E7D5] dark:text-[#F0DFD0] dark:hover:bg-[#38292F]'
+                  : 'text-[#512632] hover:bg-[#E1E9F5] dark:text-[#D8E3F2] dark:hover:bg-[#282D39]'
               }`}
             >
               <GraduationCap className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -287,7 +287,7 @@ export const ExploreView: React.FC = () => {
               className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
                 exploreSubTab === 'catalog'
                   ? 'bg-[#6B2735] text-white'
-                  : 'text-[#512632] hover:bg-[#F3E7D5] dark:text-[#F0DFD0] dark:hover:bg-[#38292F]'
+                  : 'text-[#512632] hover:bg-[#E1E9F5] dark:text-[#D8E3F2] dark:hover:bg-[#282D39]'
               }`}
             >
               <Library className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -297,10 +297,10 @@ export const ExploreView: React.FC = () => {
             <button
               onClick={() => setExploreSubTab('poets')}
               aria-pressed={exploreSubTab === 'poets'} data-color="gold"
-              className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] ${
+              className={`min-h-11 min-w-0 px-1 py-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C8BB2] ${
                 exploreSubTab === 'poets'
                   ? 'bg-[#6B2735] text-white'
-                  : 'text-[#512632] hover:bg-[#F3E7D5] dark:text-[#F0DFD0] dark:hover:bg-[#38292F]'
+                  : 'text-[#512632] hover:bg-[#E1E9F5] dark:text-[#D8E3F2] dark:hover:bg-[#282D39]'
               }`}
             >
               <Feather className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />
@@ -313,11 +313,11 @@ export const ExploreView: React.FC = () => {
       {/* 1. CURRICULUM VIEW (İlim Yolculuğum - Accordion) */}
       {exploreSubTab === 'curriculum' && (
         <div className="space-y-6">
-          <div className="bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 lg:p-8 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#A78254]/25 dark:border-[#B79A63]/25 pb-6">
+          <div className="bg-[#FAFCFD] dark:bg-[#181B23] rounded-[1.4rem] p-4 sm:p-6 lg:p-8 shadow-sm border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 pb-6">
               <div>
-                <h2 className="font-serif-title font-bold text-xl md:text-2xl text-[#742C3C] dark:text-[#E6CA9C] flex items-center gap-2">
-                  <GraduationCap className="w-6 h-6 text-[#805A37] dark:text-[#E6CA9C]" />
+                <h2 className="font-serif-title font-bold text-xl md:text-2xl text-[#742C3C] dark:text-[#BAD0EC] flex items-center gap-2">
+                  <GraduationCap className="w-6 h-6 text-[#416491] dark:text-[#BAD0EC]" />
                   <span>İlim Yolculuğum (40 Yıllık Okuma Müfredatı)</span>
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
@@ -326,12 +326,12 @@ export const ExploreView: React.FC = () => {
               </div>
 
               {/* Progress Summary Card */}
-              <div className="bg-[#FCF6EC] dark:bg-[#2B2125] p-4 rounded-2xl border border-[#A78254]/25 dark:border-[#B79A63]/25 flex items-center gap-4 shrink-0">
+              <div className="bg-[#F4F7FB] dark:bg-[#20242D] p-4 rounded-2xl border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 flex items-center gap-4 shrink-0">
                 <div className="w-12 h-12 rounded-xl bg-[#742C3C] text-white flex items-center justify-center font-bold text-sm shadow-md">
                   %{curriculumCompletionPercent}
                 </div>
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-[#805A37] dark:text-[#E6CA9C] tracking-wider block">Müfredat İlerlemesi</span>
+                  <span className="text-[11px] uppercase font-bold text-[#416491] dark:text-[#BAD0EC] tracking-wider block">Müfredat İlerlemesi</span>
                   <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
                     {completedCurriculumBooks} / {totalCurriculumBooksCount} Eser Tamamlandı
                   </span>
@@ -346,10 +346,10 @@ export const ExploreView: React.FC = () => {
                 return (
                   <div 
                     key={year.yearNumber}
-                    className="dk-curriculum-year border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-2xl overflow-hidden bg-[#F8F5EF]/50 dark:bg-[#141414]/50 transition-all"
+                    className="dk-curriculum-year border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 rounded-2xl overflow-hidden bg-[#F3F6FA]/50 dark:bg-[#141414]/50 transition-all"
                   >
                     {/* Year Accordion Header */}
-                    <div className="dk-curriculum-year-trigger w-full p-4 md:p-5 flex items-center justify-between bg-[#FFFBF4] dark:bg-[#21191C] hover:bg-[#F8F5EF] dark:hover:bg-[#181818] transition-colors">
+                    <div className="dk-curriculum-year-trigger w-full p-4 md:p-5 flex items-center justify-between bg-[#FAFCFD] dark:bg-[#181B23] hover:bg-[#F3F6FA] dark:hover:bg-[#181818] transition-colors">
                       <div 
                         onClick={() => toggleYearAccordion(year.yearNumber)}
                         className="flex items-center gap-3 cursor-pointer flex-1 min-w-0"
@@ -410,7 +410,7 @@ export const ExploreView: React.FC = () => {
                                       e.stopPropagation();
                                       setConfirmRemoveYear(null);
                                     }}
-                                    className="min-h-10 px-2.5 py-1.5 rounded-lg border border-[#A78254]/30 text-[11px] font-semibold text-[#5E4A45] dark:text-[#EAD8C9] cursor-pointer"
+                                    className="min-h-10 px-2.5 py-1.5 rounded-lg border border-[#6C8BB2]/30 text-[11px] font-semibold text-[#5E4A45] dark:text-[#D0DCED] cursor-pointer"
                                   >
                                     İptal
                                   </button>
@@ -451,7 +451,7 @@ export const ExploreView: React.FC = () => {
                           );
                         })()}
 
-                        <span className="text-xs font-semibold text-[#805A37] dark:text-[#E6CA9C] hidden md:inline">
+                        <span className="text-xs font-semibold text-[#416491] dark:text-[#BAD0EC] hidden md:inline">
                           {year.months.length} Ay / {year.months.reduce((a, m) => a + m.weeklyBooks.length, 0)} Eser
                         </span>
                         <div 
@@ -465,22 +465,22 @@ export const ExploreView: React.FC = () => {
 
                     {/* Year Content (Months Accordion) */}
                     {isYearOpen && (
-                      <div className="p-4 space-y-3 border-t border-[#A78254]/25 dark:border-[#B79A63]/25">
+                      <div className="p-4 space-y-3 border-t border-[#6C8BB2]/25 dark:border-[#84A0C4]/25">
                         {year.months.map(month => {
                           const monthKey = `${year.yearNumber}-${month.monthNumber}`;
                           const isMonthOpen = expandedMonths.includes(monthKey);
                           return (
                             <div 
                               key={monthKey}
-                              className="dk-curriculum-month border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-xl bg-white dark:bg-[#1A1A1A] overflow-hidden"
+                              className="dk-curriculum-month border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 rounded-xl bg-white dark:bg-[#1A1A1A] overflow-hidden"
                             >
                               {/* Month Accordion Header */}
                               <button
                                 onClick={() => toggleMonthAccordion(monthKey)}
-                                className="dk-curriculum-month-trigger w-full p-3 md:p-4 flex items-center justify-between hover:bg-[#F8F5EF] dark:hover:bg-[#222222] transition-colors text-left"
+                                className="dk-curriculum-month-trigger w-full p-3 md:p-4 flex items-center justify-between hover:bg-[#F3F6FA] dark:hover:bg-[#222222] transition-colors text-left"
                               >
                                 <div className="flex items-center gap-2.5">
-                                  <Calendar className="w-4 h-4 text-[#805A37] dark:text-[#E6CA9C]" />
+                                  <Calendar className="w-4 h-4 text-[#416491] dark:text-[#BAD0EC]" />
                                   <div>
                                     <h4 className="font-serif-title font-bold text-sm text-slate-800 dark:text-slate-200">
                                       {month.monthTitle}
@@ -499,7 +499,7 @@ export const ExploreView: React.FC = () => {
 
                               {/* Month Content (Weekly Books List) */}
                               {isMonthOpen && (
-                                <div className="dk-curriculum-week-grid p-3 md:p-4 bg-[#F8F5EF]/60 dark:bg-[#141414]/60 border-t border-[#A78254]/25 dark:border-[#B79A63]/25 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div className="dk-curriculum-week-grid p-3 md:p-4 bg-[#F3F6FA]/60 dark:bg-[#141414]/60 border-t border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 grid grid-cols-1 md:grid-cols-2 gap-3">
                                   {month.weeklyBooks.map(wb => {
                                     const inUserLib = userBooks.some(b => b.title.toLowerCase() === wb.title.toLowerCase());
                                     const userBookObj = userBooks.find(b => b.title.toLowerCase() === wb.title.toLowerCase());
@@ -509,7 +509,7 @@ export const ExploreView: React.FC = () => {
                                       <div 
                                         key={wb.weekNumber}
                                         onClick={() => handleOpenBookDetail(wb)}
-                                        className="dk-curriculum-book bg-[#FFFBF4] dark:bg-[#21191C] h-full p-3.5 rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 flex gap-3 items-center justify-between shadow-xs hover:border-[#B79A63]/50 cursor-pointer transition-all group"
+                                        className="dk-curriculum-book bg-[#FAFCFD] dark:bg-[#181B23] h-full p-3.5 rounded-xl border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 flex gap-3 items-center justify-between shadow-xs hover:border-[#84A0C4]/50 cursor-pointer transition-all group"
                                       >
                                         <div className="flex gap-3 items-start min-w-0 flex-1">
                                           <div className="relative w-12 h-16 rounded-md overflow-hidden bg-slate-200 shrink-0 book-shadow">
@@ -523,15 +523,15 @@ export const ExploreView: React.FC = () => {
                                             />
                                           </div>
                                           <div className="min-w-0 flex-1">
-                                            <div className="flex items-center gap-1.5 text-[10px] font-bold text-[#805A37] dark:text-[#E6CA9C]">
+                                            <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#416491] dark:text-[#BAD0EC]">
                                               <span>{wb.plannedDate}</span>
                                               <span className="truncate">· {wb.category}</span>
                                             </div>
-                                            <h5 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
+                                            <h5 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 line-clamp-2 group-hover:text-[#742C3C] dark:group-hover:text-[#BAD0EC] transition-colors">
                                               {wb.title}
                                             </h5>
                                             <p className="text-[11px] text-[#735C5F] dark:text-[#C7B1AE] truncate">{wb.author}</p>
-                                            <p className="text-[10px] text-[#866D65] dark:text-[#C7B1AE] line-clamp-1 mt-1">{wb.description}</p>
+                                            <p className="text-[11px] text-[#866D65] dark:text-[#C7B1AE] line-clamp-1 mt-1">{wb.description}</p>
                                           </div>
                                         </div>
 
@@ -541,9 +541,9 @@ export const ExploreView: React.FC = () => {
                                             onClick={(e) => handleToggleCatalogBookInLibrary(wb, e)}
                                             className={`size-10 flex items-center justify-center rounded-xl text-xs font-semibold transition-all cursor-pointer ${
                                               isCompleted
-                                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                                                ? 'bg-sky-500/15 text-blue-700 dark:text-sky-300 border border-sky-500/30'
                                                 : inUserLib
-                                                ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-rose-500/20 hover:text-rose-700 border border-emerald-500/30'
+                                                ? 'bg-sky-500/15 text-blue-700 dark:text-sky-300 hover:bg-rose-500/20 hover:text-rose-700 border border-sky-500/30'
                                                 : 'bg-[#742C3C] text-white hover:bg-[#4B1E2B]'
                                             }`}
                                             aria-label={inUserLib ? 'Kütüphaneden Çıkar' : 'Kütüphaneye Ekle'}
@@ -597,7 +597,7 @@ export const ExploreView: React.FC = () => {
                     setSearchQuery(e.target.value);
                     setCurrentPageNum(1);
                   }}
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 text-xs focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-[#F4F7FB] dark:bg-[#20242D] border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 text-xs focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
                 />
               </div>
 
@@ -607,7 +607,7 @@ export const ExploreView: React.FC = () => {
                   setSelectedCategory(e.target.value);
                   setCurrentPageNum(1);
                 }}
-                className="px-4 py-2.5 rounded-xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 text-xs font-semibold focus:outline-none"
+                className="px-4 py-2.5 rounded-xl bg-[#F4F7FB] dark:bg-[#20242D] border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 text-xs font-semibold focus:outline-none"
               >
                 <option value="all">Tüm Kategoriler ({fullCatalog.length} Eser)</option>
                 {MAIN_CATEGORIES.map(cat => (
@@ -619,7 +619,7 @@ export const ExploreView: React.FC = () => {
             {/* Results Header */}
             <div className="flex justify-between items-center text-xs text-[#735C5F] dark:text-[#C7B1AE] pt-1">
               <span>Toplam <strong>{filteredCatalog.length}</strong> eser listeleniyor (Sayfa {currentPageNum} / {totalPagesCount || 1})</span>
-              {selectedCategory !== 'all' && <span className="font-bold text-[#742C3C] dark:text-[#E6CA9C]">{selectedCategory}</span>}
+              {selectedCategory !== 'all' && <span className="font-bold text-[#742C3C] dark:text-[#BAD0EC]">{selectedCategory}</span>}
             </div>
 
             {/* Catalog Grid - Library Shelf Sized Cards with Aligned Footers */}
@@ -631,7 +631,7 @@ export const ExploreView: React.FC = () => {
                   <div 
                     key={catBook.id}
                     onClick={() => handleOpenBookDetail(catBook)}
-                    className="group flex h-full min-w-0 flex-col rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FCF6EC] dark:bg-[#2B2125] p-1.5 sm:p-2 cursor-pointer hover:border-[#A78254]/50 dark:hover:border-[#B79A63]/50 transition-colors"
+                    className="group flex h-full min-w-0 flex-col rounded-xl border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 bg-[#F4F7FB] dark:bg-[#20242D] p-1.5 sm:p-2 cursor-pointer hover:border-[#6C8BB2]/50 dark:hover:border-[#84A0C4]/50 transition-colors"
                   >
                     {/* Visual 3D Book Cover matching LibraryView */}
                     <div className="w-full aspect-[2/3] rounded-md overflow-hidden relative shrink-0">
@@ -644,34 +644,25 @@ export const ExploreView: React.FC = () => {
                         isMultiVolume={catBook.isMultiVolume}
                       />
                       
-                      {/* Category Badge */}
-                      <div className="absolute top-2 left-2 px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#742C3C]/90 text-white shadow-sm max-w-[76%] truncate z-20">
-                        {catBook.category}
-                      </div>
-
                       {/* In Library Checkmark Indicator */}
                       {inLib && (
-                        <div className="absolute top-2 right-2 p-1 rounded-full bg-[#155E43] text-white shadow-sm z-20" title="Kütüphanenizde Mevcut">
+                        <div className="absolute top-2 right-2 p-1 rounded-full bg-[#245390] text-white shadow-sm z-20" title="Kütüphanenizde Mevcut">
                           <Check className="w-3 h-3 stroke-[3]" />
                         </div>
                       )}
 
-                      {catBook.turkishAvailable && (
-                        <div className="absolute bottom-2 left-2 px-1.5 py-0.5 rounded text-[8px] font-semibold bg-[#512632]/95 text-white z-20">
-                          Türkçe
-                        </div>
-                      )}
                     </div>
 
                     {/* Book Metadata & Title + Bottom-Pinned Proportional Button */}
                     <div className="flex-1 w-full mt-2.5 flex flex-col justify-between gap-2 text-left">
                       <div className="space-y-1 min-w-0">
-                        <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 leading-snug min-h-[2.6em] line-clamp-2 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
+                        <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100 leading-snug min-h-[2.6em] line-clamp-2 group-hover:text-[#742C3C] dark:group-hover:text-[#BAD0EC] transition-colors">
                           {catBook.title}
                         </h4>
                         <p className="text-[11px] text-[#735C5F] dark:text-[#C7B1AE] truncate min-h-[1.25em]">
                           {catBook.author}
                         </p>
+                        <p className="truncate text-[11px] font-semibold text-[#742C3C] dark:text-[#E8BED5]">{catBook.category}</p>
                       </div>
 
                       {/* Add/Remove Toggle Button */}
@@ -679,9 +670,9 @@ export const ExploreView: React.FC = () => {
                         <button
                           type="button"
                           onClick={(e) => handleToggleCatalogBookInLibrary(catBook, e)}
-                          className={`w-full min-h-11 py-1.5 px-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A78254] text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer ${
+                          className={`w-full min-h-11 py-1.5 px-2 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C8BB2] text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors shadow-xs cursor-pointer ${
                             inLib
-                              ? 'bg-[#E9F5EE] text-[#155E43] hover:bg-rose-500/15 hover:text-rose-800 border border-[#B0D6C0] dark:bg-[#1B2E25] dark:text-[#8FD7B7] dark:border-[#3B614F] dark:hover:bg-rose-950/50 dark:hover:text-rose-200'
+                              ? 'bg-[#EFF2F8] text-[#245390] hover:bg-rose-500/15 hover:text-rose-800 border border-[#C2CEDF] dark:bg-[#212B38] dark:text-[#B6CAE5] dark:border-[#475B75] dark:hover:bg-rose-950/50 dark:hover:text-rose-200'
                               : 'bg-[#742C3C] text-white hover:bg-[#5B2331] border border-[#964154]'
                           }`}
                           title={inLib ? 'Tıklayarak Kütüphaneden Çıkar' : 'Kütüphaneme Ekle'}
@@ -693,7 +684,7 @@ export const ExploreView: React.FC = () => {
                             </>
                           ) : (
                             <>
-                              <BookPlus className="w-3.5 h-3.5 text-[#F6E2BA] shrink-0" />
+                              <BookPlus className="w-3.5 h-3.5 text-[#D9E5F6] shrink-0" />
                               <span className="sm:hidden">Ekle</span><span className="hidden sm:inline whitespace-nowrap">Kütüphaneme Ekle</span>
                             </>
                           )}
@@ -740,11 +731,11 @@ export const ExploreView: React.FC = () => {
       {/* 4. POETRY ARCHIVE (256 Şiir) */}
       {exploreSubTab === 'poets' && (
         <div className="space-y-6">
-          <div className="bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 shadow-sm border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-6">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#A78254]/25 dark:border-[#B79A63]/25 pb-4">
+          <div className="bg-[#FAFCFD] dark:bg-[#181B23] rounded-[1.4rem] p-4 sm:p-6 shadow-sm border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 space-y-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 pb-4">
               <div>
-                <h2 className="font-serif-title font-bold text-xl md:text-2xl text-[#742C3C] dark:text-[#E6CA9C] flex items-center gap-2">
-                  <Feather className="w-6 h-6 text-[#805A37] dark:text-[#E6CA9C]" />
+                <h2 className="font-serif-title font-bold text-xl md:text-2xl text-[#742C3C] dark:text-[#BAD0EC] flex items-center gap-2">
+                  <Feather className="w-6 h-6 text-[#416491] dark:text-[#BAD0EC]" />
                   <span>Edebiyat ve Şiir Arşivi ({totalPoemsCount} Şiir & {fullPoetryCollection.length} Şair)</span>
                 </h2>
                 <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
@@ -755,13 +746,13 @@ export const ExploreView: React.FC = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {fullPoetryCollection.map(poet => (
-                <div key={poet.id} className="p-4 rounded-2xl bg-[#FCF6EC] dark:bg-[#2B2125] border border-[#A78254]/25 dark:border-[#B79A63]/25 space-y-3 flex flex-col justify-between">
+                <div key={poet.id} className="p-4 rounded-2xl bg-[#F4F7FB] dark:bg-[#20242D] border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 space-y-3 flex flex-col justify-between">
                   <div className="space-y-3">
                     <div className="flex items-center gap-3">
                       <PoetAvatar name={poet.name} portraitUrl={poet.portraitUrl} />
                       <div>
                         <h4 className="font-serif-title font-bold text-sm text-slate-900 dark:text-slate-100">{poet.name}</h4>
-                        <p className="text-[10px] font-semibold text-[#805A37] dark:text-[#E6CA9C]">{poet.period}</p>
+                        <p className="text-[11px] font-semibold text-[#416491] dark:text-[#BAD0EC]">{poet.period}</p>
                       </div>
                     </div>
 
@@ -769,14 +760,14 @@ export const ExploreView: React.FC = () => {
                       {poet.bio}
                     </p>
 
-                    <div className="space-y-1 pt-2 border-t border-[#A78254]/25 dark:border-[#B79A63]/25 max-h-48 overflow-y-auto">
+                    <div className="space-y-1 pt-2 border-t border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 max-h-48 overflow-y-auto">
                       {poet.poems.map(p => (
                         <button
                           key={p.id}
                           onClick={() => setSelectedPoem({ poem: p, poetName: poet.name })}
                           className="w-full text-left p-2 rounded-lg hover:bg-black/5 dark:hover:bg-white/5 text-xs font-serif-title font-semibold flex items-center justify-between group"
                         >
-                          <span className="truncate group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C]">{p.title}</span>
+                          <span className="truncate group-hover:text-[#742C3C] dark:group-hover:text-[#BAD0EC]">{p.title}</span>
                           <ChevronRight className="w-3.5 h-3.5 text-[#866D65] dark:text-[#C7B1AE] shrink-0" />
                         </button>
                       ))}
@@ -792,10 +783,10 @@ export const ExploreView: React.FC = () => {
       {/* POEM MODAL VIEW */}
       {selectedPoem && (
         <div className="fixed inset-0 z-50 bg-black/65 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-[#FFFBF4] dark:bg-[#21191C] rounded-[1.4rem] p-4 sm:p-6 lg:p-8 max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-lg border border-[#A78254]/25 dark:border-[#B79A63]/25 animate-in zoom-in-95 duration-150 my-auto">
-            <div className="flex justify-between items-center mb-4 border-b border-[#A78254]/25 dark:border-[#B79A63]/25 pb-3">
+          <div className="bg-[#FAFCFD] dark:bg-[#181B23] rounded-[1.4rem] p-4 sm:p-6 lg:p-8 max-w-lg w-full max-h-[90dvh] overflow-y-auto shadow-lg border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 animate-in zoom-in-95 duration-150 my-auto">
+            <div className="flex justify-between items-center mb-4 border-b border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 pb-3">
               <div>
-                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#E6CA9C]">
+                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#BAD0EC]">
                   {selectedPoem.poem.title}
                 </h3>
                 <p className="text-xs font-semibold text-[#735C5F] dark:text-[#C7B1AE]">— {selectedPoem.poetName}</p>

@@ -114,15 +114,15 @@ export function CloudPortableBackupPanel() {
     : null;
 
   return (
-    <section aria-labelledby="cloud-portable-backup" className="space-y-3 rounded-2xl border border-[#B79A63]/35 bg-[#F8F5EF] p-4 dark:bg-[#141414]">
+    <section aria-labelledby="cloud-portable-backup" className="space-y-3 rounded-2xl border border-[#84A0C4]/35 bg-[#F3F6FA] p-4 dark:bg-[#141414]">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Cloud className="size-4 text-[#742C3C] dark:text-[#B79A63]" aria-hidden="true" />
+          <Cloud className="size-4 text-[#742C3C] dark:text-[#84A0C4]" aria-hidden="true" />
           <h3 id="cloud-portable-backup" className="text-sm font-bold text-slate-900 dark:text-slate-100">
             Bulut Yedeği (Google Hesabı)
           </h3>
         </div>
-        <span className="rounded-md bg-emerald-500/15 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
+        <span className="rounded-md bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-blue-700 dark:text-sky-300">
           %100 Ücretsiz Plan
         </span>
       </div>
@@ -145,7 +145,7 @@ export function CloudPortableBackupPanel() {
           disabled={isSyncing}
           onClick={handleCloudBackup}
         >
-          <CloudUpload className="size-4 shrink-0 text-[#B79A63]" aria-hidden="true" />
+          <CloudUpload className="size-4 shrink-0 text-[#84A0C4]" aria-hidden="true" />
           <span>{activeAction === 'backup' && displayProgress > 0 ? `Eşitleniyor… %${displayProgress}` : 'Buluta Yedekle'}</span>
         </button>
 
@@ -155,7 +155,7 @@ export function CloudPortableBackupPanel() {
           disabled={isSyncing}
           onClick={handleCloudRestore}
         >
-          <CloudDownload className="size-4 shrink-0 text-[#742C3C] dark:text-[#B79A63]" aria-hidden="true" />
+          <CloudDownload className="size-4 shrink-0 text-[#742C3C] dark:text-[#84A0C4]" aria-hidden="true" />
           <span>
             {(activeAction === 'restore' || (activeAction === null && cloudSyncStatus === 'syncing')) && displayProgress > 0
               ? `Geri yükleniyor… %${displayProgress}`
@@ -165,14 +165,14 @@ export function CloudPortableBackupPanel() {
       </div>
 
       {isSyncing && (
-        <div className="space-y-1.5 rounded-xl border border-[#B79A63]/25 bg-white p-3 dark:bg-[#1C1C1C]">
+        <div className="space-y-1.5 rounded-xl border border-[#84A0C4]/25 bg-white p-3 dark:bg-[#1C1C1C]">
           <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700 dark:text-slate-200">
             <span>{displayStage || 'Bulut ile iletişim kuruluyor…'}</span>
             <span>%{displayProgress}</span>
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
             <div
-              className="h-full rounded-full bg-[#742C3C] transition-all duration-300 dark:bg-[#B79A63]"
+              className="h-full rounded-full bg-[#742C3C] transition-all duration-300 dark:bg-[#84A0C4]"
               style={{ width: `${Math.max(8, displayProgress)}%` }}
             />
           </div>
@@ -180,8 +180,8 @@ export function CloudPortableBackupPanel() {
       )}
 
       {note && !isSyncing && (
-        <p role="status" className="flex items-start gap-2 rounded-xl bg-emerald-500/10 p-2.5 text-xs font-medium text-emerald-800 dark:text-emerald-200">
-          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+        <p role="status" className="flex items-start gap-2 rounded-xl bg-sky-500/10 p-2.5 text-xs font-medium text-blue-800 dark:text-sky-200">
+          <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-blue-600 dark:text-sky-400" />
           <span>{note}</span>
         </p>
       )}

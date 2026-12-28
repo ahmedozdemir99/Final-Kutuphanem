@@ -167,10 +167,10 @@ export const GlobalAddModals: React.FC = () => {
           <div className="dk-paper rounded-[1.35rem] p-5 md:p-8 max-w-xl w-full shadow-2xl border border-black/10 dark:border-white/10 my-8 animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-black/5 dark:border-white/5">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-[#B79A63]">
+                <div className="p-2 rounded-xl bg-rose-500/10 text-rose-600 dark:text-[#84A0C4]">
                   <BookOpen className="w-5 h-5" />
                 </div>
-                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#B79A63]">
+                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#84A0C4]">
                   Kütüphaneye Yeni Kitap Ekle
                 </h3>
               </div>
@@ -189,7 +189,7 @@ export const GlobalAddModals: React.FC = () => {
                     placeholder="Örn: Saatleri Ayarlama Enstitüsü"
                     value={newBook.title}
                     onChange={e => setNewBook({ ...newBook, title: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
                   />
                 </div>
                 <div>
@@ -200,7 +200,7 @@ export const GlobalAddModals: React.FC = () => {
                     placeholder="Örn: Ahmet Hamdi Tanpınar"
                     value={newBook.author}
                     onChange={e => setNewBook({ ...newBook, author: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
                   />
                 </div>
               </div>
@@ -211,7 +211,7 @@ export const GlobalAddModals: React.FC = () => {
                   <select
                     value={newBook.category}
                     onChange={e => setNewBook({ ...newBook, category: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
                   >
                     {MAIN_CATEGORIES.map(cat => (
                       <option key={cat} value={cat}>{cat}</option>
@@ -223,7 +223,7 @@ export const GlobalAddModals: React.FC = () => {
                   <select
                     value={newBook.status}
                     onChange={e => setNewBook({ ...newBook, status: e.target.value as BookStatus })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
                   >
                     <option value="reading">Okuyorum (Devam Ediyor)</option>
                     <option value="completed">Okudum (Tamamlandı)</option>
@@ -241,7 +241,7 @@ export const GlobalAddModals: React.FC = () => {
                     min={1}
                     value={newBook.totalPages}
                     onChange={e => setNewBook({ ...newBook, totalPages: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
                   />
                 </div>
                 <div>
@@ -251,7 +251,7 @@ export const GlobalAddModals: React.FC = () => {
                     min={0}
                     value={newBook.currentPage}
                     onChange={e => setNewBook({ ...newBook, currentPage: parseInt(e.target.value, 10) || 0 })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
                   />
                 </div>
               </div>
@@ -263,7 +263,7 @@ export const GlobalAddModals: React.FC = () => {
                   placeholder="https://... (Boş bırakılırsa kategori görseli verilir)"
                   value={newBook.coverUrl}
                   onChange={e => setNewBook({ ...newBook, coverUrl: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10"
                 />
               </div>
 
@@ -274,7 +274,7 @@ export const GlobalAddModals: React.FC = () => {
                   placeholder="Eser hakkında kısa bilgi..."
                   value={newBook.description}
                   onChange={e => setNewBook({ ...newBook, description: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10"
                 />
               </div>
 
@@ -304,10 +304,10 @@ export const GlobalAddModals: React.FC = () => {
           <div className="dk-paper rounded-[1.35rem] p-5 md:p-8 max-w-md w-full shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center mb-4 pb-3 border-b border-black/5 dark:border-white/5">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <div className="p-2 rounded-xl bg-sky-500/10 text-blue-600 dark:text-sky-400">
                   <QuoteIcon className="w-5 h-5" />
                 </div>
-                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#B79A63]">
+                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#84A0C4]">
                   Yeni Alıntı Kaydet
                 </h3>
               </div>
@@ -322,7 +322,7 @@ export const GlobalAddModals: React.FC = () => {
                 <select
                   value={newQuote.bookId}
                   onChange={e => setNewQuote({ ...newQuote, bookId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-semibold"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-semibold"
                 >
                   {userBooks.map(b => (
                     <option key={b.id} value={b.id}>{b.title} ({b.author})</option>
@@ -338,7 +338,7 @@ export const GlobalAddModals: React.FC = () => {
                   placeholder="Altını çizdiğiniz veya ilham veren sözü buraya yapıştırın..."
                   value={newQuote.quoteText}
                   onChange={e => setNewQuote({ ...newQuote, quoteText: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-serif"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-serif"
                 />
               </div>
 
@@ -350,7 +350,7 @@ export const GlobalAddModals: React.FC = () => {
                     min={1}
                     value={newQuote.pageNumber}
                     onChange={e => setNewQuote({ ...newQuote, pageNumber: parseInt(e.target.value, 10) || 1 })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
                   />
                 </div>
                 <div>
@@ -360,7 +360,7 @@ export const GlobalAddModals: React.FC = () => {
                     placeholder="Kendi düşünceniz..."
                     value={newQuote.userNote}
                     onChange={e => setNewQuote({ ...newQuote, userNote: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10"
+                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10"
                   />
                 </div>
               </div>
@@ -394,7 +394,7 @@ export const GlobalAddModals: React.FC = () => {
                 <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400">
                   <FileText className="w-5 h-5" />
                 </div>
-                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#B79A63]">
+                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#84A0C4]">
                   Kitap İncelemesi Ekle
                 </h3>
               </div>
@@ -409,7 +409,7 @@ export const GlobalAddModals: React.FC = () => {
                 <select
                   value={newReview.bookId}
                   onChange={e => setNewReview({ ...newReview, bookId: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-semibold"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-semibold"
                 >
                   {userBooks.map(b => (
                     <option key={b.id} value={b.id}>{b.title} ({b.author})</option>
@@ -422,7 +422,7 @@ export const GlobalAddModals: React.FC = () => {
                 <select
                   value={newReview.rating}
                   onChange={e => setNewReview({ ...newReview, rating: parseInt(e.target.value, 10) || 5 })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
                 >
                   <option value={5}>⭐⭐⭐⭐⭐ 5 Yıldız (Eşsiz / Şaheser)</option>
                   <option value={4}>⭐⭐⭐⭐ 4 Yıldız (Çok Başarılı)</option>
@@ -440,7 +440,7 @@ export const GlobalAddModals: React.FC = () => {
                   placeholder="Eserin üslubu, ana temaları ve entelektüel tahlilinizi kaleme alın..."
                   value={newReview.content}
                   onChange={e => setNewReview({ ...newReview, content: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-serif leading-relaxed"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-serif leading-relaxed"
                 />
               </div>
 
@@ -473,7 +473,7 @@ export const GlobalAddModals: React.FC = () => {
                 <div className="p-2 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400">
                   <Feather className="w-5 h-5" />
                 </div>
-                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#B79A63]">
+                <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#84A0C4]">
                   Yeni Şiir Kaydet
                 </h3>
               </div>
@@ -491,7 +491,7 @@ export const GlobalAddModals: React.FC = () => {
                   placeholder="Örn: Monna Rosa, Kaldırımlar..."
                   value={newPoem.title}
                   onChange={e => setNewPoem({ ...newPoem, title: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold text-sm"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold text-sm"
                 />
               </div>
 
@@ -502,7 +502,7 @@ export const GlobalAddModals: React.FC = () => {
                   placeholder="Örn: Sezai Karakoç, Necip Fazıl..."
                   value={newPoem.poetName}
                   onChange={e => setNewPoem({ ...newPoem, poetName: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-medium"
                 />
               </div>
 
@@ -514,7 +514,7 @@ export const GlobalAddModals: React.FC = () => {
                   placeholder="Şiirin kıtalarını buraya yapıştırın..."
                   value={newPoem.stanzas}
                   onChange={e => setNewPoem({ ...newPoem, stanzas: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-serif leading-relaxed"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-serif leading-relaxed"
                 />
               </div>
 
@@ -525,7 +525,7 @@ export const GlobalAddModals: React.FC = () => {
                   placeholder="Şiirin sizdeki karşılığı..."
                   value={newPoem.userNote}
                   onChange={e => setNewPoem({ ...newPoem, userNote: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/10 dark:border-white/10"
+                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10"
                 />
               </div>
 

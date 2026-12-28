@@ -17,22 +17,6 @@ async function startServer() {
     res.setHeader('Cache-Control', 'no-store');
     res.json({ status: 'ok', readingReminders: false });
   });
-  // Native Android Widget Data Endpoint
-  app.get('/api/widget-data', (req, res) => {
-    res.setHeader('Content-Type', 'application/json');
-    res.json({
-      bookPercent: 82,
-      todayPages: 33,
-      dailyTarget: 40,
-      hatimPercent: 23,
-      currentHizb: 14,
-      ilimPercent: 4.2,
-      completedBooks: 6,
-      curriculumTotal: 1920,
-      updatedAt: new Date().toISOString()
-    });
-  });
-
   app.use('/api', requireLibraryOwner);
   app.use(express.json({ limit: '10mb' }));
 

@@ -117,7 +117,7 @@ export const WidgetView: React.FC = () => {
           width: '100%',
           padding: '6px 12px',
           backgroundColor: 'rgba(0, 0, 0, 0.4)',
-          borderBottom: '1.5px solid rgba(212, 175, 55, 0.5)',
+          borderBottom: '1.5px solid rgba(145, 181, 229, 0.5)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
@@ -130,7 +130,7 @@ export const WidgetView: React.FC = () => {
             fontWeight: 800,
             fontSize: '12px',
             letterSpacing: '1.5px',
-            color: '#FFEAA7',
+            color: '#E2ECF8',
             textTransform: 'uppercase'
           }}
         >
@@ -144,10 +144,10 @@ export const WidgetView: React.FC = () => {
             gap: '4px',
             fontSize: '10px',
             fontWeight: 700,
-            color: '#F9CA24'
+            color: '#BBD1EF'
           }}
         >
-          <Sparkles style={{ width: '11px', height: '11px', color: '#F9CA24' }} />
+          <Sparkles style={{ width: '11px', height: '11px', color: '#BBD1EF' }} />
           <span>CANLI TAKİP</span>
         </div>
       </div>
@@ -177,7 +177,7 @@ export const WidgetView: React.FC = () => {
             textAlign: 'center',
             padding: '4px 2px',
             cursor: 'pointer',
-            borderRight: '1px solid rgba(212, 175, 55, 0.35)',
+            borderRight: '1px solid rgba(145, 181, 229, 0.35)',
             boxSizing: 'border-box'
           }}
         >
@@ -188,11 +188,11 @@ export const WidgetView: React.FC = () => {
               gap: '3px',
               fontSize: '11px',
               fontWeight: 800,
-              color: '#FFEAA7',
+              color: '#E2ECF8',
               marginBottom: '4px'
             }}
           >
-            <BookOpen style={{ width: '12px', height: '12px', color: '#F9CA24' }} />
+            <BookOpen style={{ width: '12px', height: '12px', color: '#BBD1EF' }} />
             <span>1. KİTAP</span>
           </div>
 
@@ -203,7 +203,7 @@ export const WidgetView: React.FC = () => {
               height: '54px',
               borderRadius: '50%',
               background: 'radial-gradient(circle, #5E1426 0%, #290812 100%)',
-              border: '2.5px solid #F9CA24',
+              border: '2.5px solid #BBD1EF',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -215,13 +215,13 @@ export const WidgetView: React.FC = () => {
             <span style={{ fontSize: '15px', fontWeight: 900, color: '#FFFFFF', lineHeight: 1 }}>
               %{bookProgressPercent}
             </span>
-            <span style={{ fontSize: '8px', fontWeight: 700, color: '#F9CA24', marginTop: '1px' }}>
+            <span style={{ fontSize: '8px', fontWeight: 700, color: '#BBD1EF', marginTop: '1px' }}>
               HEDEF
             </span>
           </div>
 
           <div style={{ fontSize: '12px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.1 }}>
-            {todayPagesRead} <span style={{ fontSize: '10px', color: '#FFEAA7', fontWeight: 500 }}>/ {dailyTarget} syf</span>
+            {todayPagesRead} <span style={{ fontSize: '10px', color: '#E2ECF8', fontWeight: 500 }}>/ {dailyTarget} syf</span>
           </div>
           <div style={{ fontSize: '9px', color: '#DFE6E9', marginTop: '2px' }}>
             Günlük Okuma
@@ -232,7 +232,7 @@ export const WidgetView: React.FC = () => {
               marginTop: '4px',
               fontSize: '9px',
               fontWeight: 700,
-              color: '#F9CA24',
+              color: '#BBD1EF',
               display: 'flex',
               alignItems: 'center',
               gap: '2px'
@@ -254,7 +254,7 @@ export const WidgetView: React.FC = () => {
             textAlign: 'center',
             padding: '4px 2px',
             cursor: 'pointer',
-            borderRight: '1px solid rgba(212, 175, 55, 0.35)',
+            borderRight: '1px solid rgba(145, 181, 229, 0.35)',
             boxSizing: 'border-box'
           }}
         >
@@ -279,8 +279,8 @@ export const WidgetView: React.FC = () => {
               width: '54px',
               height: '54px',
               borderRadius: '50%',
-              background: 'radial-gradient(circle, #0B4A31 0%, #031F14 100%)',
-              border: '2.5px solid #2ED573',
+              background: 'radial-gradient(circle, #1C4171 0%, #0C1B2F 100%)',
+              border: '2.5px solid #9DBDE7',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -341,11 +341,11 @@ export const WidgetView: React.FC = () => {
               gap: '3px',
               fontSize: '11px',
               fontWeight: 800,
-              color: '#FFEAA7',
+              color: '#E2ECF8',
               marginBottom: '4px'
             }}
           >
-            <Compass style={{ width: '12px', height: '12px', color: '#FFA502' }} />
+            <Compass style={{ width: '12px', height: '12px', color: '#99BBE7' }} />
             <span>3. İLİM</span>
           </div>
 
@@ -355,8 +355,8 @@ export const WidgetView: React.FC = () => {
               width: '54px',
               height: '54px',
               borderRadius: '50%',
-              background: 'radial-gradient(circle, #5C3202 0%, #241300 100%)',
-              border: '2.5px solid #FFA502',
+              background: 'radial-gradient(circle, #193D6B 0%, #0A1729 100%)',
+              border: '2.5px solid #99BBE7',
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
@@ -365,16 +365,16 @@ export const WidgetView: React.FC = () => {
               marginBottom: '4px'
             }}
           >
-            <span style={{ fontSize: '15px', fontWeight: 900, color: '#FFDF9D', lineHeight: 1 }}>
+            <span style={{ fontSize: '15px', fontWeight: 900, color: '#D7E4F6', lineHeight: 1 }}>
               %{curriculumProgressPercent}
             </span>
-            <span style={{ fontSize: '8px', fontWeight: 700, color: '#FFA502', marginTop: '1px' }}>
+            <span style={{ fontSize: '8px', fontWeight: 700, color: '#99BBE7', marginTop: '1px' }}>
               40 YIL
             </span>
           </div>
 
           <div style={{ fontSize: '12px', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.1 }}>
-            {completedBooksCount} <span style={{ fontSize: '10px', color: '#FFEAA7', fontWeight: 500 }}>Eser</span>
+            {completedBooksCount} <span style={{ fontSize: '10px', color: '#E2ECF8', fontWeight: 500 }}>Eser</span>
           </div>
           <div style={{ fontSize: '9px', color: '#DFE6E9', marginTop: '2px' }}>
             Hedef: 4 Eser / Ay
@@ -385,7 +385,7 @@ export const WidgetView: React.FC = () => {
               marginTop: '4px',
               fontSize: '9px',
               fontWeight: 700,
-              color: '#FFA502',
+              color: '#99BBE7',
               display: 'flex',
               alignItems: 'center',
               gap: '2px'

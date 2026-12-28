@@ -8,12 +8,12 @@ function isLegacyDesignCover(svg: string): boolean {
   if (!svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg"')) return false;
   return (
     svg.includes('width="360" height="540"') &&
-    svg.includes('x="20" y="20" width="320" height="500" rx="5" fill="none" stroke="#c9ac70"') &&
+    svg.includes('x="20" y="20" width="320" height="500" rx="5" fill="none" stroke="#97B2D5"') &&
     svg.includes('d="M32 0V540" stroke="#000" opacity=".2" stroke-width="8"') &&
-    svg.includes('fill="#d9bd80" font-size="38">✦</text>')
+    svg.includes('fill="#A9C2E3" font-size="38">✦</text>')
   ) || (
     svg.includes('width="360" height="520" viewBox="0 0 360 520"') &&
-    svg.includes('x="17" y="17" width="326" height="486" rx="5" fill="none" stroke="#C6AD79"') &&
+    svg.includes('x="17" y="17" width="326" height="486" rx="5" fill="none" stroke="#9AB2D2"') &&
     /MTO · [1-5]\. AŞAMA<\/text>/.test(svg)
   );
 }

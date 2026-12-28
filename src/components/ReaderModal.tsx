@@ -578,12 +578,12 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
   const getThemeClasses = () => {
     switch (readerTheme) {
       case 'dark':
-        return 'bg-[#0F1412] text-[#E0E7E5] border-slate-800';
+        return 'bg-[#111316] text-[#E3E6E9] border-slate-800';
       case 'sepia':
-        return 'bg-[#F4ECD8] text-[#3D332A] border-[#E2D4B7]';
+        return 'bg-[#E6EDF7] text-[#2D3540] border-[#C9D7E8]';
       case 'ivory':
       default:
-        return 'bg-[#F8F5EF] text-[#2C2523] border-[#E8E2D5]';
+        return 'bg-[#F3F6FA] text-[#222631] border-[#DCE3EC]';
     }
   };
 
@@ -607,7 +607,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
       {/* Top Controls Bar (Hidden in Zen / Fullscreen Reading Mode) */}
       {!isZenMode && (
-        <div className="relative flex flex-wrap gap-y-1.5 items-center justify-between px-2.5 sm:px-4 py-2 border-b border-black/10 dark:border-white/10 shrink-0 bg-[#FFFCF6] dark:bg-[#1F191D] z-30">
+        <div className="relative flex flex-wrap gap-y-1.5 items-center justify-between px-2.5 sm:px-4 py-2 border-b border-black/10 dark:border-white/10 shrink-0 bg-[#FBFCFE] dark:bg-[#181B22] z-30">
           {/* Left: Close & Book Title */}
           <div className="flex items-center gap-2 sm:gap-3">
             <button
@@ -624,10 +624,10 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               disabled={isUploadingPdf}
               aria-label="PDF / EPUB dosyasını bağla veya değiştir"
               onClick={() => fileInputRef.current?.click()}
-              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#742C3C]/25 bg-[#742C3C]/10 hover:bg-[#742C3C]/15 disabled:opacity-50 dark:border-[#B79A63]/40 dark:bg-[#B79A63]/15"
+              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#742C3C]/25 bg-[#742C3C]/10 hover:bg-[#742C3C]/15 disabled:opacity-50 dark:border-[#84A0C4]/40 dark:bg-[#84A0C4]/15"
               title={activeBook.fileStorageUrl ? 'PDF / EPUB Dosyasını Değiştir' : 'PDF veya EPUB Dosyası Yükle'}
             >
-              <Paperclip className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
+              <Paperclip className="w-4 h-4 text-[#742C3C] dark:text-[#84A0C4]" />
             </button>
 
             <div className="hidden sm:block">
@@ -734,19 +734,19 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                 onClick={() => { setShowVoiceMenu(false); setShowThemeMenu(!showThemeMenu); }}
                 className={`p-2 rounded-xl transition-all flex items-center gap-1 ${
                   readerTheme === 'dark' 
-                    ? 'bg-black/20 text-amber-400 border border-amber-400/30' 
+                    ? 'bg-black/20 text-sky-400 border border-sky-400/30' 
                     : readerTheme === 'sepia'
-                    ? 'bg-[#E2D4B7] text-[#4A3B32]'
+                    ? 'bg-[#C9D7E8] text-[#353F4C]'
                     : 'hover:bg-black/5 dark:hover:bg-white/10'
                 }`}
                 title="Okuma Teması (Gece / Gündüz / Sepya)"
               >
                 {readerTheme === 'dark' ? (
-                  <Moon className="w-4 h-4 fill-current text-amber-400" />
+                  <Moon className="w-4 h-4 fill-current text-sky-400" />
                 ) : readerTheme === 'sepia' ? (
-                  <Compass className="w-4 h-4 text-[#8C6D46]" />
+                  <Compass className="w-4 h-4 text-[#5374A0]" />
                 ) : (
-                  <Sun className="w-4 h-4 text-amber-600" />
+                  <Sun className="w-4 h-4 text-blue-600" />
                 )}
               </button>
 
@@ -768,7 +768,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                     <button
                       onClick={() => handleThemeChange('sepia')}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between ${
-                        readerTheme === 'sepia' ? 'bg-[#8C6D46] text-white' : 'hover:bg-black/5 dark:hover:bg-white/5 text-slate-800 dark:text-slate-200'
+                        readerTheme === 'sepia' ? 'bg-[#5374A0] text-white' : 'hover:bg-black/5 dark:hover:bg-white/5 text-slate-800 dark:text-slate-200'
                       }`}
                     >
                       <span className="flex items-center gap-2">📜 Sepya (Kitap Kağıdı)</span>
@@ -778,7 +778,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                     <button
                       onClick={() => handleThemeChange('dark')}
                       className={`w-full text-left px-3 py-2 rounded-xl text-xs font-bold flex items-center justify-between ${
-                        readerTheme === 'dark' ? 'bg-amber-400 text-slate-950 font-bold' : 'hover:bg-black/5 dark:hover:bg-white/5 text-slate-800 dark:text-slate-200'
+                        readerTheme === 'dark' ? 'bg-sky-400 text-slate-950 font-bold' : 'hover:bg-black/5 dark:hover:bg-white/5 text-slate-800 dark:text-slate-200'
                       }`}
                     >
                       <span className="flex items-center gap-2">🌙 Gece Modu (Karanlık)</span>
@@ -796,15 +796,15 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                 onClick={() => { setShowThemeMenu(false); setShowVoiceMenu(!showVoiceMenu); }}
                 className={`p-2 rounded-xl transition-all flex items-center gap-1.5 ${
                   isPlayingVoice 
-                    ? 'bg-[#742C3C] text-amber-200 ring-2 ring-amber-400 shadow-md animate-pulse' 
+                    ? 'bg-[#742C3C] text-sky-200 ring-2 ring-sky-400 shadow-md animate-pulse' 
                     : 'hover:bg-black/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300'
                 }`}
                 title="Sesli Okuma ve Ses Seçenekleri (3 Erkek, 3 Kadın Sesi)"
               >
                 {isPlayingVoice ? (
-                  <Volume2 className="w-4 h-4 text-amber-300" />
+                  <Volume2 className="w-4 h-4 text-sky-300" />
                 ) : (
-                  <Headphones className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
+                  <Headphones className="w-4 h-4 text-[#742C3C] dark:text-[#84A0C4]" />
                 )}
                 <span className="text-[11px] font-bold hidden md:inline">
                   {isPlayingVoice ? 'Okunuyor...' : activeVoicePreset.name.split(' ')[0]}
@@ -815,13 +815,13 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               {showVoiceMenu && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setShowVoiceMenu(false)} />
-                  <div role="dialog" aria-label="Ses seçenekleri" className="absolute inset-x-2 top-full mt-1 max-h-[min(65dvh,29rem)] overflow-y-auto sm:inset-x-auto sm:right-0 sm:w-80 rounded-xl bg-[#FFFCF6] dark:bg-[#221B1D] shadow-2xl border border-[#A78254]/25 dark:border-[#C2A06E]/25 p-3 z-50 space-y-2.5 animate-in fade-in zoom-in-95">
+                  <div role="dialog" aria-label="Ses seçenekleri" className="absolute inset-x-2 top-full mt-1 max-h-[min(65dvh,29rem)] overflow-y-auto sm:inset-x-auto sm:right-0 sm:w-80 rounded-xl bg-[#FBFCFE] dark:bg-[#191D25] shadow-2xl border border-[#6C8BB2]/25 dark:border-[#8CA8CC]/25 p-3 z-50 space-y-2.5 animate-in fade-in zoom-in-95">
                     
                     {/* Header & Quick Play/Stop Action */}
                     <div className="flex items-center justify-between pb-2 border-b border-black/5 dark:border-white/10">
                       <div className="flex items-center gap-1.5">
-                        <Sparkles className="w-4 h-4 text-[#B79A63]" />
-                        <h4 className="font-serif-title font-bold text-xs text-[#742C3C] dark:text-[#E8DCC4]">
+                        <Sparkles className="w-4 h-4 text-[#84A0C4]" />
+                        <h4 className="font-serif-title font-bold text-xs text-[#742C3C] dark:text-[#D3DEED]">
                           Ses seçenekleri
                         </h4>
                       </div>
@@ -839,7 +839,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                       className={`w-full py-2 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm ${
                         isPlayingVoice 
                           ? 'bg-rose-600 hover:bg-rose-700 text-white' 
-                          : 'bg-[#742C3C] hover:bg-[#8A3447] text-amber-200'
+                          : 'bg-[#742C3C] hover:bg-[#8A3447] text-sky-200'
                       }`}
                     >
                       {isPlayingVoice ? (
@@ -849,7 +849,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                         </>
                       ) : (
                         <>
-                          <Play className="w-4 h-4 text-amber-300 fill-current" />
+                          <Play className="w-4 h-4 text-sky-300 fill-current" />
                           <span>Sayfayı Sesli Dinle ({activeVoicePreset.name.split(' ')[0]})</span>
                         </>
                       )}
@@ -858,7 +858,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                     {/* Voice Selection List */}
                     <div className="max-h-60 overflow-y-auto space-y-1.5 pr-1 text-xs">
                       {/* Erkek Sesleri */}
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#78635A] dark:text-[#BBA798] pt-1 px-1">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#78635A] dark:text-[#9EACBE] pt-1 px-1">
                         Erkek Ses Tonları
                       </div>
                       {VOICE_PRESETS.filter(p => p.gender === 'male').map(preset => {
@@ -869,7 +869,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                             onClick={() => handleSelectVoice(preset.id)}
                             className={`w-full text-left p-2 rounded-2xl flex items-center justify-between transition-all ${
                               isSelected 
-                                ? 'bg-[#742C3C]/10 dark:bg-[#742C3C]/30 border border-[#742C3C]/40 text-[#742C3C] dark:text-[#E8DCC4]' 
+                                ? 'bg-[#742C3C]/10 dark:bg-[#742C3C]/30 border border-[#742C3C]/40 text-[#742C3C] dark:text-[#D3DEED]' 
                                 : 'hover:bg-black/5 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'
                             }`}
                           >
@@ -877,16 +877,16 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                               <span className="text-base">{preset.avatar}</span>
                               <div className="min-w-0">
                                 <div className="font-bold text-[11px] truncate">{preset.name}</div>
-                                <div className="text-[10px] opacity-70 truncate">{preset.tagline}</div>
+                                <div className="text-[11px] opacity-70 truncate">{preset.tagline}</div>
                               </div>
                             </div>
-                            {isSelected && <Check className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63] shrink-0" />}
+                            {isSelected && <Check className="w-4 h-4 text-[#742C3C] dark:text-[#84A0C4] shrink-0" />}
                           </button>
                         );
                       })}
 
                       {/* Kadın Sesleri */}
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-[#78635A] dark:text-[#BBA798] pt-2 px-1">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#78635A] dark:text-[#9EACBE] pt-2 px-1">
                         Kadın Ses Tonları
                       </div>
                       {VOICE_PRESETS.filter(p => p.gender === 'female').map(preset => {
@@ -897,7 +897,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                             onClick={() => handleSelectVoice(preset.id)}
                             className={`w-full text-left p-2 rounded-2xl flex items-center justify-between transition-all ${
                               isSelected 
-                                ? 'bg-[#742C3C]/10 dark:bg-[#742C3C]/30 border border-[#742C3C]/40 text-[#742C3C] dark:text-[#E8DCC4]' 
+                                ? 'bg-[#742C3C]/10 dark:bg-[#742C3C]/30 border border-[#742C3C]/40 text-[#742C3C] dark:text-[#D3DEED]' 
                                 : 'hover:bg-black/5 dark:hover:bg-white/5 text-slate-700 dark:text-slate-300'
                             }`}
                           >
@@ -905,10 +905,10 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                               <span className="text-base">{preset.avatar}</span>
                               <div className="min-w-0">
                                 <div className="font-bold text-[11px] truncate">{preset.name}</div>
-                                <div className="text-[10px] opacity-70 truncate">{preset.tagline}</div>
+                                <div className="text-[11px] opacity-70 truncate">{preset.tagline}</div>
                               </div>
                             </div>
-                            {isSelected && <Check className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63] shrink-0" />}
+                            {isSelected && <Check className="w-4 h-4 text-[#742C3C] dark:text-[#84A0C4] shrink-0" />}
                           </button>
                         );
                       })}
@@ -923,7 +923,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               onClick={toggleBookmark}
               className={`p-2 rounded-xl transition-colors ${
                 bookmarks.includes(currentPage) 
-                  ? 'text-[#742C3C] dark:text-[#B79A63] bg-[#742C3C]/10' 
+                  ? 'text-[#742C3C] dark:text-[#84A0C4] bg-[#742C3C]/10' 
                   : 'hover:bg-black/5 dark:hover:bg-white/10'
               }`}
               title="Yer İmi Ekle / Kaldır"
@@ -967,7 +967,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
             {bookmarks.length > 0 && (
               <div className="space-y-2 pb-3 border-b border-black/10 dark:border-white/10">
-                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#742C3C] dark:text-[#B79A63]">
+                <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-[#742C3C] dark:text-[#84A0C4]">
                   <span className="flex items-center gap-1">
                     <Bookmark className="w-3.5 h-3.5 fill-current" />
                     <span>Yer İmlerim ({bookmarks.length})</span>
@@ -980,7 +980,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                       className={`inline-flex items-center rounded-lg border text-xs font-semibold overflow-hidden ${
                         currentPage === pageNum
                           ? 'bg-[#742C3C] text-white border-[#742C3C]'
-                          : 'bg-[#742C3C]/10 text-[#742C3C] dark:text-[#E8DCC4] border-[#742C3C]/20'
+                          : 'bg-[#742C3C]/10 text-[#742C3C] dark:text-[#D3DEED] border-[#742C3C]/20'
                       }`}
                     >
                       <button
@@ -1149,7 +1149,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                   readerTheme === 'dark'
                     ? 'bg-[#181818] text-slate-100 border-white/10'
                     : readerTheme === 'sepia'
-                    ? 'bg-[#F4ECD8] text-[#3D332A] border-[#E2D4B7]'
+                    ? 'bg-[#E6EDF7] text-[#2D3540] border-[#C9D7E8]'
                     : 'bg-white text-slate-800 border-black/10'
                 }`}
                 style={{ fontSize: `${fontSize}px`, lineHeight: lineHeight }}
@@ -1162,11 +1162,11 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
                 {/* Book Body Text Content */}
                 <div id="digital-reader-page-content" className="flex-1 text-justify font-sans tracking-normal space-y-4 leading-relaxed">
-                  <h2 className="font-serif-title font-bold text-2xl md:text-3xl text-center mb-6 text-[#742C3C] dark:text-[#B79A63]">
+                  <h2 className="font-serif-title font-bold text-2xl md:text-3xl text-center mb-6 text-[#742C3C] dark:text-[#84A0C4]">
                     {currentPage === 1 ? activeBook.title : `Bölüm ${Math.ceil(currentPage / 25)}: Hikmet ve Tefekkür`}
                   </h2>
 
-                  <p className="first-letter:text-4xl first-letter:font-serif-title first-letter:font-bold first-letter:float-left first-letter:mr-2 first-letter:text-[#742C3C] dark:first-letter:text-[#B79A63]">
+                  <p className="first-letter:text-4xl first-letter:font-serif-title first-letter:font-bold first-letter:float-left first-letter:mr-2 first-letter:text-[#742C3C] dark:first-letter:text-[#84A0C4]">
                     İlim ve hakikat yolculuğu, zihnin derinliklerinde başlayan sessiz bir tefekkür ile tecellî eder. Her sahife, hakikate açılan mütevazı bir kapı ve insan ruhunu zenginleştiren kutlu bir adımdır. Yıllar boyunca biriken bu birikim, okuyucunun sadece bilgisini değil, ahlakını ve ufkunu da yükseltir.
                   </p>
 
@@ -1174,7 +1174,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                     Okuma eylemi pasif bir takip değildir; müellif ile okur arasında kurulan zamansız bir diyalogdur. Okuduğumuz her satırda kendi zihin dünyamızın aynasıyla karşılaşır, geçmişin birikimini geleceğin idrakine taşırız.
                   </p>
 
-                  <div className="my-6 p-4 rounded-xl bg-black/5 dark:bg-white/5 border-l-4 border-[#742C3C] dark:border-[#B79A63] font-serif-title italic text-base">
+                  <div className="my-6 p-4 rounded-xl bg-black/5 dark:bg-white/5 border-l-4 border-[#742C3C] dark:border-[#84A0C4] font-serif-title italic text-base">
                     "Bir kitabı okurken altını çizdiğin her cümle, aslında kendi ruhunun o andaki hizasını gösterir."
                   </div>
 
@@ -1185,9 +1185,9 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                   </p>
 
                   {/* One-Click Attach PDF Banner */}
-                  <div className="mt-8 p-4 rounded-2xl bg-[#742C3C]/10 dark:bg-amber-400/10 border border-[#742C3C]/20 dark:border-amber-400/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+                  <div className="mt-8 p-4 rounded-2xl bg-[#742C3C]/10 dark:bg-sky-400/10 border border-[#742C3C]/20 dark:border-sky-400/20 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
                     <div className="flex items-center gap-2">
-                      <FileText className="w-5 h-5 text-[#742C3C] dark:text-[#B79A63] shrink-0" />
+                      <FileText className="w-5 h-5 text-[#742C3C] dark:text-[#84A0C4] shrink-0" />
                       <div>
                         <p className="font-bold text-slate-900 dark:text-slate-100">Bu esere ait orijinal PDF dosyanız var mı?</p>
                         <p className="opacity-70">PDF dosyanızı ekleyerek orijinal sayfaları tam ekran ve gece modunda okuyabilirsiniz.</p>
@@ -1217,14 +1217,14 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
       {/* Text Selection Floating Action Menu */}
       {selectedText && (
-        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-[#742C3C] text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 border border-[#B79A63]/30">
+        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-50 bg-[#742C3C] text-white px-4 py-2.5 rounded-full shadow-2xl flex items-center gap-3 animate-in fade-in slide-in-from-bottom-4 border border-[#84A0C4]/30">
           <span className="text-xs max-w-[140px] truncate font-medium">"{selectedText}"</span>
           
           <button 
             onClick={handleCopySelectedText}
-            className="flex items-center gap-1 text-xs font-semibold hover:text-[#B79A63] transition-colors"
+            className="flex items-center gap-1 text-xs font-semibold hover:text-[#84A0C4] transition-colors"
           >
-            {copiedSuccess ? <Check className="w-3.5 h-3.5 text-emerald-300" /> : <Copy className="w-3.5 h-3.5" />}
+            {copiedSuccess ? <Check className="w-3.5 h-3.5 text-sky-300" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copiedSuccess ? 'Kopyalandı' : 'Kopyala'}</span>
           </button>
 
@@ -1232,7 +1232,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
           <button 
             onClick={() => setShowQuoteModal(true)}
-            className="flex items-center gap-1 text-xs font-semibold text-[#B79A63] hover:text-amber-200 transition-colors"
+            className="flex items-center gap-1 text-xs font-semibold text-[#84A0C4] hover:text-sky-200 transition-colors"
           >
             <Quote className="w-3.5 h-3.5" />
             <span>Alıntıya Kaydet</span>
@@ -1245,13 +1245,13 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white dark:bg-[#1E1E1E] rounded-2xl p-6 max-w-md w-full shadow-2xl border border-black/10">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63]">Alıntı Arşivine Ekle</h3>
+              <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#84A0C4]">Alıntı Arşivine Ekle</h3>
               <button onClick={() => setShowQuoteModal(false)} className="p-1 rounded hover:bg-black/5">
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <div className="p-3 bg-[#F8F5EF] dark:bg-[#141414] rounded-xl text-sm italic font-serif-title mb-4 max-h-36 overflow-y-auto">
+            <div className="p-3 bg-[#F3F6FA] dark:bg-[#141414] rounded-xl text-sm italic font-serif-title mb-4 max-h-36 overflow-y-auto">
               "{selectedText}"
             </div>
 
@@ -1290,7 +1290,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                   onClick={handleSaveQuoteFromReader}
                   className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#742C3C] text-white flex items-center justify-center gap-1.5"
                 >
-                  <Sparkles className="w-4 h-4 text-[#B79A63]" />
+                  <Sparkles className="w-4 h-4 text-[#84A0C4]" />
                   <span>Arşive Kaydet</span>
                 </button>
               </div>

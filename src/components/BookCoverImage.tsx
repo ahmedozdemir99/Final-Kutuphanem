@@ -19,18 +19,18 @@ interface BookCoverImageProps {
 }
 
 const CATEGORY_COLORS: Record<string, { bg: string; text: string; accent: string }> = {
-  "Din ve İlahiyat": { bg: "from-emerald-900 to-teal-950", text: "text-emerald-100", accent: "#D4AF37" },
-  "Felsefe": { bg: "from-amber-900 to-yellow-950", text: "text-amber-100", accent: "#F59E0B" },
-  "Tarih": { bg: "from-amber-950 to-[#4A2616]", text: "text-amber-200", accent: "#B79A63" },
-  "Edebiyat": { bg: "from-[#742C3C] to-[#3B121C]", text: "text-rose-100", accent: "#B79A63" },
+  "Din ve İlahiyat": { bg: "from-blue-900 to-blue-950", text: "text-sky-100", accent: "#91B5E5" },
+  "Felsefe": { bg: "from-blue-900 to-blue-950", text: "text-sky-100", accent: "#8EB4E5" },
+  "Tarih": { bg: "from-blue-950 to-[#19304E]", text: "text-sky-200", accent: "#84A0C4" },
+  "Edebiyat": { bg: "from-[#742C3C] to-[#3B121C]", text: "text-rose-100", accent: "#84A0C4" },
   "Şiir": { bg: "from-indigo-950 to-purple-950", text: "text-indigo-100", accent: "#A5B4FC" },
   "Psikoloji": { bg: "from-cyan-950 to-blue-950", text: "text-cyan-100", accent: "#38BDF8" },
   "Sosyoloji": { bg: "from-slate-900 to-stone-900", text: "text-slate-200", accent: "#94A3B8" },
-  "Eğitim ve Pedagoji": { bg: "from-[#1A5B47] to-[#0B2C22]", text: "text-emerald-100", accent: "#A7DFC5" },
+  "Eğitim ve Pedagoji": { bg: "from-[#275189] to-[#112744]", text: "text-sky-100", accent: "#C4D4EA" },
   "Matematik ve Mantık": { bg: "from-[#253C6B] to-[#101B34]", text: "text-blue-100", accent: "#BFD2F5" },
-  "Fen ve Doğa Bilimleri": { bg: "from-[#17545E] to-[#09272D]", text: "text-teal-100", accent: "#A8DFDE" },
-  "Biyografi ve Hatırat": { bg: "from-[#61392B] to-[#2B1710]", text: "text-amber-100", accent: "#E4C1A3" },
-  "Kültür, Sanat ve Medeniyet": { bg: "from-[#5C2432] to-[#2A0E16]", text: "text-amber-100", accent: "#D4AF37" }
+  "Fen ve Doğa Bilimleri": { bg: "from-[#214D86] to-[#10243E]", text: "text-sky-100", accent: "#C7D6EA" },
+  "Biyografi ve Hatırat": { bg: "from-[#61392B] to-[#2B1710]", text: "text-sky-100", accent: "#B3C9E7" },
+  "Kültür, Sanat ve Medeniyet": { bg: "from-[#5C2432] to-[#2A0E16]", text: "text-sky-100", accent: "#91B5E5" }
 };
 
 export const BookCoverImage: React.FC<BookCoverImageProps> = ({
@@ -91,20 +91,20 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   const showPlaceholder = !isLoaded;
   const placeholderContent = showPlaceholder && compact ? (
     <div aria-hidden="true" className={`flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br p-0.5 ${colors.bg}`}>
-      <span className="line-clamp-4 text-center text-[8px] font-bold leading-tight text-white">{title}</span>
+      <span className="line-clamp-4 text-center text-[9px] font-bold leading-tight text-white">{title}</span>
     </div>
   ) : showPlaceholder ? (
-    <div role="img" aria-label={title + " — kapak görseli yüklenemedi; kitap bilgileri gösteriliyor"} style={{ background: category === "Din ve İlahiyat" ? "linear-gradient(145deg,#075B49,#102E2B)" : category === "Felsefe" ? "linear-gradient(145deg,#87531A,#34200D)" : category === "Tarih" ? "linear-gradient(145deg,#68401F,#26170E)" : category === "Şiir" ? "linear-gradient(145deg,#37306E,#17142F)" : "linear-gradient(145deg,#742C3C,#27121B)" }} className={`w-full h-full p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
+    <div role="img" aria-label={title + " — kapak görseli yüklenemedi; kitap bilgileri gösteriliyor"} style={{ background: category === "Din ve İlahiyat" ? "linear-gradient(145deg,#23508C,#172A43)" : category === "Felsefe" ? "linear-gradient(145deg,#275FA8,#11253F)" : category === "Tarih" ? "linear-gradient(145deg,#274A78,#101B29)" : category === "Şiir" ? "linear-gradient(145deg,#37306E,#17142F)" : "linear-gradient(145deg,#742C3C,#27121B)" }} className={`w-full h-full p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent pointer-events-none" />
       
       {/* Top Header Label */}
       <div className="relative z-10 flex justify-between items-start">
-        <span className="text-[9px] font-bold tracking-widest uppercase opacity-80 truncate max-w-[80%]" style={{ color: colors.accent }}>
+        <span className="text-[10px] font-bold tracking-widest uppercase opacity-80 truncate max-w-[80%]" style={{ color: colors.accent }}>
           {category}
         </span>
         {isMultiVolume && (
-          <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-black/40 text-white border border-white/20">
+          <span className="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-black/40 text-white border border-white/20">
             Cilt {volumeNumber || 1}
           </span>
         )}
@@ -116,14 +116,14 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
           {title}
         </h4>
         {author && (
-          <p className="text-[10px] sm:text-xs font-semibold opacity-95 line-clamp-2" style={{ color: colors.accent }}>
+          <p className="text-[11px] sm:text-xs font-semibold opacity-95 line-clamp-2" style={{ color: colors.accent }}>
             {author}
           </p>
         )}
       </div>
 
       {/* Bottom Emblem */}
-      <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-1.5 text-[8px] opacity-60 text-white">
+      <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-1.5 text-[10px] opacity-60 text-white">
         <span>ESER KAPAĞI</span>
         <span className="font-bold">✦</span>
       </div>
@@ -167,13 +167,13 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
           style={{ height: `${Math.max(12, progressPercent)}%` }}
         >
           <div className="absolute inset-0 bg-gradient-to-t from-[#742C3C]/45 via-[#742C3C]/15 to-transparent backdrop-blur-[0.5px]" />
-          <div className="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-amber-400 via-[#B79A63] to-emerald-500 shadow-sm" />
+          <div className="absolute bottom-0 inset-x-0 h-1 bg-gradient-to-r from-sky-400 via-[#84A0C4] to-sky-500 shadow-sm" />
         </div>
       )}
 
       {/* Multi-volume badge */}
       {isMultiVolume && (
-        <span className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 text-[#B79A63] text-[9px] font-extrabold rounded backdrop-blur-sm border border-white/10 z-20">
+        <span className="absolute bottom-1 right-1 px-1.5 py-0.5 bg-black/80 text-[#84A0C4] text-[10px] font-extrabold rounded backdrop-blur-sm border border-white/10 z-20">
           Cilt {volumeNumber || 1}
         </span>
       )}

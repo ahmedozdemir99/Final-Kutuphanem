@@ -34,21 +34,21 @@ export const StandaloneWidgetView: React.FC = () => {
         // Open main app top-level
         window.location.href = window.location.origin;
       }}
-      className="min-h-screen w-full bg-[#18050B] text-white p-3 md:p-4 flex flex-col justify-between select-none cursor-pointer overflow-hidden font-sans border-4 border-[#B79A63]/40"
+      className="min-h-screen w-full bg-[#18050B] text-white p-3 md:p-4 flex flex-col justify-between select-none cursor-pointer overflow-hidden font-sans border-4 border-[#84A0C4]/40"
     >
       {/* WIDGET TOP BRAND BAR */}
-      <div className="flex justify-between items-center border-b border-[#B79A63]/30 pb-2">
+      <div className="flex justify-between items-center border-b border-[#84A0C4]/30 pb-2">
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 rounded-lg bg-[#B79A63] text-slate-950 font-serif font-bold text-xs flex items-center justify-center shadow-sm">
+          <div className="w-6 h-6 rounded-lg bg-[#84A0C4] text-slate-950 font-serif font-bold text-xs flex items-center justify-center shadow-sm">
             📖
           </div>
-          <span className="font-serif-title font-bold text-xs md:text-sm tracking-wider text-[#B79A63]">
+          <span className="font-serif-title font-bold text-xs md:text-sm tracking-wider text-[#84A0C4]">
             DİJİTAL KÜTÜPHANEM
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
-          <span className="px-2 py-0.5 rounded-full bg-[#B79A63]/20 text-[#B79A63] text-[9px] font-bold border border-[#B79A63]/30 flex items-center gap-1">
+          <span className="px-2 py-0.5 rounded-full bg-[#84A0C4]/20 text-[#84A0C4] text-[10px] font-bold border border-[#84A0C4]/30 flex items-center gap-1">
             <Sparkles className="w-2.5 h-2.5" />
             <span>Canlı Günlük Takip</span>
           </span>
@@ -56,8 +56,8 @@ export const StandaloneWidgetView: React.FC = () => {
       </div>
 
       {/* TOP FEATURED: GÜNÜN VECİZESİ & HİKMETLİ SÖZÜ */}
-      <div className="my-2 p-3 rounded-2xl bg-gradient-to-r from-black/40 via-[#2C0C16]/60 to-black/40 border border-[#B79A63]/30 shadow-lg space-y-1">
-        <div className="flex items-center justify-between text-[9px] font-bold text-[#B79A63] uppercase tracking-wider">
+      <div className="my-2 p-3 rounded-2xl bg-gradient-to-r from-black/40 via-[#2C0C16]/60 to-black/40 border border-[#84A0C4]/30 shadow-lg space-y-1">
+        <div className="flex items-center justify-between text-[10px] font-bold text-[#84A0C4] uppercase tracking-wider">
           <span className="flex items-center gap-1">
             <Quote className="w-3 h-3 fill-current" />
             <span>Günün Veciz Sözü</span>
@@ -70,7 +70,7 @@ export const StandaloneWidgetView: React.FC = () => {
         </p>
 
         <div className="text-right">
-          <span className="text-[10px] font-semibold text-[#B79A63] font-serif">
+          <span className="text-[11px] font-semibold text-[#84A0C4] font-serif">
             — {activeWisdom.source}
           </span>
         </div>
@@ -80,28 +80,28 @@ export const StandaloneWidgetView: React.FC = () => {
       <div className="grid grid-cols-3 gap-2 my-1">
         {/* METRIC 1: KİTAP */}
         <div className="p-2.5 rounded-2xl bg-black/40 border border-white/10 flex flex-col items-center justify-between text-center space-y-1">
-          <span className="text-[10px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1">
+          <span className="text-[11px] font-bold text-slate-300 uppercase tracking-wider flex items-center gap-1">
             <Flame className="w-3 h-3 text-rose-400 fill-current" />
             <span>1. KİTAP</span>
           </span>
 
           {/* Radial Progress Badge */}
-          <div className="relative w-12 h-12 rounded-full border-4 border-[#B79A63] flex items-center justify-center bg-black/50 shadow-inner">
+          <div className="relative w-12 h-12 rounded-full border-4 border-[#84A0C4] flex items-center justify-center bg-black/50 shadow-inner">
             <div className="text-center leading-none">
-              <span className="text-[11px] font-bold text-[#B79A63] block">%{bookPercentage}</span>
-              <span className="text-[7px] text-slate-400 uppercase">TAMAM</span>
+              <span className="text-[11px] font-bold text-[#84A0C4] block">%{bookPercentage}</span>
+              <span className="text-[10px] text-slate-400 uppercase">TAMAM</span>
             </div>
           </div>
 
-          <div className="text-[9px] text-slate-300">
+          <div className="text-[10px] text-slate-300">
             <strong className="text-white text-xs">{totalPagesToday}</strong> / {targetPages} syf
-            <span className="block text-[8px] text-slate-400">Günlük Okuma</span>
+            <span className="block text-[10px] text-slate-400">Günlük Okuma</span>
           </div>
         </div>
 
         {/* METRIC 2: KUR'AN */}
         <div className="p-2.5 rounded-2xl bg-black/40 border border-emerald-500/20 flex flex-col items-center justify-between text-center space-y-1">
-          <span className="text-[10px] font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1">
+          <span className="text-[11px] font-bold text-emerald-300 uppercase tracking-wider flex items-center gap-1">
             <BookOpen className="w-3 h-3 text-emerald-400" />
             <span>2. KUR'AN</span>
           </span>
@@ -110,45 +110,45 @@ export const StandaloneWidgetView: React.FC = () => {
           <div className="relative w-12 h-12 rounded-full border-4 border-emerald-500 flex items-center justify-center bg-black/50 shadow-inner">
             <div className="text-center leading-none">
               <span className="text-[11px] font-bold text-emerald-400 block">%{hatimPercentage}</span>
-              <span className="text-[7px] text-slate-400 uppercase">HATİM</span>
+              <span className="text-[10px] text-slate-400 uppercase">HATİM</span>
             </div>
           </div>
 
-          <div className="text-[9px] text-slate-300">
+          <div className="text-[10px] text-slate-300">
             <strong className="text-white text-xs">{quranProgress.pagesReadToday || 0}</strong> / 1 Hizb
-            <span className="block text-[8px] text-emerald-400/90">{currentHizb}. Hizb (Syf {quranPage}/604)</span>
+            <span className="block text-[10px] text-emerald-400/90">{currentHizb}. Hizb (Syf {quranPage}/604)</span>
           </div>
         </div>
 
         {/* METRIC 3: İLİM */}
         <div className="p-2.5 rounded-2xl bg-black/40 border border-white/10 flex flex-col items-center justify-between text-center space-y-1">
-          <span className="text-[10px] font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1">
-            <GraduationCap className="w-3 h-3 text-amber-400" />
+          <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider flex items-center gap-1">
+            <GraduationCap className="w-3 h-3 text-sky-400" />
             <span>3. İLİM</span>
           </span>
 
           {/* Radial Progress Badge */}
-          <div className="relative w-12 h-12 rounded-full border-4 border-amber-500 flex items-center justify-center bg-black/50 shadow-inner">
+          <div className="relative w-12 h-12 rounded-full border-4 border-sky-500 flex items-center justify-center bg-black/50 shadow-inner">
             <div className="text-center leading-none">
-              <span className="text-[10px] font-bold text-amber-400 block">%{formattedCurriculumPercent}</span>
-              <span className="text-[7px] text-slate-400 uppercase">40 YIL</span>
+              <span className="text-[11px] font-bold text-sky-400 block">%{formattedCurriculumPercent}</span>
+              <span className="text-[10px] text-slate-400 uppercase">40 YIL</span>
             </div>
           </div>
 
-          <div className="text-[9px] text-slate-300">
+          <div className="text-[10px] text-slate-300">
             <strong className="text-white text-xs">{completedBooks}</strong> Eser
-            <span className="block text-[8px] text-slate-400">1024 Katalog</span>
+            <span className="block text-[10px] text-slate-400">1024 Katalog</span>
           </div>
         </div>
       </div>
 
       {/* FOOTER ACTION BAR */}
-      <div className="pt-2 border-t border-white/10 flex justify-between items-center text-[10px] text-[#B79A63]">
+      <div className="pt-2 border-t border-white/10 flex justify-between items-center text-[11px] text-[#84A0C4]">
         <span className="flex items-center gap-1 opacity-80">
           <span>Uygulamaya Git</span>
           <ExternalLink className="w-3 h-3" />
         </span>
-        <span className="text-[9px] text-slate-400 font-mono">
+        <span className="text-[10px] text-slate-400 font-mono">
           Her 30 dk canlı güncellenir
         </span>
       </div>

@@ -22,8 +22,8 @@ export const OfflineIndicator: React.FC = () => {
   if (isOnline) return null;
 
   return (
-    <div className="fixed bottom-20 left-4 z-40 flex items-center gap-2 rounded-xl bg-[#742C3C] text-white px-3 py-2 text-xs font-medium shadow-xl border border-[#B79A63]/30 animate-in fade-in slide-in-from-bottom-2">
-      <WifiOff className="w-4 h-4 text-[#B79A63]" />
+    <div className="fixed bottom-20 left-4 z-40 flex items-center gap-2 rounded-xl bg-[#742C3C] text-white px-3 py-2 text-xs font-medium shadow-xl border border-[#84A0C4]/30 animate-in fade-in slide-in-from-bottom-2">
+      <WifiOff className="w-4 h-4 text-[#84A0C4]" />
       <span>Çevrimdışı Mod — Yerel önbellek verileri kullanılıyor.</span>
     </div>
   );
