@@ -681,16 +681,16 @@ export const TodayView: React.FC = () => {
       {/* FEATURED MONTHLY AUTHOR & POPULAR 4 WORKS */}
       {!hideFeaturedAuthor ? (
       <div data-color="blue" className="dk-color-panel rounded-[1.4rem] p-4 sm:p-6 lg:p-8 border space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D5B8CE]/50 dark:border-[#5D3E59]/60 pb-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#B9D0E5]/70 dark:border-[#496985]/60 pb-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#642856] dark:text-[#E5B8DE] mb-1">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1C5B83] dark:text-[#BAD0EC] mb-1">
               <Sparkles className="w-4 h-4" />
               <span>Ayın Okuma Seçkisi</span>
             </div>
             <h2 className="font-serif-title font-bold text-xl md:text-2xl">
               Ayın Popüler Yazarı: {activeFeaturedAuthor.name}
             </h2>
-            <p className="text-xs text-[#78635A] dark:text-[#9EACBE] mt-1">
+            <p className="text-xs text-[#586474] dark:text-[#B0BCCC] mt-1">
               {activeFeaturedAuthor.title}
             </p>
           </div>
@@ -717,7 +717,7 @@ export const TodayView: React.FC = () => {
           <p className="font-serif italic text-sm text-[#742C3C] dark:text-[#BAD0EC] font-semibold">
             "{activeFeaturedAuthor.quote}"
           </p>
-          <p className="text-xs text-[#78635A] dark:text-[#9EACBE]">
+          <p className="text-xs text-[#586474] dark:text-[#B0BCCC]">
             {activeFeaturedAuthor.bio}
           </p>
         </div>
@@ -754,7 +754,7 @@ export const TodayView: React.FC = () => {
                     <h4 className="font-serif-title font-bold text-sm text-[#1C2029] dark:text-[#E4EBF6] min-h-[1.35em] line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#BAD0EC] transition-colors">
                       {book.title}
                     </h4>
-                    <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE] min-h-[2.6em] line-clamp-2 mt-1">
+                    <p className="text-[11px] text-[#586474] dark:text-[#B0BCCC] min-h-[2.6em] line-clamp-2 mt-1">
                       {book.description}
                     </p>
                   </div>
