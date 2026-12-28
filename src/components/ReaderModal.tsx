@@ -269,7 +269,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
         optimalZoom = Math.floor(Math.min(widthFit, heightFit));
       }
 
-      optimalZoom = Math.max(50, Math.min(250, optimalZoom));
+      optimalZoom = Math.max(15, Math.min(250, optimalZoom));
       setZoomLevel(optimalZoom);
       setHasAutoFitted(true);
     }
@@ -403,7 +403,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         const delta = e.deltaY < 0 ? 15 : -15;
-        setZoomLevel(prev => Math.max(50, Math.min(350, prev + delta)));
+        setZoomLevel(prev => Math.max(15, Math.min(350, prev + delta)));
       }
     };
 
@@ -437,7 +437,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
       } else if (e.key === '-') {
         if (activeBook.fileType === 'pdf') {
           e.preventDefault();
-          setZoomLevel(prev => Math.max(50, prev - 15));
+          setZoomLevel(prev => Math.max(15, prev - 15));
         }
       } else if (e.key === '0') {
         if (activeBook.fileType === 'pdf') {
@@ -464,7 +464,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
     }
     const availableWidth = contentAreaRef.current.clientWidth - 32;
     const computedScale = Math.round((availableWidth / pdfDimensions.width) * 100);
-    setZoomLevel(Math.max(50, Math.min(350, computedScale)));
+    setZoomLevel(Math.max(15, Math.min(350, computedScale)));
   };
 
   // Fit to Page calculation
@@ -680,7 +680,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
             {activeBook.fileType === 'pdf' && (
               <div className="flex items-center gap-1 bg-black/5 dark:bg-white/10 px-1.5 py-1 rounded-xl">
                 <button 
-                  onClick={() => setZoomLevel(prev => Math.max(50, prev - 15))}
+                  onClick={() => setZoomLevel(prev => Math.max(15, prev - 15))}
                   className="p-1 hover:bg-black/10 dark:hover:bg-white/20 rounded transition-colors"
                   title="Küçült (-)"
                 >
