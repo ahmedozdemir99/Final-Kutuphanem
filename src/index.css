@@ -1988,3 +1988,27 @@ html:not(.dark) #root .dk-editorial [data-section="chat"] [class*="bg-[#F8F5EF]"
 .dark #root .dk-editorial .book-spine-effect {
   background-color: #202329;
 }
+
+/* Book detail modal: keep the paper surface and its copy readable in either theme.
+   The surrounding application may be in dark mode, but this modal intentionally
+   uses a light paper surface, so its content must retain dark ink. */
+#root .dk-editorial .dk-book-detail {
+  background: #FFFFFF !important;
+  color: #243447 !important;
+  border-color: #D5DEE8 !important;
+}
+#root .dk-editorial .dk-book-detail :is(h2, p, label, .dk-book-detail-copy) {
+  color: #243447 !important;
+}
+#root .dk-editorial .dk-book-detail > div > div.flex-1 > div > span,
+#root .dk-editorial .dk-book-detail > div > div.flex-1 > div > p {
+  color: #405366 !important;
+}
+#root .dk-editorial .dk-book-detail input {
+  color: #243447 !important;
+  background-color: #F3F6F9 !important;
+}
+#root .dk-editorial .dk-book-detail input::placeholder {
+  color: #68798A !important;
+  opacity: 1;
+}
