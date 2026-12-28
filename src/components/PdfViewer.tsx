@@ -416,7 +416,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         if (touchStateRef.current.initialPinchDist > 0) {
           const factor = dist / touchStateRef.current.initialPinchDist;
           const targetPercent = Math.round(
-            Math.max(50, Math.min(350, touchStateRef.current.initialZoom * factor))
+            Math.max(15, Math.min(350, touchStateRef.current.initialZoom * factor))
           );
           if (onZoomChange) {
             onZoomChange(targetPercent);
@@ -576,6 +576,31 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         </button>
         {showTools && <div aria-label="PDF araç seçenekleri"
           className="absolute inset-x-0 top-full z-30 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-y border-[#742C3C]/20 bg-[#FFFCF6] px-3 py-2 text-xs shadow-md dark:bg-[#242024]">
+          {/* Mobile-friendly page fitting controls */}
+          {pageSize && containerRef.current && (
+            <>
+              <button type="button" onClick={() => {
+                const baseWidth = pageSize.width / Math.max(0.01, zoomScale);
+                const availableWidth = Math.max(120, containerRef.current!.clientWidth - 24);
+                onZoomChange?.(Math.max(15, Math.min(350, Math.floor(availableWidth / baseWidth * 100))));
+                setShowTools(false);
+              }} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#742C3C]/10 px-3 font-bold text-[#742C3C] dark:text-[#E6CA9C]">
+                <Move className="size-3.5" /> Genişliğe Sığdır
+              </button>
+              <button type="button" onClick={() => {
+                const baseWidth = pageSize.width / Math.max(0.01, zoomScale);
+                const baseHeight = pageSize.height / Math.max(0.01, zoomScale);
+                const availableWidth = Math.max(120, containerRef.current!.clientWidth - 24);
+                const availableHeight = Math.max(120, containerRef.current!.clientHeight - 24);
+                const fit = Math.min(availableWidth / baseWidth, availableHeight / baseHeight) * 100;
+                onZoomChange?.(Math.max(15, Math.min(350, Math.floor(fit))));
+                setShowTools(false);
+              }} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#742C3C]/10 px-3 font-bold text-[#742C3C] dark:text-[#E6CA9C]">
+                <Maximize2 className="size-3.5" /> Sayfaya Sığdır
+              </button>
+            </>
+          )}
+
           {/* Tam Ekran Okuma Modu Butonu */}
           {onToggleFullScreen && (
             <button
