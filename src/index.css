@@ -1896,3 +1896,95 @@ html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] {
   background: linear-gradient(145deg,#FFFFFF 0%,#F2F8FF 100%) !important;
   border-color: #A9C9EC !important;
 }
+
+
+/* Visibility and layering repair from mobile screenshots: opaque chrome, safe content and resilient covers. */
+/* Never let page content bleed through the fixed header or bottom navigation. */
+html:not(.dark) #root .dk-editorial .dk-topbar {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  opacity: 1 !important;
+  isolation: isolate;
+  z-index: 60 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html:not(.dark) #root .dk-editorial .dk-mobile-nav {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  opacity: 1 !important;
+  isolation: isolate;
+  z-index: 60 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 -5px 20px rgb(18 49 84 / 12%) !important;
+}
+.dark #root .dk-editorial .dk-topbar {
+  background: #111317 !important;
+  background-color: #111317 !important;
+  opacity: 1 !important;
+  isolation: isolate;
+  z-index: 60 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+.dark #root .dk-editorial .dk-mobile-nav {
+  background: #111317 !important;
+  background-color: #111317 !important;
+  opacity: 1 !important;
+  isolation: isolate;
+  z-index: 60 !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: 0 -5px 20px rgb(0 0 0 / 35%) !important;
+}
+/* Keep scrollable page content clear of both fixed bars and Android safe areas. */
+#root .dk-editorial {
+  min-height: 100dvh;
+  padding-bottom: calc(var(--dk-bottom-nav, 5.25rem) + env(safe-area-inset-bottom) + 1.25rem) !important;
+}
+#root .dk-editorial .dk-section-main {
+  position: relative;
+  z-index: 1;
+  padding-top: 1rem;
+  padding-bottom: calc(var(--dk-bottom-nav, 5.25rem) + env(safe-area-inset-bottom) + 1.5rem);
+}
+/* Robi conversation composer must remain above the bottom navigation, never on top of it. */
+#root .dk-editorial [data-section="chat"] .dk-robi-composer,
+#root .dk-editorial .dk-robi-composer {
+  position: sticky !important;
+  bottom: calc(var(--dk-bottom-nav, 5.25rem) + env(safe-area-inset-bottom) + .5rem) !important;
+  z-index: 35 !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  box-shadow: 0 5px 18px rgb(20 45 75 / 14%) !important;
+}
+.dark #root .dk-editorial .dk-robi-composer {
+  background: #191B20 !important;
+  background-color: #191B20 !important;
+  border-color: #414751 !important;
+  box-shadow: 0 5px 18px rgb(0 0 0 / 35%) !important;
+}
+#root .dk-editorial [data-section="chat"] .dk-robi-composer input {
+  color: #0D1B3A !important;
+}
+.dark #root .dk-editorial [data-section="chat"] .dk-robi-composer input {
+  color: #F1F3F5 !important;
+}
+/* Avoid translucent message cards and make chat history legible in daylight. */
+html:not(.dark) #root .dk-editorial [data-section="chat"] .dk-paper,
+html:not(.dark) #root .dk-editorial [data-section="chat"] [class*="bg-white/"],
+html:not(.dark) #root .dk-editorial [data-section="chat"] [class*="bg-[#F8F5EF]"] {
+  background-color: #FFFFFF !important;
+  color: #182A3D !important;
+  opacity: 1 !important;
+}
+/* Image placeholders are visible while remote covers are loading; never leave an empty framed rectangle. */
+#root .dk-editorial .book-shadow,
+#root .dk-editorial .book-spine-effect {
+  background-color: #E7F1FC;
+}
+.dark #root .dk-editorial .book-shadow,
+.dark #root .dk-editorial .book-spine-effect {
+  background-color: #202329;
+}
