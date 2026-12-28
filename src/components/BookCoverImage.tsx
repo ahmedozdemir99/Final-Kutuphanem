@@ -58,7 +58,7 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   const placeholderContent = showPlaceholder && compact ? (
     <div aria-hidden="true" className={`h-full w-full bg-gradient-to-br ${colors.bg}`} />
   ) : showPlaceholder ? (
-    <div role="img" aria-label={title + " — kapak bulunamadı"} className={`w-full h-full bg-gradient-to-br ${colors.bg} p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
+    <div role="img" aria-label={title + " — kapak görseli yüklenemedi; kitap bilgileri gösteriliyor"} style={{ background: category === "Din ve İlahiyat" ? "linear-gradient(145deg,#075B49,#102E2B)" : category === "Felsefe" ? "linear-gradient(145deg,#87531A,#34200D)" : category === "Tarih" ? "linear-gradient(145deg,#68401F,#26170E)" : category === "Şiir" ? "linear-gradient(145deg,#37306E,#17142F)" : "linear-gradient(145deg,#742C3C,#27121B)" }} className={`w-full h-full p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent pointer-events-none" />
       
