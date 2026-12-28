@@ -339,9 +339,22 @@ export const TodayView: React.FC = () => {
   const singlePercentage = Math.min(100, Math.round((singleVolumePagesToday / targetSingle) * 100));
   const multiPercentage = Math.min(100, Math.round((multiVolumePagesToday / targetMulti) * 100));
 
-  // Calendar Sessions for selected date
+  // Group all sessions for the same book and date into one clear daily total.
   const selectedDateSessions = readingSessions.filter(s => s.date === selectedCalendarDate);
   const selectedDateTotalPages = selectedDateSessions.reduce((sum, s) => sum + s.pagesRead, 0);
+  const groupedSelectedDateSessions = Array.from(
+    selectedDateSessions.reduce((groups, session) => {
+      const key = session.bookId || session.bookTitle.trim().toLocaleLowerCase('tr-TR');
+      const existing = groups.get(key);
+      if (existing) {
+        existing.pagesRead += session.pagesRead;
+        existing.entryCount += 1;
+      } else {
+        groups.set(key, { ...session, entryCount: 1 });
+      }
+      return groups;
+    }, new Map<string, ReadingSession & { entryCount: number }>()).values()
+  ).sort((a, b) => a.bookTitle.localeCompare(b.bookTitle, 'tr-TR'));
 
   // Statistics calculation
   const totalCompletedBooks = userBooks.filter(b => b.status === 'completed').length;
@@ -818,11 +831,14 @@ export const TodayView: React.FC = () => {
             {selectedDateSessions.length === 0 ? (
               <p className="text-xs text-[#78635A] dark:text-[#BBA798] italic py-1.5">Bu tarihte henüz okuma kaydı bulunmuyor.</p>
             ) : (
-              <div className="space-y-1.5">
-                {selectedDateSessions.map(sess => (
-                  <div key={sess.id} className="flex justify-between items-center text-xs py-1 border-b border-[#A78254]/20 dark:border-[#C2A06E]/20 last:border-0">
-                    <span className="font-serif-title font-medium truncate max-w-[240px]">{sess.bookTitle}</span>
-                    <span className="font-semibold tabular-nums text-[#742C3C] dark:text-[#E6CA9C]">+{sess.pagesRead} sayfa</span>
+              <div className="space-y-0.5">
+                {groupedSelectedDateSessions.map(sess => (
+                  <div key={sess.bookId || sess.bookTitle} className="flex min-w-0 items-center justify-between gap-3 rounded-lg px-2.5 py-2.5 odd:bg-white/55 dark:odd:bg-black/10">
+                    <div className="min-w-0">
+                      <span className="block truncate font-serif-title text-sm font-medium">{sess.bookTitle}</span>
+                      {sess.entryCount > 1 && <span className="text-[10px] text-[#78635A] dark:text-[#BBA798]">{sess.entryCount} okuma kaydı birleştirildi</span>}
+                    </div>
+                    <span className="shrink-0 text-sm font-bold tabular-nums text-[#742C3C] dark:text-[#E6CA9C]">+{sess.pagesRead} sayfa</span>
                   </div>
                 ))}
               </div>
