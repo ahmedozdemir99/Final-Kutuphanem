@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { 
   BookOpen, Target, Calendar as CalendarIcon, Award, TrendingUp, Flame, 
   ChevronRight, Plus, Play, Edit3, CheckCircle2, Layers, Compass, RefreshCw, Star, Sparkles,
-  Quote, Copy, Check
+  Quote, Copy, Check, X
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { ReadingSession, UserBook } from '../types';
@@ -252,6 +252,13 @@ export const TodayView: React.FC = () => {
   
   // Active Featured Author Index state for "Yazarı Değiştir 🔄" feature
   const [authorIndex, setAuthorIndex] = useState<number>(0);
+  const [hideFeaturedAuthor, setHideFeaturedAuthor] = useState<boolean>(() => {
+    try { return localStorage.getItem('dk_hide_featured_author') === '1'; } catch { return false; }
+  });
+  const toggleFeaturedAuthorVisibility = (hidden: boolean) => {
+    setHideFeaturedAuthor(hidden);
+    try { localStorage.setItem('dk_hide_featured_author', hidden ? '1' : '0'); } catch {}
+  };
 
   const todayStr = new Date().toISOString().split('T')[0];
   const activeFeaturedAuthor = FEATURED_AUTHORS[authorIndex % FEATURED_AUTHORS.length];
@@ -272,22 +279,11 @@ export const TodayView: React.FC = () => {
     return recommendedCover;
   };
 
-  const handleOpenRecommendedBook = (book: { title: string; category: string; coverUrl: string; description: string; totalPages: number; isMultiVolume?: boolean; volumeNumber?: number }, authorName: string) => {
+  const handleOpenRecommendedBook = (book: { title: string; category: string; coverUrl: string; description: string; totalPages: number; isMultiVolume?: boolean; volumeNumber?: number }, _authorName: string) => {
+    // Opening a recommendation is a preview action; only the explicit add button
+    // may create a library record.
     const existing = findLibraryMatch(book.title);
-    const savedBook = addBookToLibrary({
-      title: book.title,
-      author: authorName,
-      category: book.category,
-      publisher: 'Klasik Yayınları',
-      totalPages: book.totalPages,
-      currentPage: existing ? existing.currentPage : 0,
-      coverUrl: resolveRecommendedCover(book.coverUrl, existing),
-      description: book.description,
-      status: existing ? existing.status : 'reading',
-      isMultiVolume: book.isMultiVolume,
-      volumeNumber: book.volumeNumber || 1
-    });
-    setSelectedBookForDetail(savedBook);
+    if (existing) setSelectedBookForDetail(existing);
   };
 
   const handleToggleRecommendedBook = (book: { title: string; category: string; coverUrl: string; description: string; totalPages: number; isMultiVolume?: boolean; volumeNumber?: number }, authorName: string, e?: React.MouseEvent) => {
@@ -683,7 +679,8 @@ export const TodayView: React.FC = () => {
       <SmartBookRecommendations />
 
       {/* FEATURED MONTHLY AUTHOR & POPULAR 4 WORKS */}
-      <div data-color="plum" className="dk-color-panel rounded-[1.4rem] p-4 sm:p-6 lg:p-8 border space-y-5">
+      {!hideFeaturedAuthor ? (
+      <div data-color="blue" className="dk-color-panel rounded-[1.4rem] p-4 sm:p-6 lg:p-8 border space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#D5B8CE]/50 dark:border-[#5D3E59]/60 pb-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#642856] dark:text-[#E5B8DE] mb-1">
@@ -698,6 +695,7 @@ export const TodayView: React.FC = () => {
             </p>
           </div>
 
+          <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={handleNextAuthor} data-action-color="blue"
             className="min-h-11 px-3.5 rounded-xl border border-[#6C8BB2]/30 dark:border-[#8CA8CC]/25 bg-[#E7EEF6] hover:bg-[#D9E2EE] dark:bg-[#1F232C] dark:hover:bg-[#282D39] text-[#512632] dark:text-[#D8E3F2] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4D7BB6] flex items-center justify-center gap-2 shrink-0"
@@ -706,6 +704,12 @@ export const TodayView: React.FC = () => {
             <RefreshCw className="w-4 h-4" />
             <span>Yazarı Değiştir</span>
           </button>
+          <button type="button" onClick={() => toggleFeaturedAuthorVisibility(true)}
+            aria-label="Ayın okuma seçkisini gizle" title="Ayın okuma seçkisini gizle"
+            className="grid size-11 place-items-center rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] text-[#17344D] hover:bg-[#D8E8F6] dark:border-[#496985] dark:bg-[#202A36] dark:text-[#E6EEF8]">
+            <X className="size-4" />
+          </button>
+          </div>
         </div>
 
         {/* Author Quote & Bio */}
@@ -784,6 +788,12 @@ export const TodayView: React.FC = () => {
           })}
         </div>
       </div>
+      ) : (
+        <button type="button" onClick={() => toggleFeaturedAuthorVisibility(false)}
+          className="w-full min-h-11 rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] px-4 py-3 text-sm font-semibold text-[#17344D] hover:bg-[#D8E8F6] dark:border-[#496985] dark:bg-[#202A36] dark:text-[#E6EEF8]">
+          <Sparkles className="mr-2 inline size-4" /> Ayın Okuma Seçkisini Göster
+        </button>
+      )}
 
       {/* Reading Calendar & Quick Stats */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
