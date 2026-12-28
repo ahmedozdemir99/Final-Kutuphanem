@@ -133,7 +133,6 @@ html {
   box-shadow: 0 4px 20px -2px rgba(122, 165, 222, 0.3);
 }
 
-
 /* Rich illuminated library palette — warm parchment canvas with Ottoman jewel accents. */
 :root {
   --dk-canvas: #EBF0F7;
@@ -712,9 +711,6 @@ html {
 .dk-poem-reading { background: #FAF1F6; border-color: #D7B4C7; color: #212838; }
 .dark .dk-poem-reading { background: #1F232D; border-color: #6B4A5D; color: #FFF2F8; }
 
-
-
-
 /* Shared control alignment: consistent text centering and safe sizing on narrow screens. */
 :where(button, [role="button"], [role="tab"]) {
   box-sizing: border-box;
@@ -727,7 +723,6 @@ html {
 :where(button, [role="button"], [role="tab"]) > svg {
   flex: 0 0 auto;
 }
-
 
 /* Unified application-wide palette: Trabzon burgundy, clear blue and cool paper. */
 :root {
@@ -806,8 +801,6 @@ html {
 .dark .dk-editorial [class*="dark:bg-[#181B22]"],
 .dark .dk-editorial [class*="dark:bg-[#282E3A]"],
 .dark .dk-editorial [class*="dark:bg-[#252935]"],
-.dark .dk-editorial [class*="dark:bg-[#222631]"],
-.dark .dk-editorial [class*="dark:bg-[#1C2029]"],
 .dark .dk-editorial [class*="dark:bg-[#171A21]"],
 .dark .dk-editorial [class*="dark:bg-[#1E1E1E]"],
 .dark .dk-editorial [class*="dark:bg-[#1C1C1C]"] {
@@ -821,8 +814,7 @@ html {
 .dark .dk-editorial [class*="dark:text-[#BAD0EC]"],
 .dark .dk-editorial [class*="dark:text-[#B5CDEE]"],
 .dark .dk-editorial [class*="dark:text-[#A7BDDA]"],
-.dark .dk-editorial [class*="dark:text-[#84A0C4]"],
-.dark .dk-editorial [class*="dark:text-[#B5CDED]"] {
+.dark .dk-editorial [class*="dark:text-[#84A0C4]"] {
   color: #A9D0F0 !important;
 }
 .dark .dk-editorial [class*="dark:text-[#B0BCCC]"],
@@ -844,7 +836,6 @@ html {
 .dk-editorial [class*="border-[#8CA8CC]"] {
   border-color: #B9CADB !important;
 }
-.dk-editorial [class*="text-[#6C8BB2]"],
 .dk-editorial [class*="text-[#416491]"],
 .dk-editorial [class*="text-[#496180]"] {
   color: #1C5B83 !important;
@@ -856,7 +847,6 @@ html {
   border-color: var(--dk-line);
   color: var(--dk-ink);
 }
-
 
 /* Complete theme coverage: every application surface, control, and modal chrome. */
 /* Scope to the application root so menus, overlays and dialogs are included too. */
@@ -904,7 +894,6 @@ html {
 #root .dk-editorial [class*="border-[#AAC2E2]"] {
   border-color: #B9CADB !important;
 }
-#root .dk-editorial [class*="text-[#6C8BB2]"],
 #root .dk-editorial [class*="text-[#416491]"],
 #root .dk-editorial [class*="text-[#496180]"],
 #root .dk-editorial [class*="text-[#4D7BB6]"],
@@ -924,8 +913,6 @@ html {
 .dark #root .dk-editorial [class*="dark:bg-[#181B22]"],
 .dark #root .dk-editorial [class*="dark:bg-[#282E3A]"],
 .dark #root .dk-editorial [class*="dark:bg-[#252935]"],
-.dark #root .dk-editorial [class*="dark:bg-[#222631]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1C2029]"],
 .dark #root .dk-editorial [class*="dark:bg-[#171A21]"],
 .dark #root .dk-editorial [class*="dark:bg-[#1E1E1E]"],
 .dark #root .dk-editorial [class*="dark:bg-[#1C1C1C]"],
@@ -948,9 +935,7 @@ html {
 .dark #root .dk-editorial [class*="dark:text-[#BAD0EC]"],
 .dark #root .dk-editorial [class*="dark:text-[#B5CDEE]"],
 .dark #root .dk-editorial [class*="dark:text-[#A7BDDA]"],
-.dark #root .dk-editorial [class*="dark:text-[#84A0C4]"],
-.dark #root .dk-editorial [class*="dark:text-[#B5CDED]"],
-.dark #root .dk-editorial [class*="dark:text-[#AEC7E8]"] {
+.dark #root .dk-editorial [class*="dark:text-[#84A0C4]"] {
   color: #A9D0F0 !important;
 }
 .dark #root .dk-editorial [class*="dark:text-[#B0BCCC]"],
@@ -988,14 +973,12 @@ html {
   color: inherit;
 }
 
-
 /* Final pass: Robi, global forms, notifications and reader chrome share the same system. */
 /* Robi: keep the burgundy identity, but move all warm/gold accents to blue. */
 #root .dk-editorial .dk-robi-hero {
   background: linear-gradient(120deg, #76243B 0%, #5E1D30 42%, #1C5B83 100%);
 }
-#root .dk-editorial .dk-robi-hero [class*="text-amber-"],
-#root .dk-editorial .dk-robi-hero [class*="text-[#AAC2E2]"] {
+#root .dk-editorial .dk-robi-hero [class*="text-amber-"] {
   color: #C7E3F8 !important;
 }
 #root .dk-editorial .dk-robi-hero [class*="bg-[#B4CBE9]"] {
@@ -1054,7 +1037,6 @@ html {
 .dark #root .dk-editorial [class*="dark:text-slate-200"] {
   color: #B7C9D9 !important;
 }
-
 
 /* Contrast and spacing repair from real-device review. */
 /* One consistent blue/burgundy theme: eliminate legacy brown section variables. */
@@ -1200,7 +1182,6 @@ html {
 }
 #root .dk-editorial .dk-today-card-header > * { min-width: 0; }
 
-
 /* Final screenshot-driven cleanup: no brown UI accents, strong contrast, aligned library tools. */
 /* Remove the last warm brown/cream accents from application chrome and library surfaces. */
 #root .dk-editorial [class*="bg-[#E7EEF6]"],
@@ -1220,12 +1201,7 @@ html {
 .dark #root .dk-editorial [class*="dark:bg-[#20242D]"],
 .dark #root .dk-editorial [class*="dark:bg-[#212630]"],
 .dark #root .dk-editorial [class*="dark:bg-[#282E3A]"],
-.dark #root .dk-editorial [class*="dark:bg-[#252935]"],
-.dark #root .dk-editorial [class*="dark:bg-[#222631]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1C2029]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1D242D]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1D2938]"],
-.dark #root .dk-editorial [class*="dark:bg-[#18202B]"] {
+.dark #root .dk-editorial [class*="dark:bg-[#252935]"] {
   background-color: #172638 !important;
   background-image: none !important;
 }
@@ -1235,7 +1211,6 @@ html {
 #root .dk-editorial [class*="border-[#AAC2E2]"] {
   border-color: #B9D0E5 !important;
 }
-.dark #root .dk-editorial [class*="dark:border-[#6C8BB2]"],
 .dark #root .dk-editorial [class*="dark:border-[#84A0C4]"],
 .dark #root .dk-editorial [class*="dark:border-[#8CA8CC]"],
 .dark #root .dk-editorial [class*="dark:border-[#AAC2E2]"] {
@@ -1297,7 +1272,6 @@ html {
   color: #D9EAF7 !important;
   border-color: #496985 !important;
 }
-
 
 /* Final palette correction: burgundy + blue + white; Quran remains green. */
 /* Day mode: replace every semantic gold/brown panel with the blue paper palette. */
@@ -1444,7 +1418,6 @@ html {
   flex: 0 0 2.75rem !important;
 }
 
-
 /* Approved visual standard: restrained burgundy, airy day mode, near-black night mode. */
 /* Core tokens */
 :root {
@@ -1519,7 +1492,6 @@ html {
   background-color: #FFFFFF !important;
   background-image: none;
 }
-#root .dk-editorial [class*="bg-[#F1F6FB]"],
 #root .dk-editorial [class*="bg-[#EAF2FA]"],
 #root .dk-editorial [class*="bg-[#DCEAF6]"] {
   background-color: #EAF2FA !important;
@@ -1532,7 +1504,6 @@ html {
 #root .dk-editorial [class*="text-[#735C5F]"],
 #root .dk-editorial [class*="text-[#586474]"],
 #root .dk-editorial [class*="text-[#5E4A45]"],
-#root .dk-editorial [class*="text-[#3B5578]"],
 #root .dk-editorial [class*="text-[#4F5C6D]"] {
   color: #36536D !important;
 }
@@ -1544,13 +1515,7 @@ html {
 }
 
 /* Night mode: replace legacy navy and brown surfaces with charcoal, never blue. */
-.dark #root .dk-editorial [class*="dark:bg-[#172638]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1B3046]"],
 .dark #root .dk-editorial [class*="dark:bg-[#233B52]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1C3045]"],
-.dark #root .dk-editorial [class*="dark:bg-[#132235]"],
-.dark #root .dk-editorial [class*="dark:bg-[#29445E]"],
-.dark #root .dk-editorial [class*="dark:bg-[#304F6B]"],
 .dark #root .dk-editorial [class*="dark:bg-[#1F232C]"],
 .dark #root .dk-editorial [class*="dark:bg-[#1B1F28]"],
 .dark #root .dk-editorial [class*="dark:bg-[#191D25]"],
@@ -1559,11 +1524,6 @@ html {
 .dark #root .dk-editorial [class*="dark:bg-[#212630]"],
 .dark #root .dk-editorial [class*="dark:bg-[#282E3A]"],
 .dark #root .dk-editorial [class*="dark:bg-[#252935]"],
-.dark #root .dk-editorial [class*="dark:bg-[#222631]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1C2029]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1D242D]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1D2938]"],
-.dark #root .dk-editorial [class*="dark:bg-[#18202B]"],
 .dark #root .dk-editorial [class*="dark:bg-[#181B23]"],
 .dark #root .dk-editorial [class*="dark:bg-[#141414]"] {
   background-color: #17191D !important;
@@ -1571,11 +1531,7 @@ html {
 }
 .dark #root .dk-editorial [class*="dark:text-[#D9EAF7]"],
 .dark #root .dk-editorial [class*="dark:text-[#B9D9F2]"],
-.dark #root .dk-editorial [class*="dark:text-[#C8D8E8]"],
-.dark #root .dk-editorial [class*="dark:text-[#B7C9D9]"],
-.dark #root .dk-editorial [class*="dark:text-[#D2E5F5]"],
-.dark #root .dk-editorial [class*="dark:text-[#A9D0F0]"],
-.dark #root .dk-editorial [class*="dark:text-[#C4D7E8]"] {
+.dark #root .dk-editorial [class*="dark:text-[#C8D8E8]"] {
   color: #E5E8ED !important;
 }
 .dark #root .dk-editorial [class*="dark:text-[#BAD0EC]"],
@@ -1587,7 +1543,6 @@ html {
 }
 .dark #root .dk-editorial [class*="dark:border-[#84A0C4]"],
 .dark #root .dk-editorial [class*="dark:border-[#8CA8CC]"],
-.dark #root .dk-editorial [class*="dark:border-[#6C8BB2]"],
 .dark #root .dk-editorial [class*="dark:border-[#AAC2E2]"],
 .dark #root .dk-editorial [class*="dark:border-[#496985]"] {
   border-color: #3B4049 !important;
@@ -1621,7 +1576,6 @@ html {
 .dark #root .dk-editorial .dk-mobile-nav .dk-nav-link {
   color: #E5E8ED;
 }
-
 
 /* Screenshot follow-up: remove plum and brown blocks from the night reading dashboard. */
 /* Monthly author / featured reading: match the near-black night chrome, not plum. */
@@ -1698,7 +1652,6 @@ html {
   border-color: #414751 !important;
 }
 
-
 /* Full-app preview alignment: one neutral charcoal night surface and one white-blue day surface. */
 /* Apply the same visual language to every page-level card. Quran green components remain untouched. */
 #root .dk-editorial .dk-color-panel:not([data-color="green"]) {
@@ -1762,10 +1715,6 @@ html {
 .dark #root .dk-editorial [class*="dark:bg-[#212630]"],
 .dark #root .dk-editorial [class*="dark:bg-[#282E3A]"],
 .dark #root .dk-editorial [class*="dark:bg-[#252935]"],
-.dark #root .dk-editorial [class*="dark:bg-[#222631]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1C2029]"],
-.dark #root .dk-editorial [class*="dark:bg-[#1D2938]"],
-.dark #root .dk-editorial [class*="dark:bg-[#18202B]"],
 .dark #root .dk-editorial [class*="dark:bg-[#181B23]"],
 .dark #root .dk-editorial [class*="dark:bg-[#141414]"] {
   background-color: #202329 !important;
@@ -1784,7 +1733,6 @@ html {
   color: #FFFFFF !important;
   border-color: #9D304B !important;
 }
-
 
 /* Daylight preview match: clean white glass, pale-blue surfaces, navy typography and burgundy controls. */
 :root:not(.dark) {
@@ -1895,7 +1843,6 @@ html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] {
   background: linear-gradient(145deg,#FFFFFF 0%,#F2F8FF 100%) !important;
   border-color: #A9C9EC !important;
 }
-
 
 /* Visibility and layering repair from mobile screenshots: opaque chrome, safe content and resilient covers. */
 /* Never let page content bleed through the fixed header or bottom navigation. */
