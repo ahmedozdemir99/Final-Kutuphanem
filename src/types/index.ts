@@ -34,6 +34,7 @@ export interface UserBook {
   localMediaIds?: string[]; // Prior local IDs retained when duplicate book metadata is merged
   createdAt: string;
   updatedAt: string;
+  removedAt?: string;
 }
 
 export interface CatalogBook {
