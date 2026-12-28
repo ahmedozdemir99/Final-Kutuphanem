@@ -99,7 +99,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-      <div className="dk-paper rounded-[1.4rem] p-4 sm:p-6 md:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
+      <div className="dk-paper dk-book-detail rounded-[1.4rem] p-4 sm:p-6 md:p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-black/10 dark:border-white/10 animate-in zoom-in-95 duration-150">
         
         {/* Header */}
         <div className="flex justify-between items-start mb-4">
