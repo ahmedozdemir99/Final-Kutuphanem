@@ -496,7 +496,7 @@ export const TodayView: React.FC = () => {
             <h2 id="today-quran-title" className="dk-today-card-label"><BookOpen aria-hidden="true" />Kur'an-ı Kerim İlerlemesi</h2>
             <span className="dk-today-card-meta">1 Hizb / Gün Hedefi</span>
           </div>
-          <h3 className="font-serif-title text-xl font-bold leading-snug sm:text-2xl">
+          <h3 style={{ color: "#F7FAFC" }} className="font-serif-title text-xl font-bold leading-snug sm:text-2xl">
             Bugün Okunan Kur'an: {quranProgress.pagesReadToday || 0} Sayfa
           </h3>
           <p className="max-w-2xl text-sm leading-relaxed dk-today-card-meta">
