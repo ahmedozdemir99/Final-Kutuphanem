@@ -1444,3 +1444,181 @@ html {
   min-height: 2.75rem !important;
   flex: 0 0 2.75rem !important;
 }
+
+
+/* Approved visual standard: restrained burgundy, airy day mode, near-black night mode. */
+/* Core tokens */
+:root {
+  --dk-canvas: #F3F7FC;
+  --dk-surface: #FFFFFF;
+  --dk-paper: #EAF2FA;
+  --dk-line: #C4D5E6;
+  --dk-ink: #182A3D;
+  --dk-muted: #53687C;
+  --dk-accent: #76243B;
+  --dk-accent-hover: #5E1D30;
+  --dk-accent-soft: #F6E9EE;
+  --dk-brass: #285F86;
+  --dk-focus: #2878A8;
+  --dk-elevation: 0 3px 14px rgb(25 48 72 / 8%);
+}
+.dark {
+  --dk-canvas: #08090B;
+  --dk-surface: #141619;
+  --dk-paper: #1C1F24;
+  --dk-line: #383D46;
+  --dk-ink: #F4F5F7;
+  --dk-muted: #C2C8D1;
+  --dk-accent: #9D304B;
+  --dk-accent-hover: #B74460;
+  --dk-accent-soft: #2A171E;
+  --dk-brass: #C7D0DA;
+  --dk-focus: #F0A6B8;
+  --dk-elevation: 0 4px 18px rgb(0 0 0 / 42%);
+}
+#root .dk-editorial {
+  background: var(--dk-canvas) !important;
+  color: var(--dk-ink) !important;
+}
+#root .dk-editorial .dk-topbar,
+#root .dk-editorial .dk-mobile-nav {
+  background: color-mix(in srgb, var(--dk-surface) 96%, transparent) !important;
+  border-color: var(--dk-line) !important;
+  color: var(--dk-ink) !important;
+}
+#root .dk-editorial .dk-paper {
+  background: var(--dk-surface) !important;
+  border-color: var(--dk-line) !important;
+  color: var(--dk-ink) !important;
+}
+#root .dk-editorial .dk-color-hero {
+  background: linear-gradient(135deg, #FFFFFF 0%, #EAF2FA 100%) !important;
+  border-color: #C4D5E6 !important;
+  color: #182A3D !important;
+}
+.dark #root .dk-editorial .dk-color-hero {
+  background: linear-gradient(135deg, #17191D 0%, #101215 100%) !important;
+  border-color: #383D46 !important;
+  color: #F4F5F7 !important;
+}
+#root .dk-editorial .dk-color-hero h1,
+#root .dk-editorial .dk-color-hero h2 { color: #76243B !important; }
+.dark #root .dk-editorial .dk-color-hero h1,
+.dark #root .dk-editorial .dk-color-hero h2 { color: #F4F5F7 !important; }
+
+/* Day mode: legacy parchment/brown panels become white or pale blue. */
+#root .dk-editorial [class*="bg-[#F4ECE0]"],
+#root .dk-editorial [class*="bg-[#EAE0D0]"],
+#root .dk-editorial [class*="bg-[#FCF6EC]"],
+#root .dk-editorial [class*="bg-[#F8F5EF]"],
+#root .dk-editorial [class*="bg-[#FFFBF4]"],
+#root .dk-editorial [class*="bg-[#FFFCF6]"],
+#root .dk-editorial [class*="bg-[#F3E7D5]"],
+#root .dk-editorial [class*="bg-[#EEE0CD]"],
+#root .dk-editorial [class*="bg-[#ECDDCF]"],
+#root .dk-editorial [class*="bg-[#FDF6EA]"] {
+  background-color: #FFFFFF !important;
+  background-image: none;
+}
+#root .dk-editorial [class*="bg-[#F1F6FB]"],
+#root .dk-editorial [class*="bg-[#EAF2FA]"],
+#root .dk-editorial [class*="bg-[#DCEAF6]"] {
+  background-color: #EAF2FA !important;
+}
+/* Day mode brown text -> readable navy/blue. */
+#root .dk-editorial [class*="text-[#805A37]"],
+#root .dk-editorial [class*="text-[#895513]"],
+#root .dk-editorial [class*="text-[#9A713C]"],
+#root .dk-editorial [class*="text-[#78635A]"],
+#root .dk-editorial [class*="text-[#735C5F]"],
+#root .dk-editorial [class*="text-[#725F55]"],
+#root .dk-editorial [class*="text-[#5E4A45]"],
+#root .dk-editorial [class*="text-[#675031]"],
+#root .dk-editorial [class*="text-[#6B574C]"] {
+  color: #36536D !important;
+}
+#root .dk-editorial [class*="border-[#A78254]"],
+#root .dk-editorial [class*="border-[#B79A63]"],
+#root .dk-editorial [class*="border-[#C2A06E]"],
+#root .dk-editorial [class*="border-[#DABC8D]"] {
+  border-color: #C4D5E6 !important;
+}
+
+/* Night mode: replace legacy navy and brown surfaces with charcoal, never blue. */
+.dark #root .dk-editorial [class*="dark:bg-[#172638]"],
+.dark #root .dk-editorial [class*="dark:bg-[#1B3046]"],
+.dark #root .dk-editorial [class*="dark:bg-[#233B52]"],
+.dark #root .dk-editorial [class*="dark:bg-[#1C3045]"],
+.dark #root .dk-editorial [class*="dark:bg-[#132235]"],
+.dark #root .dk-editorial [class*="dark:bg-[#29445E]"],
+.dark #root .dk-editorial [class*="dark:bg-[#304F6B]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2A2023]"],
+.dark #root .dk-editorial [class*="dark:bg-[#251D20]"],
+.dark #root .dk-editorial [class*="dark:bg-[#221B1D]"],
+.dark #root .dk-editorial [class*="dark:bg-[#1E181B]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2B2125]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2D2326]"],
+.dark #root .dk-editorial [class*="dark:bg-[#382A2E]"],
+.dark #root .dk-editorial [class*="dark:bg-[#33262A]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2D2425]"],
+.dark #root .dk-editorial [class*="dark:bg-[#261E20]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2A221B]"],
+.dark #root .dk-editorial [class*="dark:bg-[#34251A]"],
+.dark #root .dk-editorial [class*="dark:bg-[#291D16]"],
+.dark #root .dk-editorial [class*="dark:bg-[#21191C]"],
+.dark #root .dk-editorial [class*="dark:bg-[#141414]"] {
+  background-color: #17191D !important;
+  background-image: none !important;
+}
+.dark #root .dk-editorial [class*="dark:text-[#D9EAF7]"],
+.dark #root .dk-editorial [class*="dark:text-[#B9D9F2]"],
+.dark #root .dk-editorial [class*="dark:text-[#C8D8E8]"],
+.dark #root .dk-editorial [class*="dark:text-[#B7C9D9]"],
+.dark #root .dk-editorial [class*="dark:text-[#D2E5F5]"],
+.dark #root .dk-editorial [class*="dark:text-[#A9D0F0]"],
+.dark #root .dk-editorial [class*="dark:text-[#C4D7E8]"] {
+  color: #E5E8ED !important;
+}
+.dark #root .dk-editorial [class*="dark:text-[#E6CA9C]"],
+.dark #root .dk-editorial [class*="dark:text-[#ECC682]"],
+.dark #root .dk-editorial [class*="dark:text-[#C9B8AA]"],
+.dark #root .dk-editorial [class*="dark:text-[#EAD8C9]"],
+.dark #root .dk-editorial [class*="dark:text-[#BBA798]"] {
+  color: #D7DCE3 !important;
+}
+.dark #root .dk-editorial [class*="dark:border-[#B79A63]"],
+.dark #root .dk-editorial [class*="dark:border-[#C2A06E]"],
+.dark #root .dk-editorial [class*="dark:border-[#A78254]"],
+.dark #root .dk-editorial [class*="dark:border-[#DABC8D]"],
+.dark #root .dk-editorial [class*="dark:border-[#496985]"] {
+  border-color: #3B4049 !important;
+}
+/* Quote and daily target panels use restrained charcoal. Quran retains its green identity. */
+.dark #root .dk-editorial .dk-today-wisdom,
+.dark #root .dk-editorial .dk-daily-target {
+  background: linear-gradient(145deg, #1B1D21 0%, #121417 100%) !important;
+  border-color: #3A3E47 !important;
+  color: #F1F3F5 !important;
+}
+.dark #root .dk-editorial .dk-today-wisdom :is(h1,h2,h3,h4,p,span,strong),
+.dark #root .dk-editorial .dk-daily-target :is(h1,h2,h3,h4,p,span,strong) {
+  color: #E8EBEF;
+}
+/* Preserve all dedicated Quran green panels and their internal semantic colors. */
+#root .dk-editorial [data-color="green"],
+.dark #root .dk-editorial [data-color="green"] {
+  color: inherit;
+}
+
+/* Common button and navigation surfaces. */
+#root .dk-editorial .dk-mobile-nav .dk-nav-link[aria-current="page"] {
+  background: #76243B !important;
+  color: #FFFFFF !important;
+}
+.dark #root .dk-editorial .dk-mobile-nav .dk-nav-link[aria-current="page"] {
+  background: #8E2942 !important;
+  color: #FFFFFF !important;
+}
+.dark #root .dk-editorial .dk-mobile-nav .dk-nav-link {
+  color: #E5E8ED;
+}
