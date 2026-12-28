@@ -1200,3 +1200,101 @@ html {
   row-gap: .65rem;
 }
 #root .dk-editorial .dk-today-card-header > * { min-width: 0; }
+
+
+/* Final screenshot-driven cleanup: no brown UI accents, strong contrast, aligned library tools. */
+/* Remove the last warm brown/cream accents from application chrome and library surfaces. */
+#root .dk-editorial [class*="bg-[#F4ECE0]"],
+#root .dk-editorial [class*="bg-[#F3E7D5]"],
+#root .dk-editorial [class*="bg-[#EAE0D0]"],
+#root .dk-editorial [class*="bg-[#EEE0CD]"],
+#root .dk-editorial [class*="bg-[#FCF6EC]"],
+#root .dk-editorial [class*="bg-[#F8F5EF]"],
+#root .dk-editorial [class*="bg-[#FDF6EA]"],
+#root .dk-editorial [class*="bg-[#ECDDCF]"] {
+  background-color: #EAF2FA !important;
+}
+.dark #root .dk-editorial [class*="dark:bg-[#2A2023]"],
+.dark #root .dk-editorial [class*="dark:bg-[#251D20]"],
+.dark #root .dk-editorial [class*="dark:bg-[#221B1D]"],
+.dark #root .dk-editorial [class*="dark:bg-[#1E181B]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2B2125]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2D2326]"],
+.dark #root .dk-editorial [class*="dark:bg-[#382A2E]"],
+.dark #root .dk-editorial [class*="dark:bg-[#33262A]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2D2425]"],
+.dark #root .dk-editorial [class*="dark:bg-[#261E20]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2A221B]"],
+.dark #root .dk-editorial [class*="dark:bg-[#34251A]"],
+.dark #root .dk-editorial [class*="dark:bg-[#291D16]"] {
+  background-color: #172638 !important;
+  background-image: none !important;
+}
+#root .dk-editorial [class*="border-[#A78254]"],
+#root .dk-editorial [class*="border-[#B79A63]"],
+#root .dk-editorial [class*="border-[#C2A06E]"],
+#root .dk-editorial [class*="border-[#DABC8D]"] {
+  border-color: #B9D0E5 !important;
+}
+.dark #root .dk-editorial [class*="dark:border-[#A78254]"],
+.dark #root .dk-editorial [class*="dark:border-[#B79A63]"],
+.dark #root .dk-editorial [class*="dark:border-[#C2A06E]"],
+.dark #root .dk-editorial [class*="dark:border-[#DABC8D]"] {
+  border-color: #38536C !important;
+}
+#root .dk-editorial [class*="text-[#78635A]"],
+#root .dk-editorial [class*="text-[#745E57]"],
+#root .dk-editorial [class*="text-[#5C3D43]"],
+#root .dk-editorial [class*="text-[#402A2D]"],
+#root .dk-editorial [class*="text-[#512632]"],
+#root .dk-editorial [class*="text-[#9A713C]"],
+#root .dk-editorial [class*="text-[#805A37]"],
+#root .dk-editorial [class*="text-[#775942]"] {
+  color: #1C4E78 !important;
+}
+.dark #root .dk-editorial [class*="dark:text-[#BBA798]"],
+.dark #root .dk-editorial [class*="dark:text-[#C9B8AA]"],
+.dark #root .dk-editorial [class*="dark:text-[#EAD8C9]"],
+.dark #root .dk-editorial [class*="dark:text-[#E6CA9C]"] {
+  color: #D2E5F5 !important;
+}
+/* Status labels remain legible; non-selected filters use blue paper, active uses burgundy. */
+#root .dk-editorial [aria-label="Okuma durumu"] button:not([aria-pressed="true"]) {
+  background: #EAF2FA !important;
+  color: #173A59 !important;
+  border-color: #B9D0E5 !important;
+}
+.dark #root .dk-editorial [aria-label="Okuma durumu"] button:not([aria-pressed="true"]) {
+  background: #1B3046 !important;
+  color: #D9EAF7 !important;
+  border-color: #496985 !important;
+}
+#root .dk-editorial [aria-label="Okuma durumu"] button[aria-pressed="true"] {
+  background: #76243B !important;
+  color: #FFFFFF !important;
+  border-color: #76243B !important;
+}
+/* Filter panel and its fields. */
+#root .dk-editorial #library-extra-filters {
+  background: #F7FAFD !important;
+  color: #172638 !important;
+  border-color: #B9D0E5 !important;
+}
+.dark #root .dk-editorial #library-extra-filters {
+  background: #172638 !important;
+  color: #F0F6FC !important;
+  border-color: #38536C !important;
+}
+#root .dk-editorial #library-extra-filters :is(label, span, select, input) {
+  color: inherit;
+}
+#root .dk-editorial .dk-action-row button[aria-controls="library-extra-filters"] {
+  background: #EAF2FA !important;
+  color: #174A70 !important;
+  border-color: #B9D0E5 !important;
+}
+.dark #root .dk-editorial .dk-action-row button[aria-controls="library-extra-filters"] {
+  background: #233B52 !important;
+  color: #D9EAF7 !important;
+  border-color: #496985 !important;
+}
