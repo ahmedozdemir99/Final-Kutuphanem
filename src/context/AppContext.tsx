@@ -978,96 +978,38 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const addBookToLibrary = (bookData: Omit<UserBook, 'id' | 'createdAt' | 'updatedAt'> | (Partial<UserBook> & { title: string; author: string; category: string })): UserBook => {
     const now = new Date().toISOString();
-    let resultBook: UserBook;
-    if ('id' in bookData && bookData.id) {
+    const incomingId = ('id' in bookData && bookData.id) ? bookData.id : undefined;
+    const incomingKey = bookMergeKey({ ...bookData, id: incomingId || 'incoming-book' } as UserBook);
+    const existing = userBooksRef.current.find(item =>
+      (incomingId && item.id === incomingId) || bookMergeKey(item) === incomingKey
+    );
+
+    if (incomingId) {
       const deletedIds = readDeletedBookIds();
-      if (deletedIds.delete(bookData.id)) {
+      if (deletedIds.delete(incomingId)) {
         try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
       }
     }
 
-    setUserBooks(prev => {
-      // Robust check for existing book by ID or case-insensitive title and author match
-      const incomingKey = bookMergeKey({
-        ...bookData,
-        id: ('id' in bookData && bookData.id) ? bookData.id : 'incoming-book'
-      } as UserBook);
-      const existingIndex = prev.findIndex(b =>
-        (('id' in bookData && bookData.id && b.id === bookData.id)) ||
-        bookMergeKey(b) === incomingKey
-      );
-
-      if (existingIndex !== -1) {
-        // Book exists: Update its createdAt to 'now' so it moves to top of 'recent' list, and merge any new metadata
-        const existingBook = prev[existingIndex];
-        resultBook = {
-          ...existingBook,
-          ...bookData,
-          id: existingBook.id,
-          currentPage: Math.max(existingBook.currentPage || 0, bookData.currentPage || 0),
-          totalPages: Math.max(existingBook.totalPages || 0, bookData.totalPages || 0),
-          status: existingBook.status,
-          coverUrl: (bookData.coverUrl && coverPriority(bookData.coverUrl) > coverPriority(existingBook.coverUrl))
-            ? bookData.coverUrl : existingBook.coverUrl,
-          fileStorageUrl: existingBook.fileStorageUrl || bookData.fileStorageUrl,
-          fileName: existingBook.fileName || bookData.fileName,
-          fileType: existingBook.fileType || bookData.fileType,
-          localMediaIds: mergeMediaIds(existingBook, bookData as UserBook),
-          userNotes: [existingBook.userNotes, bookData.userNotes].filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).join('\\n') || undefined,
-          tags: Array.from(new Set([...(existingBook.tags || []), ...(bookData.tags || [])])),
-          updatedAt: now,
-          createdAt: existingBook.createdAt
-        };
-        
-        const rest = prev.filter((_, i) => i !== existingIndex);
-        const newList = [resultBook, ...rest];
-        
-        // Background sync to Firestore
-        saveBookToFirestore(resultBook);
-        return newList;
-      } else {
-        // Brand new book
-        const bookId = ('id' in bookData && bookData.id) ? bookData.id : `ub-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
-        resultBook = {
-          publisher: 'Klasik Yayınları',
-          totalPages: 280,
-          currentPage: 0,
-          coverUrl: DEFAULT_BOOK_COVERS[bookData.category] || DEFAULT_BOOK_COVERS['Edebiyat'],
-          description: '',
-          status: 'reading',
-          ...bookData,
-          id: bookId,
-          userId: auth.currentUser?.uid,
-          createdAt: now,
-          updatedAt: now
-        };
-        
-        const newList = [resultBook, ...prev];
-        saveBookToFirestore(resultBook);
-        if (resultBook.coverUrl && resultBook.coverUrl.trim() !== '') {
-          saveCoverToIDB(resultBook.id, resultBook.coverUrl).catch(() => {});
-        }
-        return newList;
-      }
-    });
-
-    // In React state batching, construct the return object cleanly
-    const existingInState = userBooks.find(b => 
-      (('id' in bookData && bookData.id && b.id === bookData.id)) ||
-      (b.title.trim().toLowerCase() === bookData.title.trim().toLowerCase() && 
-       b.author.trim().toLowerCase() === bookData.author.trim().toLowerCase())
-    );
-
-    if (existingInState) {
-      return {
-        ...existingInState,
-        ...bookData,
-        updatedAt: now,
-        createdAt: now
-      };
-    }
-
-    return {
+    const resultBook: UserBook = existing ? {
+      ...existing,
+      ...bookData,
+      id: existing.id,
+      currentPage: Math.max(existing.currentPage || 0, bookData.currentPage || 0),
+      totalPages: Math.max(existing.totalPages || 0, bookData.totalPages || 0),
+      status: existing.status,
+      coverUrl: (bookData.coverUrl && coverPriority(bookData.coverUrl) > coverPriority(existing.coverUrl))
+        ? bookData.coverUrl : existing.coverUrl,
+      fileStorageUrl: existing.fileStorageUrl || bookData.fileStorageUrl,
+      fileName: existing.fileName || bookData.fileName,
+      fileType: existing.fileType || bookData.fileType,
+      localMediaIds: mergeMediaIds(existing, bookData as UserBook),
+      userNotes: [existing.userNotes, bookData.userNotes].filter(Boolean)
+        .filter((value, index, all) => all.indexOf(value) === index).join('\\n') || undefined,
+      tags: Array.from(new Set([...(existing.tags || []), ...(bookData.tags || [])])),
+      createdAt: existing.createdAt,
+      updatedAt: now
+    } : {
       publisher: 'Klasik Yayınları',
       totalPages: 280,
       currentPage: 0,
@@ -1075,11 +1017,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       description: '',
       status: 'reading',
       ...bookData,
-      id: ('id' in bookData && bookData.id) ? bookData.id : `ub-${Date.now()}`,
+      id: incomingId || `ub-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
       userId: auth.currentUser?.uid,
       createdAt: now,
       updatedAt: now
     };
+
+    setUserBooks(prev => {
+      const index = prev.findIndex(item => item.id === resultBook.id || bookMergeKey(item) === bookMergeKey(resultBook));
+      if (index < 0) return [resultBook, ...prev];
+      const next = [...prev];
+      next[index] = resultBook;
+      return next;
+    });
+    saveBookToFirestore(resultBook);
+    if (!existing && resultBook.coverUrl?.trim()) {
+      saveCoverToIDB(resultBook.id, resultBook.coverUrl).catch(() => {});
+    }
+    return resultBook;
   };
 
   const updateBookProgress = (bookId: string, newPage: number) => {
