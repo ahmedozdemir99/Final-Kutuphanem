@@ -728,3 +728,132 @@ html {
 :where(button, [role="button"], [role="tab"]) > svg {
   flex: 0 0 auto;
 }
+
+
+/* Unified application-wide palette: Trabzon burgundy, clear blue and cool paper. */
+:root {
+  --dk-canvas: #EEF3F8;
+  --dk-surface: #FFFFFF;
+  --dk-paper: #EAF1F8;
+  --dk-line: #B9CADB;
+  --dk-ink: #172638;
+  --dk-muted: #5C6D7E;
+  --dk-accent: #76243B;
+  --dk-accent-hover: #5E1D30;
+  --dk-accent-soft: #E4EDF6;
+  --dk-brass: #1C5B83;
+  --dk-focus: #247EA8;
+  --dk-elevation: 0 3px 14px rgb(25 49 72 / 8%);
+}
+.dark {
+  --dk-canvas: #101D2B;
+  --dk-surface: #172638;
+  --dk-paper: #1E3145;
+  --dk-line: #38536C;
+  --dk-ink: #F0F6FC;
+  --dk-muted: #B7C9D9;
+  --dk-accent: #A9D0F0;
+  --dk-accent-hover: #C3E0F8;
+  --dk-accent-soft: #233B52;
+  --dk-brass: #9ECAEF;
+  --dk-focus: #A9D0F0;
+  --dk-elevation: 0 4px 18px rgb(0 0 0 / 30%);
+}
+
+/* Apply the same page, card, border and typography system to every tab and modal. */
+.dk-editorial {
+  background-color: var(--dk-canvas);
+  color: var(--dk-ink);
+}
+.dk-editorial .dk-topbar,
+.dk-editorial .dk-mobile-nav,
+.dk-editorial .dk-paper,
+.dk-editorial .dk-color-panel {
+  background-color: var(--dk-surface);
+  border-color: var(--dk-line);
+}
+.dk-editorial .dk-color-hero {
+  background: linear-gradient(135deg, #F7FAFD 0%, #E5EEF7 58%, #F2F5F8 100%);
+  border-color: #B5C9DC;
+}
+.dark .dk-editorial .dk-color-hero {
+  background: linear-gradient(135deg, #172638 0%, #1D3044 58%, #1A2939 100%);
+  border-color: #405D78;
+}
+.dk-editorial .dk-brand,
+.dk-editorial .dk-section-main .dk-color-hero h1 {
+  color: #1C4E78;
+}
+.dark .dk-editorial .dk-brand,
+.dark .dk-editorial .dk-section-main .dk-color-hero h1 {
+  color: #B5D9F6;
+}
+.dk-editorial .dk-nav-link[aria-current="page"] {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #76243B 0%, #5E1D30 100%);
+  box-shadow: 0 2px 8px rgb(25 49 72 / 18%);
+}
+.dark .dk-editorial .dk-nav-link[aria-current="page"] {
+  color: #102033;
+  background: linear-gradient(135deg, #B9D9F2 0%, #8FBDE1 100%);
+}
+
+/* Replace legacy warm brown night-mode surfaces across all screens. */
+.dark .dk-editorial [class*="dark:bg-[#2A2023]"],
+.dark .dk-editorial [class*="dark:bg-[#2B2125]"],
+.dark .dk-editorial [class*="dark:bg-[#251D20]"],
+.dark .dk-editorial [class*="dark:bg-[#221B1D]"],
+.dark .dk-editorial [class*="dark:bg-[#21191C]"],
+.dark .dk-editorial [class*="dark:bg-[#1F191D]"],
+.dark .dk-editorial [class*="dark:bg-[#382A2E]"],
+.dark .dk-editorial [class*="dark:bg-[#33262A]"],
+.dark .dk-editorial [class*="dark:bg-[#2D2425]"],
+.dark .dk-editorial [class*="dark:bg-[#261E20]"],
+.dark .dk-editorial [class*="dark:bg-[#1E181B]"],
+.dark .dk-editorial [class*="dark:bg-[#1E1E1E]"],
+.dark .dk-editorial [class*="dark:bg-[#1C1C1C]"] {
+  background-color: #172638 !important;
+}
+.dark .dk-editorial [class*="dark:border-[#B79A63]"],
+.dark .dk-editorial [class*="dark:border-[#C2A06E]"],
+.dark .dk-editorial [class*="dark:border-[#DABC8D]"] {
+  border-color: #38536C !important;
+}
+.dark .dk-editorial [class*="dark:text-[#E6CA9C]"],
+.dark .dk-editorial [class*="dark:text-[#ECC682]"],
+.dark .dk-editorial [class*="dark:text-[#D2B78E]"],
+.dark .dk-editorial [class*="dark:text-[#B79A63]"],
+.dark .dk-editorial [class*="dark:text-[#E8C693]"] {
+  color: #A9D0F0 !important;
+}
+.dark .dk-editorial [class*="dark:text-[#C9B8AA]"],
+.dark .dk-editorial [class*="dark:text-[#BBA798]"],
+.dark .dk-editorial [class*="dark:text-[#D4C3B4]"] {
+  color: #B7C9D9 !important;
+}
+
+/* Cool, clean paper surfaces in light mode; preserve colored status/Quran panels. */
+.dk-editorial [class*="bg-[#FCF6EC]"],
+.dk-editorial [class*="bg-[#FFFCF6]"],
+.dk-editorial [class*="bg-[#FFFCF7]"],
+.dk-editorial [class*="bg-[#F4ECE0]"],
+.dk-editorial [class*="bg-[#F8F5EF]"],
+.dk-editorial [class*="bg-[#FAF8F5]"] {
+  background-color: #F7FAFD !important;
+}
+.dk-editorial [class*="border-[#B79A63]"],
+.dk-editorial [class*="border-[#C2A06E]"] {
+  border-color: #B9CADB !important;
+}
+.dk-editorial [class*="text-[#A78254]"],
+.dk-editorial [class*="text-[#805A37]"],
+.dk-editorial [class*="text-[#775942]"] {
+  color: #1C5B83 !important;
+}
+
+/* PDF and book readers keep their own paper content; only their surrounding chrome is themed. */
+.dk-editorial :is(.pdf-viewer-toolbar, .reader-toolbar, .dk-reader-toolbar) {
+  background: var(--dk-surface);
+  border-color: var(--dk-line);
+  color: var(--dk-ink);
+}
