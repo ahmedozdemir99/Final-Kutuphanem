@@ -90,11 +90,11 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   // This also guarantees a useful cover when external catalogue APIs are unavailable.
   const showPlaceholder = !isLoaded;
   const placeholderContent = showPlaceholder && compact ? (
-    <div aria-hidden="true" className={`flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br p-0.5 ${colors.bg}`}>
+    <div aria-hidden="true" className={`dk-cover-art flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br p-0.5 ${colors.bg}`}>
       <span className="line-clamp-4 text-center text-[9px] font-bold leading-tight text-white">{title}</span>
     </div>
   ) : showPlaceholder ? (
-    <div role="img" aria-label={title + " — kapak görseli yüklenemedi; kitap bilgileri gösteriliyor"} style={{ background: category === "Din ve İlahiyat" ? "linear-gradient(145deg,#23508C,#172A43)" : category === "Felsefe" ? "linear-gradient(145deg,#275FA8,#11253F)" : category === "Tarih" ? "linear-gradient(145deg,#274A78,#101B29)" : category === "Şiir" ? "linear-gradient(145deg,#37306E,#17142F)" : "linear-gradient(145deg,#742C3C,#27121B)" }} className={`w-full h-full p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
+    <div role="img" aria-label={title + " — kapak görseli yüklenemedi; kitap bilgileri gösteriliyor"} style={{ background: category === "Din ve İlahiyat" ? "linear-gradient(145deg,#23508C,#172A43)" : category === "Felsefe" ? "linear-gradient(145deg,#275FA8,#11253F)" : category === "Tarih" ? "linear-gradient(145deg,#274A78,#101B29)" : category === "Şiir" ? "linear-gradient(145deg,#37306E,#17142F)" : "linear-gradient(145deg,#742C3C,#27121B)" }} className={`dk-cover-art w-full h-full p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
       {/* Subtle Background Pattern */}
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-white/10 to-transparent pointer-events-none" />
       
@@ -158,7 +158,7 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
       {/* 3D Realistic Spine Lighting & Bevel Overlay */}
       <div className="absolute top-0 bottom-0 left-0 w-3 bg-gradient-to-r from-black/30 via-white/20 to-transparent pointer-events-none z-20" />
       <div className="absolute top-0 bottom-0 right-0 w-2 bg-gradient-to-l from-black/25 to-transparent pointer-events-none z-20" />
-      <div className="absolute inset-0 ring-1 ring-inset ring-white/15 rounded-xl pointer-events-none z-20" />
+      <div className="absolute inset-0 ring-1 ring-inset ring-white/15 rounded-[inherit] pointer-events-none z-20" />
 
       {/* Graceful Fill-Level Watermark Overlay */}
       {progressPercent > 0 && !isCompleted && (

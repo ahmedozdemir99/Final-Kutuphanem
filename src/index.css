@@ -1787,7 +1787,7 @@ html {
 
 
 /* Daylight preview match: clean white glass, pale-blue surfaces, navy typography and burgundy controls. */
-:root {
+:root:not(.dark) {
   --dk-canvas: #EAF4FF;
   --dk-surface: #FFFFFF;
   --dk-paper: #EAF4FF;
@@ -1946,7 +1946,8 @@ html:not(.dark) #root .dk-editorial .dk-mobile-nav {
   position: relative;
   z-index: 1;
   padding-top: 1rem;
-  padding-bottom: calc(var(--dk-bottom-nav, 5.25rem) + env(safe-area-inset-bottom) + 1.5rem);
+  /* Alt menü boşluğu üstteki kapsayıcıda bir kez veriliyor. */
+  padding-bottom: 0;
 }
 /* Robi conversation composer must remain above the bottom navigation, never on top of it. */
 #root .dk-editorial [data-section="chat"] .dk-robi-composer,
@@ -2010,4 +2011,9 @@ html:not(.dark) #root .dk-editorial [data-section="chat"] [class*="bg-[#F3F6FA]"
 #root .dk-editorial .dk-book-detail input::placeholder {
   color: #68798A !important;
   opacity: 1;
+}
+
+/* Kapak tasarımı panel renk kurallarından etkilenmez: yazı her temada beyaz kalır. */
+#root#root .dk-cover-art :is(h4, p, span) {
+  color: #FFFFFF !important;
 }
