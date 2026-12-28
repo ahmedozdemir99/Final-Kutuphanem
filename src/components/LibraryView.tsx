@@ -394,7 +394,7 @@ export const LibraryView: React.FC = () => {
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5" aria-label="Okuma durumu">
           {statuses.map(({ value, label }) => (
             <button type="button" key={value} data-color={value === 'reading' ? 'blue' : value === 'completed' ? 'green' : value === 'paused' ? 'gold' : 'rose'} aria-pressed={activeStatusTab === value} onClick={() => setActiveStatusTab(value)}
-              className={`dk-color-choice flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-center text-xs font-semibold leading-tight transition-colors last:col-span-2 last:w-1/2 last:justify-self-center sm:last:col-span-1 sm:last:w-full ${focus} ${activeStatusTab === value
+              className={`dk-color-choice flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-center text-xs font-semibold leading-tight transition-colors last:col-span-2 last:w-1/2 last:justify-self-start sm:last:col-span-1 sm:last:w-full ${focus} ${activeStatusTab === value
                 ? 'border-[#6B2735] bg-[#6B2735] text-white shadow-sm dark:border-[#E6CA9C]/30'
                 : 'border-[#742C3C]/15 bg-[#FCF6EC] text-[#5C3D43] hover:border-[#742C3C]/35 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:text-[#EAD8C9]'}`}>
               <span>{label}</span><span className="tabular-nums opacity-90">{counts[value]}</span>
@@ -403,18 +403,18 @@ export const LibraryView: React.FC = () => {
         </div>
         <div className="mt-3 flex flex-col items-stretch gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
           <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#D6C1B2]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
-          <div className="dk-action-row flex items-center justify-between gap-2 sm:justify-end">
-            <button type="button" aria-expanded={showFilters} aria-controls="library-extra-filters" data-action-color="blue" onClick={() => setShowFilters(value => !value)} className={`${secondary} ${focus}`}>
-              <Filter aria-hidden="true" className="size-3.5" /> Filtreler{activeFilters > 0 ? ` (${activeFilters})` : ''}
-            </button>
-            <div className="inline-flex shrink-0 rounded-lg border border-[#742C3C]/15 bg-[#FCF6EC] p-1 dark:border-[#B79A63]/25 dark:bg-[#251D20]" aria-label="Görünüm">
+          <div className="dk-action-row flex items-center justify-between gap-2">
+            <div className="inline-flex shrink-0 rounded-lg border border-[#B9D0E5] bg-[#EAF2FA] p-1 dark:border-[#496985] dark:bg-[#233B52]" aria-label="Görünüm">
               {([{ value: 'shelf', label: 'Raf görünümü', Icon: Grid }, { value: 'list', label: 'Liste görünümü', Icon: List }] as const).map(({ value, label, Icon }) => (
                 <button type="button" key={value} aria-label={label} aria-pressed={viewMode === value} title={label} onClick={() => setViewMode(value)}
-                  className={`grid min-h-11 min-w-11 place-items-center rounded-md ${focus} ${viewMode === value ? 'bg-[#6B2735] text-white' : 'text-[#742C3C] hover:bg-[#742C3C]/5 dark:text-[#E6CA9C] dark:hover:bg-white/5'}`}>
+                  className={`grid min-h-11 min-w-11 place-items-center rounded-md ${focus} ${viewMode === value ? 'bg-[#76243B] text-white' : 'text-[#1C5B83] hover:bg-[#D8E8F6] dark:text-[#D9EAF7] dark:hover:bg-[#304F6B]'}`}>
                   <Icon aria-hidden="true" className="size-4" />
                 </button>
               ))}
             </div>
+            <button type="button" aria-expanded={showFilters} aria-controls="library-extra-filters" data-action-color="blue" onClick={() => setShowFilters(value => !value)} className={`${secondary} ${focus}`}>
+              <Filter aria-hidden="true" className="size-3.5" /> Filtreler{activeFilters > 0 ? ` (${activeFilters})` : ''}
+            </button>
           </div>
         </div>
         <div id="library-extra-filters" hidden={!showFilters} className="rounded-xl border border-[#742C3C]/15 bg-[#FCF6EC] p-3 dark:border-[#B79A63]/25 dark:bg-[#251D20]">
