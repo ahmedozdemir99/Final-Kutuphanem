@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { isValidCoverDimensions, resolveCoverImageSource } from '../lib/coverImageSource';
-import { searchCoverCandidates } from '../lib/coverFetcher';
-import { UserBook } from '../types';
+import { lookupCatalogCover } from '../lib/catalogCoverLookup';
 
 interface BookCoverImageProps {
   src?: string;
@@ -58,31 +57,32 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   const imageSource = verifiedBookCover || (!isGenericCategoryImage ? baseImageSource : undefined);
   const isLoaded = !!imageSource && loadedSource === imageSource && failedSource !== imageSource;
 
-  // Category stock images are placeholders, not book covers. Search reliable catalogues
-  // by title + author and use only a high-confidence matching cover.
+  // Stock images and broken links are replaced by a title + author match, searched
+  // only once the card is near the screen.
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [isNear, setIsNear] = useState(false);
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') { setIsNear(true); return; }
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) { setIsNear(true); observer.disconnect(); }
+    }, { rootMargin: '200px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  const needsLookup = !baseImageSource || isGenericCategoryImage || failedSource === baseImageSource;
   useEffect(() => {
     let cancelled = false;
     setVerifiedBookCover(undefined);
-    const isGenericCover = !baseImageSource || baseImageSource.includes('images.unsplash.com');
-    if (!isGenericCover || !title.trim()) return;
-    const lookupBook = {
-      id: 'cover-lookup',
-      title,
-      author: author || '',
-      category,
-      totalPages: 300,
-      currentPage: 0,
-      status: 'reading'
-    } as unknown as UserBook;
-    void searchCoverCandidates(lookupBook, 8).then(candidates => {
-      if (cancelled) return;
-      const match = candidates.find(candidate => candidate.confidence >= 80);
-      if (match?.coverUrl) setVerifiedBookCover(match.coverUrl);
+    if (!isNear || !needsLookup || !title.trim()) return;
+    void lookupCatalogCover(title, author || '', category).then(url => {
+      if (!cancelled && url) setVerifiedBookCover(url);
     }).catch(() => {
       // Keep the built-in cover fallback if external catalogues are unavailable.
     });
     return () => { cancelled = true; };
-  }, [baseImageSource, title, author, category]);
+  }, [isNear, needsLookup, title, author, category]);
 
   const colors = CATEGORY_COLORS[category] || CATEGORY_COLORS["Edebiyat"];
 
@@ -90,7 +90,9 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   // This also guarantees a useful cover when external catalogue APIs are unavailable.
   const showPlaceholder = !isLoaded;
   const placeholderContent = showPlaceholder && compact ? (
-    <div aria-hidden="true" className={`h-full w-full bg-gradient-to-br ${colors.bg}`} />
+    <div aria-hidden="true" className={`flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br p-0.5 ${colors.bg}`}>
+      <span className="line-clamp-4 text-center text-[8px] font-bold leading-tight text-white">{title}</span>
+    </div>
   ) : showPlaceholder ? (
     <div role="img" aria-label={title + " — kapak görseli yüklenemedi; kitap bilgileri gösteriliyor"} style={{ background: category === "Din ve İlahiyat" ? "linear-gradient(145deg,#075B49,#102E2B)" : category === "Felsefe" ? "linear-gradient(145deg,#87531A,#34200D)" : category === "Tarih" ? "linear-gradient(145deg,#68401F,#26170E)" : category === "Şiir" ? "linear-gradient(145deg,#37306E,#17142F)" : "linear-gradient(145deg,#742C3C,#27121B)" }} className={`w-full h-full p-3 flex flex-col justify-between relative overflow-hidden book-spine-effect select-none shadow-md ${className}`}>
       {/* Subtle Background Pattern */}
@@ -129,7 +131,7 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   ) : null;
 
   return (
-    <div className="relative w-full h-full overflow-hidden rounded-xl">
+    <div ref={rootRef} className="relative w-full h-full overflow-hidden rounded-xl">
       {placeholderContent}
       {imageSource && failedSource !== imageSource && (
         <img key={imageSource} src={imageSource} alt={isLoaded ? alt || title : ''}
