@@ -607,7 +607,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
 
       {/* Top Controls Bar (Hidden in Zen / Fullscreen Reading Mode) */}
       {!isZenMode && (
-        <div className="relative flex flex-wrap gap-y-1.5 items-center justify-between px-2.5 sm:px-4 py-2 border-b border-black/10 dark:border-white/10 shrink-0 bg-[#FBFCFE] dark:bg-[#181B22] z-30">
+        <div className="relative flex flex-wrap gap-y-1.5 items-center justify-between px-2.5 sm:px-4 py-2 border-b border-black/10 dark:border-white/10 shrink-0 bg-[#FBFCFE] text-[#172638] dark:bg-[#181B22] dark:text-[#F0F6FC] z-30">
           {/* Left: Close & Book Title */}
           <div className="flex items-center gap-2 sm:gap-3">
             <button
