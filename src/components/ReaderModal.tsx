@@ -732,7 +732,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               <button
                 aria-expanded={showThemeMenu}
                 onClick={() => { setShowVoiceMenu(false); setShowThemeMenu(!showThemeMenu); }}
-                className={`p-2 rounded-xl transition-all flex items-center gap-1 ${
+                className={`grid min-h-10 min-w-10 place-items-center rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] text-[#17344D] transition-all dark:border-[#496985] dark:bg-[#202A36] dark:text-[#E6EEF8] ${
                   readerTheme === 'dark' 
                     ? 'bg-black/20 text-sky-400 border border-sky-400/30' 
                     : readerTheme === 'sepia'
@@ -794,7 +794,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
               <button
                 aria-expanded={showVoiceMenu}
                 onClick={() => { setShowThemeMenu(false); setShowVoiceMenu(!showVoiceMenu); }}
-                className={`p-2 rounded-xl transition-all flex items-center gap-1.5 ${
+                className={`min-h-10 min-w-10 rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] px-2 text-[#17344D] transition-all flex items-center justify-center gap-1.5 dark:border-[#496985] dark:bg-[#202A36] dark:text-[#E6EEF8] ${
                   isPlayingVoice 
                     ? 'bg-[#742C3C] text-sky-200 ring-2 ring-sky-400 shadow-md animate-pulse' 
                     : 'hover:bg-black/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300'
@@ -921,7 +921,8 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
             {/* Bookmark Button */}
             <button 
               onClick={toggleBookmark}
-              className={`p-2 rounded-xl transition-colors ${
+              aria-label="Yer imi ekle veya kaldır"
+              className={`grid min-h-10 min-w-10 place-items-center rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] text-[#17344D] transition-colors dark:border-[#496985] dark:bg-[#202A36] dark:text-[#E6EEF8] ${
                 bookmarks.includes(currentPage) 
                   ? 'text-[#742C3C] dark:text-[#84A0C4] bg-[#742C3C]/10' 
                   : 'hover:bg-black/5 dark:hover:bg-white/10'
@@ -934,7 +935,8 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
             {/* Table of contents */}
             <button 
               onClick={() => setShowToc(!showToc)}
-              className="p-2 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors"
+              aria-label="İçindekiler bölümünü aç"
+              className="grid min-h-10 min-w-10 place-items-center rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] text-[#17344D] transition-colors hover:bg-[#D8E8F6] dark:border-[#496985] dark:bg-[#202A36] dark:text-[#E6EEF8] dark:hover:bg-[#30465D]"
               title="İçindekiler Bölümü"
             >
               <BookOpen className="w-4 h-4" />
