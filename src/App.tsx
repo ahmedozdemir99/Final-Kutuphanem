@@ -217,7 +217,7 @@ function MainAppContent() {
               alt=""
               className="size-7 shrink-0 rounded-lg object-cover sm:size-8"
             />
-            <span className="truncate font-serif-title text-[1.02rem] font-bold leading-tight tracking-tight sm:text-xl">
+            <span style={{ color: theme === "dark" ? "#F5F7FA" : "#742C3C" }} className="truncate font-serif-title text-[1.02rem] font-bold leading-tight tracking-tight sm:text-xl">
               Dijital Kütüphanem
             </span>
           </button>
