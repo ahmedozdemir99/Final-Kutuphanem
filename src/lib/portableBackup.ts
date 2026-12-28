@@ -50,6 +50,7 @@ function cleanBook(raw: unknown): UserBook {
   if (typeof raw.isMultiVolume === 'boolean') book.isMultiVolume = raw.isMultiVolume;
   if (subkeyList(raw.tags)) book.tags = raw.tags;
   if (['embedded', 'user', 'google_books', 'open_library', 'publisher', 'missing'].includes(raw.coverSource)) book.coverSource = raw.coverSource;
+  if (str(raw.removedAt, 100)) book.removedAt = raw.removedAt;
   const remoteFile = safeUrl(raw.fileStorageUrl);
   if (remoteFile) {
     book.fileStorageUrl = remoteFile;

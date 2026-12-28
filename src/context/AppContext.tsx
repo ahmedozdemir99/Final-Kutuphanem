@@ -1501,7 +1501,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const exportPortableBackupParts = async function* (onProgress?: (completed: number, total: number) => void) {
     if (!isHydrated) throw new Error('Kitaplık hazırlanıyor. Biraz sonra tekrar deneyin.');
     const catalog = {
-      books: userBooks.slice(),
+      // Kaldırılanlar da PDF ve kapaklarıyla yedeğe girer; removedAt alanı ayırır.
+      books: [...userBooks, ...removedBooks],
       sessions: readingSessions.slice(),
       reviews: reviews.slice(),
       quotes: quotations.slice(),
@@ -1533,7 +1534,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     try {
       // Reserve both current and legacy media IDs. A foreign archive cannot
       // claim somebody else's file merely by using the same book ID.
-      const mediaIds = new Set(portableSourceIds(userBooks));
+      const mediaIds = new Set(portableSourceIds([...userBooks, ...removedBooks]));
       const media = await readPortableMedia([...mediaIds]);
       const nextBooks = userBooks.map(book => ({ ...book }));
       const byBook = new Map<string, UserBook>();
@@ -1541,7 +1542,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const destinationBySource = new Map<string, string>();
       const toStore: PortableMediaRecord[] = [];
       const stats = { booksAdded: 0, filesAdded: 0, coversAdded: 0, mediaKept: 0 };
-      for (const backupBook of filteredLibraryBooks(backup.catalog.books)) {
+      for (const backupBook of filteredLibraryBooks(backup.catalog.books.filter(book => !book.removedAt))) {
         const key = bookMergeKey(backupBook);
         let target = byBook.get(key);
         if (!target) {
@@ -1617,6 +1618,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           toStore.push(added);
         }
       }
+      const nextRemoved = [...removedBooks];
+      const knownIds = new Set([...nextBooks, ...nextRemoved].map(book => book.id));
+      const activeKeys = new Set(nextBooks.map(bookMergeKey));
+      const deletedIds = readDeletedBookIds();
+      for (const book of backup.catalog.books) {
+        if (!book.removedAt || knownIds.has(book.id) || activeKeys.has(bookMergeKey(book))) continue;
+        knownIds.add(book.id);
+        nextRemoved.push(book);
+        deletedIds.add(book.id);
+        const item = backup.media.get(book.id);
+        if (item) toStore.push(item);
+      }
+
       const mergeRows = <T extends { id: string; bookId?: string }>(current: T[], incoming: T[]) => {
         const known = new Set(current.map(row => row.id));
         return [...current, ...incoming.filter(row => !known.has(row.id)).map(row => ({
@@ -1650,13 +1664,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
       await commitPortableRestore({}, {
         dk_user_books: nextBooks.map(book => ({ ...book, fileStorageUrl: portableFileUrl(book.fileStorageUrl) })),
-        dk_reading_sessions: nextSessions, dk_reviews: nextReviews, dk_quotations: nextQuotes, dk_vocabulary: nextWords,
+        dk_removed_books: nextRemoved, dk_reading_sessions: nextSessions, dk_reviews: nextReviews, dk_quotations: nextQuotes, dk_vocabulary: nextWords,
         ...extraSnapshots
       }, toStore);
       const hydrated = await Promise.all(nextBooks.map(restoreLocalBookMedia));
       const next = hydrated.map(book => ({ ...book, coverUrl: book.coverUrl || DEFAULT_BOOK_COVERS[book.category] || DEFAULT_BOOK_COVERS['Edebiyat'] }));
       setUserBooks(next);
       userBooksRef.current = next;
+      setRemovedBooks(nextRemoved);
+      try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
       setReadingSessions(nextSessions);
       setReviews(nextReviews);
       setQuotations(nextQuotes);

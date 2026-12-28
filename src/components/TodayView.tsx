@@ -5,7 +5,7 @@ import {
   Quote, Copy, Check
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
-import { UserBook } from '../types';
+import { ReadingSession, UserBook } from '../types';
 import { BookCoverImage } from './BookCoverImage';
 import { SmartBookRecommendations } from './SmartBookRecommendations';
 import { getWisdomDateLabel } from '../data/dailyWisdomData';

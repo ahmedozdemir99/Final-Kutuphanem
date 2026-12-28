@@ -60,19 +60,19 @@ test('an explicitly empty schedule sends nothing and stopping removes only that 
   assert.equal(reminderTimes(['25:10']), null);
 });
 
-test('service worker displays a push and preserves same-origin navigation', async () => {
-  const handlers = {}; let shown; let opened;
-  const self = { location: { origin: 'https://library.example' },
+test('retired reminder worker shows nothing and drops the old subscription on push', async () => {
+  const handlers = {}; let unsubscribed = false; let closed = false; let shown = false;
+  const self = {
     addEventListener: (name, handler) => { handlers[name] = handler; },
-    registration: { showNotification: async (title, options) => { shown = { title, options }; } },
-    clients: { matchAll: async () => [], openWindow: async url => { opened = url; } }
+    registration: {
+      showNotification: async () => { shown = true; },
+      pushManager: { getSubscription: async () => ({ unsubscribe: async () => { unsubscribed = true; } }) },
+      getNotifications: async () => [{ tag: 'reading-reminder-1', close: () => { closed = true; } }]
+    }
   };
   runInNewContext(readFileSync(new URL('../public/notifications-sw.js', import.meta.url), 'utf8'), { self, URL, console });
   let wait;
-  handlers.push({ data: { json: () => ({ title: 'Deneme', body: 'Bir deneme', url: '/?tab=today' }) }, waitUntil: p => { wait = p; } });
+  handlers.push({ waitUntil: p => { wait = p; } });
   await wait;
-  assert.equal(shown.title, 'Deneme');
-  handlers.notificationclick({ notification: { close() {}, data: shown.options.data }, waitUntil: p => { wait = p; } });
-  await wait;
-  assert.equal(opened, 'https://library.example/?tab=today');
+  assert.deepEqual([shown, unsubscribed, closed], [false, true, true]);
 });
