@@ -513,11 +513,13 @@ export const ExploreView: React.FC = () => {
                                       >
                                         <div className="flex gap-3 items-start min-w-0 flex-1">
                                           <div className="relative w-12 h-16 rounded-md overflow-hidden bg-slate-200 shrink-0 book-shadow">
-                                            <img 
-                                              src={wb.coverUrl} 
+                                            <BookCoverImage
+                                              src={wb.coverUrl}
                                               alt={wb.title}
-                                              className="w-full h-full object-cover" 
-                                              referrerPolicy="no-referrer"
+                                              title={wb.title}
+                                              author={wb.author}
+                                              category={wb.category}
+                                              compact
                                             />
                                           </div>
                                           <div className="min-w-0 flex-1">
