@@ -571,11 +571,11 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       {toolbarHost && !isFullScreenMode && createPortal(<>
         <button type="button" aria-label="PDF araçları" aria-expanded={showTools} title="PDF araçları"
           onClick={() => { setShowSearch(false); setShowTools(value => !value); }}
-          className="grid size-10 shrink-0 place-items-center rounded-lg text-[#742C3C] hover:bg-[#742C3C]/10 dark:text-[#BAD0EC]">
+          className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] text-[#17344D] hover:bg-[#D8E8F6] dark:border-[#496985] dark:bg-[#202A36] dark:text-[#E6EEF8] dark:hover:bg-[#30465D]">
           <SlidersHorizontal className="size-4" />
         </button>
         {showTools && <div aria-label="PDF araç seçenekleri"
-          className="absolute inset-x-0 top-full z-30 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-y border-[#742C3C]/20 bg-[#FBFCFE] px-3 py-2 text-xs shadow-md dark:bg-[#242024]">
+          className="absolute inset-x-0 top-full z-30 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-y border-[#B9D0E5] bg-[#FBFCFE] px-3 py-2 text-xs text-[#17344D] shadow-md dark:border-[#496985] dark:bg-[#111820] dark:text-[#E6EEF8]">
           {/* Mobile-friendly page fitting controls */}
           {pageSize && containerRef.current && (
             <>
