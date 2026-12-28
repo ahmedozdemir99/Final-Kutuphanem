@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { isValidCoverDimensions, resolveCoverImageSource } from '../lib/coverImageSource';
 
 interface BookCoverImageProps {
@@ -48,9 +48,54 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   deferLoad = false
 }) => {
   const [loadedSource, setLoadedSource] = useState<string>();
+  const [verifiedBookCover, setVerifiedBookCover] = useState<string>();
   const [failedSource, setFailedSource] = useState<string>();
-  const imageSource = resolveCoverImageSource(src);
+  const baseImageSource = resolveCoverImageSource(src);
+  const imageSource = verifiedBookCover || baseImageSource;
   const isLoaded = !!imageSource && loadedSource === imageSource && failedSource !== imageSource;
+
+  // Replace generic category stock photos with a title/author-matched book cover.
+  // Existing user-uploaded or custom cover URLs are never overwritten.
+  useEffect(() => {
+    let cancelled = false;
+    setVerifiedBookCover(undefined);
+    if (!baseImageSource || !baseImageSource.includes('images.unsplash.com') || !title.trim()) return;
+    const findCover = async () => {
+      try {
+        const query = encodeURIComponent((title + ' ' + (author || '')).trim());
+        const response = await fetch('https://www.googleapis.com/books/v1/volumes?q=' + query + '&maxResults=8');
+        if (response.ok) {
+          const data = await response.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+          const norm = (value: string) => value.toLocaleLowerCase('tr').normalize('NFD').replace(/[\\u0300-\\u036f]/g, '').replace(/ı/g, 'i').replace(/[^a-z0-9 ]/g, ' ').replace(/\\s+/g, ' ').trim();
+          const wantedTitle = norm(title);
+          const wantedAuthor = norm(author || '');
+          const match = items.find((item: any) => {
+            const info = item.volumeInfo || {};
+            const foundTitle = norm(info.title || '');
+            const foundAuthors = norm((info.authors || []).join(' '));
+            return foundTitle && (foundTitle.includes(wantedTitle) || wantedTitle.includes(foundTitle)) &&
+              (!wantedAuthor || foundAuthors.includes(wantedAuthor) || wantedAuthor.split(' ').some((part: string) => part.length > 3 && foundAuthors.includes(part)));
+          });
+          const links = match?.volumeInfo?.imageLinks;
+          const cover = links?.extraLarge || links?.large || links?.medium || links?.thumbnail || links?.smallThumbnail;
+          if (cover && !cancelled) { setVerifiedBookCover(cover.replace(/^http:/, 'https:').replace('&edge=curl', '')); return; }
+        }
+      } catch { /* Try Open Library next. */ }
+      try {
+        const query = 'title=' + encodeURIComponent(title) + '&author=' + encodeURIComponent(author || '') + '&limit=8';
+        const response = await fetch('https://openlibrary.org/search.json?' + query);
+        if (!response.ok) return;
+        const data = await response.json();
+        const docs = Array.isArray(data.docs) ? data.docs : [];
+        const wantedTitle = title.toLocaleLowerCase('tr').trim();
+        const match = docs.find((doc: any) => doc.cover_i && (doc.title || '').toLocaleLowerCase('tr').includes(wantedTitle));
+        if (match?.cover_i && !cancelled) setVerifiedBookCover('https://covers.openlibrary.org/b/id/' + match.cover_i + '-L.jpg?default=false');
+      } catch { /* Keep the existing image fallback. */ }
+    };
+    void findCover();
+    return () => { cancelled = true; };
+  }, [baseImageSource, title, author]);
 
   const colors = CATEGORY_COLORS[category] || CATEGORY_COLORS["Edebiyat"];
 
