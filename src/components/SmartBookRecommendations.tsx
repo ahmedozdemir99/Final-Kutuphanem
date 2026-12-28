@@ -150,6 +150,7 @@ export const SmartBookRecommendations: React.FC = () => {
 
     if (existing) {
       // User requirement: Clicking "Kütüphanemde" removes the book from library
+      if (!window.confirm(`“${existing.title}” kütüphaneden silinsin mi? Bu kitaba bağlı PDF, kapak ve okuma ilerlemesi de silinir.`)) return;
       deleteBookFromLibrary(existing.id);
     } else {
       // Book is not in library: Add it

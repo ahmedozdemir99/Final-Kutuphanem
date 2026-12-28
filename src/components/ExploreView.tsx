@@ -187,6 +187,7 @@ export const ExploreView: React.FC = () => {
 
     if (existing) {
       // Toggle remove from library
+      if (!window.confirm(`“${existing.title}” kütüphaneden silinsin mi? Bu kitaba bağlı PDF, kapak ve okuma ilerlemesi de silinir.`)) return;
       deleteBookFromLibrary(existing.id);
     } else {
       // Toggle add to library
