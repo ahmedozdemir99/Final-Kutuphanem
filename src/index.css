@@ -1298,3 +1298,149 @@ html {
   color: #D9EAF7 !important;
   border-color: #496985 !important;
 }
+
+
+/* Final palette correction: burgundy + blue + white; Quran remains green. */
+/* Day mode: replace every semantic gold/brown panel with the blue paper palette. */
+#root .dk-editorial .dk-color-panel[data-color="gold"],
+#root .dk-editorial .dk-color-metric[data-color="gold"] {
+  --dk-panel-bg: linear-gradient(155deg, #FFFFFF 0%, #EAF2FA 100%) !important;
+  --dk-panel-line: #B9D0E5 !important;
+  --dk-panel-ink: #173A59 !important;
+  background: var(--dk-panel-bg) !important;
+  border-color: var(--dk-panel-line) !important;
+  color: var(--dk-panel-ink) !important;
+}
+/* Night mode: no brown cards, including legacy inline Tailwind colors. */
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"],
+.dark #root .dk-editorial .dk-color-metric[data-color="gold"] {
+  --dk-panel-bg: linear-gradient(155deg, #1B3046 0%, #172638 100%) !important;
+  --dk-panel-line: #496985 !important;
+  --dk-panel-ink: #F0F6FC !important;
+  background: var(--dk-panel-bg) !important;
+  border-color: var(--dk-panel-line) !important;
+  color: var(--dk-panel-ink) !important;
+}
+/* Gold/brown text inside recolored panels becomes readable blue/white text. */
+#root .dk-editorial .dk-color-panel[data-color="gold"] :is(h1,h2,h3,h4,h5,p,span,strong,label) {
+  color: #173A59;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] :is(h1,h2,h3,h4,h5,p,span,strong,label) {
+  color: #EAF3FB;
+}
+#root .dk-editorial .dk-color-panel[data-color="gold"] :is(button,a) {
+  color: #174A70;
+  border-color: #B9D0E5;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] :is(button,a) {
+  color: #D9EAF7;
+  border-color: #496985;
+}
+/* Recommendation panel: remove warm brown chips and low-contrast copy. */
+#root .dk-editorial .dk-color-panel[data-color="blue"] :is([class*="text-[#895513]"],[class*="text-[#6B574C]"],[class*="text-[#5C4438]"],[class*="text-[#C28D38]"]) {
+  color: #1C5B83 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="blue"] :is([class*="dark:text-[#ECC682]"],[class*="dark:text-[#C9B8AA]"],[class*="dark:text-[#E5D3C0]"]) {
+  color: #D9EAF7 !important;
+}
+#root .dk-editorial .dk-color-panel[data-color="blue"] [class*="bg-white/75"] {
+  background: #FFFFFF !important;
+  color: #173A59 !important;
+  border-color: #B9D0E5 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="blue"] [class*="dark:bg-[#241C19]"] {
+  background: #233B52 !important;
+  color: #EAF3FB !important;
+  border-color: #496985 !important;
+}
+/* Curriculum accordion: all year, month and weekly rows remain visible and legible. */
+#root .dk-editorial .dk-curriculum-year {
+  background: #F7FAFD !important;
+  border-color: #B9D0E5 !important;
+  color: #173A59 !important;
+}
+#root .dk-editorial .dk-curriculum-year-trigger {
+  background: #FFFFFF !important;
+  color: #173A59 !important;
+}
+#root .dk-editorial .dk-curriculum-year-trigger:hover,
+#root .dk-editorial .dk-curriculum-month-trigger:hover {
+  background: #EAF2FA !important;
+}
+#root .dk-editorial .dk-curriculum-month {
+  background: #FFFFFF !important;
+  border-color: #B9D0E5 !important;
+  color: #173A59 !important;
+}
+#root .dk-editorial .dk-curriculum-month-trigger {
+  background: #FFFFFF !important;
+  color: #173A59 !important;
+  min-height: 4.5rem;
+}
+#root .dk-editorial .dk-curriculum-week-grid {
+  background: #F1F6FB !important;
+  border-color: #B9D0E5 !important;
+}
+#root .dk-editorial .dk-curriculum-book {
+  background: #FFFFFF !important;
+  border-color: #B9D0E5 !important;
+  color: #173A59 !important;
+  min-height: 7rem;
+}
+#root .dk-editorial .dk-curriculum-year :is(h3,h4,h5,p,span,strong),
+#root .dk-editorial .dk-curriculum-month :is(h3,h4,h5,p,span,strong),
+#root .dk-editorial .dk-curriculum-book :is(h3,h4,h5,p,span,strong) {
+  color: #173A59 !important;
+  opacity: 1 !important;
+}
+.dark #root .dk-editorial .dk-curriculum-year {
+  background: #172638 !important;
+  border-color: #496985 !important;
+  color: #F0F6FC !important;
+}
+.dark #root .dk-editorial .dk-curriculum-year-trigger {
+  background: #1B3046 !important;
+  color: #F0F6FC !important;
+}
+.dark #root .dk-editorial .dk-curriculum-year-trigger:hover,
+.dark #root .dk-editorial .dk-curriculum-month-trigger:hover {
+  background: #29445E !important;
+}
+.dark #root .dk-editorial .dk-curriculum-month {
+  background: #1B3046 !important;
+  border-color: #496985 !important;
+  color: #F0F6FC !important;
+}
+.dark #root .dk-editorial .dk-curriculum-month-trigger {
+  background: #1B3046 !important;
+  color: #F0F6FC !important;
+}
+.dark #root .dk-editorial .dk-curriculum-week-grid {
+  background: #132235 !important;
+  border-color: #38536C !important;
+}
+.dark #root .dk-editorial .dk-curriculum-book {
+  background: #1B3046 !important;
+  border-color: #496985 !important;
+  color: #F0F6FC !important;
+}
+.dark #root .dk-editorial .dk-curriculum-year :is(h3,h4,h5,p,span,strong),
+.dark #root .dk-editorial .dk-curriculum-month :is(h3,h4,h5,p,span,strong),
+.dark #root .dk-editorial .dk-curriculum-book :is(h3,h4,h5,p,span,strong) {
+  color: #EAF3FB !important;
+  opacity: 1 !important;
+}
+/* The shelf/list switch gets a stable footprint and two equally sized hit targets. */
+#root .dk-editorial .dk-library-view-toggle {
+  flex: 0 0 auto !important;
+  min-width: 6.5rem !important;
+  min-height: 3.25rem;
+  gap: .25rem;
+}
+#root .dk-editorial .dk-library-view-toggle > button {
+  width: 2.75rem !important;
+  min-width: 2.75rem !important;
+  height: 2.75rem !important;
+  min-height: 2.75rem !important;
+  flex: 0 0 2.75rem !important;
+}
