@@ -988,10 +988,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
     setUserBooks(prev => {
       // Robust check for existing book by ID or case-insensitive title and author match
-      const existingIndex = prev.findIndex(b => 
+      const incomingKey = bookMergeKey({
+        ...bookData,
+        id: ('id' in bookData && bookData.id) ? bookData.id : 'incoming-book'
+      } as UserBook);
+      const existingIndex = prev.findIndex(b =>
         (('id' in bookData && bookData.id && b.id === bookData.id)) ||
-        (b.title.trim().toLowerCase() === bookData.title.trim().toLowerCase() && 
-         b.author.trim().toLowerCase() === bookData.author.trim().toLowerCase())
+        bookMergeKey(b) === incomingKey
       );
 
       if (existingIndex !== -1) {
@@ -999,9 +1002,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         const existingBook = prev[existingIndex];
         resultBook = {
           ...existingBook,
-          ...bookData, 
+          ...bookData,
+          id: existingBook.id,
+          currentPage: Math.max(existingBook.currentPage || 0, bookData.currentPage || 0),
+          totalPages: Math.max(existingBook.totalPages || 0, bookData.totalPages || 0),
+          status: existingBook.status,
+          coverUrl: (bookData.coverUrl && coverPriority(bookData.coverUrl) > coverPriority(existingBook.coverUrl))
+            ? bookData.coverUrl : existingBook.coverUrl,
+          fileStorageUrl: existingBook.fileStorageUrl || bookData.fileStorageUrl,
+          fileName: existingBook.fileName || bookData.fileName,
+          fileType: existingBook.fileType || bookData.fileType,
+          localMediaIds: mergeMediaIds(existingBook, bookData as UserBook),
+          userNotes: [existingBook.userNotes, bookData.userNotes].filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).join('\\n') || undefined,
+          tags: Array.from(new Set([...(existingBook.tags || []), ...(bookData.tags || [])])),
           updatedAt: now,
-          createdAt: now // Important: Update createdAt to move to front of "Recently Added"
+          createdAt: existingBook.createdAt
         };
         
         const rest = prev.filter((_, i) => i !== existingIndex);
@@ -1333,15 +1348,47 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const restoreBookToLibrary = (bookId: string) => {
     const book = removedBooks.find(item => item.id === bookId);
     if (!book) return;
+
+    // Restore into an existing matching record instead of creating a second copy.
+    const existing = userBooksRef.current.find(item => bookMergeKey(item) === bookMergeKey(book));
+    const { removedAt: _removedAt, ...removedRecord } = book;
+    const restoredBook: UserBook = existing ? {
+      ...removedRecord,
+      ...existing,
+      id: existing.id,
+      status: existing.status,
+      currentPage: Math.max(existing.currentPage || 0, book.currentPage || 0),
+      totalPages: Math.max(existing.totalPages || 0, book.totalPages || 0),
+      coverUrl: coverPriority(book.coverUrl) > coverPriority(existing.coverUrl) ? book.coverUrl : existing.coverUrl,
+      fileStorageUrl: existing.fileStorageUrl || book.fileStorageUrl,
+      fileName: existing.fileName || book.fileName,
+      fileType: existing.fileType || book.fileType,
+      localMediaIds: mergeMediaIds(existing, book),
+      userNotes: [existing.userNotes, book.userNotes].filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).join('\\n') || undefined,
+      tags: Array.from(new Set([...(existing.tags || []), ...(book.tags || [])])),
+      updatedAt: new Date().toISOString()
+    } : removedRecord;
+
     const deletedIds = readDeletedBookIds();
     deletedIds.delete(bookId);
+    if (existing) deletedIds.delete(existing.id);
     try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
-    const { removedAt: _removedAt, ...restoredBook } = book;
-    setUserBooks(prev => prev.some(item => item.id === bookId) ? prev : [restoredBook, ...prev]);
+
+    setUserBooks(prev => {
+      const matchIndex = prev.findIndex(item => item.id === restoredBook.id || bookMergeKey(item) === bookMergeKey(restoredBook));
+      if (matchIndex < 0) return [restoredBook, ...prev];
+      const next = [...prev];
+      next[matchIndex] = restoredBook;
+      return next;
+    });
     setRemovedBooks(prev => prev.filter(item => item.id !== bookId));
+
     if (auth.currentUser) {
-      void safeFirestoreSet(doc(db, 'userBooks', bookId), restoredBook);
+      void safeFirestoreSet(doc(db, 'userBooks', restoredBook.id), restoredBook);
       void safeFirestoreDelete(doc(db, 'removedBooks', bookId));
+      if (existing && existing.id !== bookId) {
+        void safeFirestoreDelete(doc(db, 'userBooks', bookId));
+      }
     }
   };
 
