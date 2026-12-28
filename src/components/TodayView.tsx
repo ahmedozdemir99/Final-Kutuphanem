@@ -528,13 +528,13 @@ export const TodayView: React.FC = () => {
       {/* 40-Page Target Dashboard */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         {/* Main Compact & Elegant Target Progress */}
-        <div data-color="gold" className="dk-color-panel lg:col-span-1 rounded-[1.4rem] p-4 sm:p-5 border flex flex-col justify-between space-y-4">
+        <div data-color="blue" className="dk-color-panel dk-daily-target lg:col-span-1 rounded-[1.4rem p-4 sm:p-5 border flex flex-col justify-between space-y-4">
           <div className="flex items-center justify-between gap-2">
             <h3 className="font-serif-title font-bold text-base flex items-center gap-2">
-              <Target className="w-4 h-4 text-[#9A713C] dark:text-[#E6CA9C]" />
+              <Target className="w-4 h-4 text-[#1C5B83] dark:text-[#B9D9F2]" />
               <span>Günlük Hedef ({targetTotal} Sayfa)</span>
             </h3>
-            <span className="text-sm font-bold tabular-nums text-[#895513] dark:text-[#ECC682]">
+            <span className="text-sm font-bold tabular-nums text-[#1C5B83] dark:text-[#B9D9F2]">
               %{totalPercentage}
             </span>
           </div>
@@ -542,24 +542,24 @@ export const TodayView: React.FC = () => {
           {/* Compact Linear Progress Bar */}
           <div className="space-y-2">
             <div className="flex justify-between items-baseline text-xs font-semibold">
-              <span className="text-[#78635A] dark:text-[#BBA798]">Bugünkü İlerleme</span>
+              <span className="text-[#36536D] dark:text-[#C8D8E8]">Bugünkü İlerleme</span>
               <span className="text-[#742C3C] dark:text-[#E6CA9C] font-bold text-sm tabular-nums">
                 {totalPagesToday} <span className="text-xs font-normal text-[#78635A] dark:text-[#BBA798]">/ {targetTotal} syf</span>
               </span>
             </div>
-            <div className="w-full bg-[#EAD9B8] dark:bg-[#3C3022] h-2.5 rounded-full overflow-hidden">
+            <div className="w-full bg-[#DCEAF6] dark:bg-[#29435C] h-2.5 rounded-full overflow-hidden">
               <div 
-                className="bg-gradient-to-r from-[#742C3C] via-[#9E3845] to-[#C88E32] h-full rounded-full transition-all duration-500 ease-out"
+                className="bg-gradient-to-r from-[#76243B] via-[#9E3855] to-[#2878A8] h-full rounded-full transition-all duration-500 ease-out"
                 style={{ width: `${totalPercentage}%` }}
               />
             </div>
           </div>
 
           {/* Clean Hairline Sub Breakdown */}
-          <div className="grid grid-cols-2 divide-x divide-[#A78254]/20 dark:divide-[#C2A06E]/20 pt-3 border-t border-[#A78254]/20 dark:border-[#C2A06E]/20 text-[11px]">
+          <div className="grid grid-cols-2 divide-x divide-[#B9CADB] dark:divide-[#38536C] pt-3 border-t border-[#B9CADB] dark:border-[#38536C] text-[11px]">
             <div className="pr-3 space-y-1">
               <span className="text-[#78635A] dark:text-[#BBA798] block truncate">Tek Ciltli Eser</span>
-              <div className="flex justify-between items-baseline font-bold text-[#261E20] dark:text-[#F4E9DD] tabular-nums">
+              <div className="flex justify-between items-baseline font-bold text-[#173A59] dark:text-[#F0F6FC] tabular-nums">
                 <span>{singleVolumePagesToday} syf</span>
                 <span className="text-[#742C3C] dark:text-[#E6CA9C]">%{singlePercentage}</span>
               </div>
