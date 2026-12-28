@@ -403,11 +403,11 @@ export const LibraryView: React.FC = () => {
         </div>
         <div className="mt-3 flex flex-col items-stretch gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
           <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#D6C1B2]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
-          <div className="dk-action-row flex items-center justify-between gap-2">
-            <div className="inline-flex shrink-0 rounded-lg border border-[#B9D0E5] bg-[#EAF2FA] p-1 dark:border-[#496985] dark:bg-[#233B52]" aria-label="Görünüm">
+          <div className="dk-action-row flex items-center justify-between gap-3">
+            <div className="dk-library-view-toggle inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] p-1.5 dark:border-[#496985] dark:bg-[#233B52]" aria-label="Görünüm">
               {([{ value: 'shelf', label: 'Raf görünümü', Icon: Grid }, { value: 'list', label: 'Liste görünümü', Icon: List }] as const).map(({ value, label, Icon }) => (
                 <button type="button" key={value} aria-label={label} aria-pressed={viewMode === value} title={label} onClick={() => setViewMode(value)}
-                  className={`grid min-h-11 min-w-11 place-items-center rounded-md ${focus} ${viewMode === value ? 'bg-[#76243B] text-white' : 'text-[#1C5B83] hover:bg-[#D8E8F6] dark:text-[#D9EAF7] dark:hover:bg-[#304F6B]'}`}>
+                  className={`grid size-11 shrink-0 place-items-center rounded-lg ${focus} ${viewMode === value ? 'bg-[#76243B] text-white' : 'text-[#1C5B83] hover:bg-[#D8E8F6] dark:text-[#D9EAF7] dark:hover:bg-[#304F6B]'}`}>
                   <Icon aria-hidden="true" className="size-4" />
                 </button>
               ))}
