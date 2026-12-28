@@ -4,7 +4,7 @@ import { backupReminderText, daysSinceBackup } from '../lib/backupReminder';
 import React, { useState } from 'react';
 import { 
   BookOpen, Search, Filter, Grid, List, Plus, Star, BookCheck, Clock, 
-  PauseCircle, BookmarkPlus, Play, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, ChevronDown 
+  PauseCircle, BookmarkPlus, Play, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, ChevronDown, Trash2, RotateCcw 
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { BookStatus, UserBook } from '../types';
@@ -36,7 +36,10 @@ const BOOK_PAGE_SIZE = 24;
 
 export const LibraryView: React.FC = () => {
   const { 
-    userBooks, 
+    userBooks,
+    removedBooks,
+    restoreBookToLibrary,
+    permanentlyDeleteRemovedBook,
     addBookToLibrary, 
     updateBookStatus,
     updateBookCover,
@@ -71,6 +74,7 @@ export const LibraryView: React.FC = () => {
   // Modals
   const [showAddModal, setShowAddModal] = useState<boolean>(false);
   const [showPhonePdfs, setShowPhonePdfs] = useState(false);
+  const [showRemovedBooks, setShowRemovedBooks] = useState(false);
   const [showManagement, setShowManagement] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const managementButton = React.useRef<HTMLButtonElement>(null);
@@ -327,6 +331,9 @@ export const LibraryView: React.FC = () => {
               className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#6B2735] px-2.5 text-xs font-semibold text-white hover:bg-[#54232C] sm:px-3 ${focus}`}>
               <Plus aria-hidden="true" className="size-4 text-[#F0D6A4]" /> Ekle
             </button>
+            <button type="button" onClick={() => setShowRemovedBooks(value => !value)} aria-expanded={showRemovedBooks} className={`${secondary} ${focus}`}>
+              <Trash2 aria-hidden="true" className="size-4" /> Kaldırılanlar ({removedBooks.length})
+            </button>
           </div>
         </div>
         <div id="library-management-panel" hidden={!showManagement}
@@ -353,6 +360,33 @@ export const LibraryView: React.FC = () => {
         <p role="note" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs">{backupReminderText(daysSinceBackup())} Profil bölümündeki “Tam Yedek İndir” ile yedek alın.</p>
       )}
       {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
+
+      {showRemovedBooks && (
+        <section aria-label="Kaldırılan kitaplar" className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 dark:border-[#B79A63]/25 dark:bg-[#251D20]">
+          <div className="flex items-center justify-between gap-2">
+            <div><h2 className="font-serif-title text-lg font-bold text-[#6B2735] dark:text-[#F2DDBB]">Kaldırılanlar</h2>
+              <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">Kitaplar kapakları ve PDF/EPUB dosyalarıyla saklanır.</p></div>
+            <button type="button" onClick={() => setShowRemovedBooks(false)} aria-label="Kaldırılanlar bölümünü kapat" className={secondary}><X className="size-4" /></button>
+          </div>
+          {removedBooks.length === 0 ? <p className="rounded-xl bg-white/70 p-4 text-center text-sm text-[#725F55] dark:bg-black/20 dark:text-[#C9B8AA]">Henüz kaldırılmış kitap yok.</p> : (
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              {removedBooks.map(book => <li key={book.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-[#A78254]/20 bg-white/70 p-2 dark:border-[#B79A63]/20 dark:bg-black/20">
+                <span className="h-20 w-14 shrink-0 overflow-hidden rounded-md bg-[#ECDDCF] dark:bg-[#382A2E]">
+                  <BookCoverImage src={book.coverUrl} alt={book.title} title={book.title} author={book.author} category={book.category} compact />
+                </span>
+                <div className="min-w-0 flex-1"><p className="line-clamp-2 font-serif-title text-sm font-bold text-[#402A2D] dark:text-[#F4E2D0]">{book.title}</p>
+                  <p className="truncate text-xs text-[#78635A] dark:text-[#BBA798]">{book.author}</p>
+                  <p className="mt-1 text-[11px] text-[#78635A] dark:text-[#BBA798]">{book.fileType ? book.fileType.toUpperCase() + ' dosyası saklandı' : 'Dosya eki yok'}</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    <button type="button" onClick={() => restoreBookToLibrary(book.id)} className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-[#6B2735] px-2.5 text-xs font-semibold text-white"><RotateCcw className="size-3.5" /> Geri Yükle</button>
+                    <button type="button" onClick={() => { if (window.confirm('Bu kitabı ve saklanan PDF/kapak dosyalarını kalıcı olarak silmek istiyor musunuz?')) void permanentlyDeleteRemovedBook(book.id); }} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-rose-700/25 px-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200"><Trash2 className="size-3.5" /> Kalıcı Sil</button>
+                  </div>
+                </div>
+              </li>)}
+            </ul>
+          )}
+        </section>
+      )}
 
 
 
