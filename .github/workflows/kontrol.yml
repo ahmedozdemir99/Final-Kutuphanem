@@ -1,0 +1,31 @@
+name: Kontrol
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Paketler
+        run: npm install --no-audit --no-fund
+      - name: Derleme
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log || { grep -iE "error" build.log | head -10 | sed 's/^/::error::/'; exit 1; }
+      - name: Tip kontrolü
+        if: always()
+        run: |
+          set -o pipefail
+          npm run lint 2>&1 | tee lint.log || { grep -E "error TS" lint.log | head -10 | sed 's/^/::error::/'; exit 1; }
+      - name: Testler
+        if: always()
+        run: |
+          set -o pipefail
+          npx tsx --test tests/*.test.ts tests/*.test.mjs 2>&1 | tee test.log || { grep -E -A6 "^ *not ok|✖" test.log | head -40 | sed 's/^/::error::/'; exit 1; }
