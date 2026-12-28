@@ -988,3 +988,70 @@ html {
 #root .dk-editorial .dk-quran-pdf-toolbar {
   color: inherit;
 }
+
+
+/* Final pass: Robi, global forms, notifications and reader chrome share the same system. */
+/* Robi: keep the burgundy identity, but move all warm/gold accents to blue. */
+#root .dk-editorial .dk-robi-hero {
+  background: linear-gradient(120deg, #76243B 0%, #5E1D30 42%, #1C5B83 100%);
+}
+#root .dk-editorial .dk-robi-hero [class*="text-amber-"],
+#root .dk-editorial .dk-robi-hero [class*="text-[#DABC8D]"] {
+  color: #C7E3F8 !important;
+}
+#root .dk-editorial .dk-robi-hero [class*="bg-[#E4C49A]"] {
+  background-color: #D9EAF7 !important;
+  color: #173A59 !important;
+}
+#root .dk-editorial [class*="bg-[#FAF3E7]"],
+#root .dk-editorial [class*="dark:bg-[#2A2021]"] {
+  background-color: #EAF2FA !important;
+  color: #1A4B74 !important;
+}
+.dark #root .dk-editorial [class*="dark:bg-[#2A2021]"] {
+  background-color: #233B52 !important;
+  color: #D9EAF7 !important;
+}
+
+/* Global add/edit dialogs and form controls. */
+#root .dk-editorial [class*="bg-[#F8F5EF]"] {
+  background-color: #F7FAFD !important;
+}
+.dark #root .dk-editorial [class*="dark:bg-[#141414]"],
+.dark #root .dk-editorial [class*="dark:bg-slate-800"] {
+  background-color: #132235 !important;
+  color: #F0F6FC;
+}
+#root .dk-editorial [class*="text-[#742C3C]"] { color: #76243B; }
+.dark #root .dk-editorial [class*="dark:text-[#B79A63]"] { color: #A9D0F0 !important; }
+
+/* Notifications use the same cool neutral surface; success/error keep their semantic colors. */
+#root .dk-editorial [class*="dark:bg-[#23191D]"] {
+  background-color: #172638 !important;
+}
+#root .dk-editorial [class*="dark:text-[#F4E6D1]"] { color: #F0F6FC !important; }
+#root .dk-editorial [class*="text-[#8A6136]"] { color: #1C5B83 !important; }
+.dark #root .dk-editorial [class*="dark:text-[#E2C28A]"] { color: #A9D0F0 !important; }
+
+/* Reader interface chrome follows the app palette; the actual book/PDF paper stays user-controlled. */
+#root .dk-editorial [class*="dark:bg-[#1F191D]"],
+#root .dk-editorial [class*="dark:bg-[#242024]"],
+#root .dk-editorial [class*="dark:bg-[#1E1E1E]"],
+#root .dk-editorial [class*="dark:bg-[#1A1A1A]"] {
+  background-color: #172638 !important;
+  color: #F0F6FC;
+}
+#root .dk-editorial [class*="bg-[#FFFCF6]"] {
+  background-color: #FFFFFF !important;
+}
+#root .dk-editorial [class*="border-[#742C3C]"] {
+  border-color: #B9CADB;
+}
+.dark #root .dk-editorial [class*="dark:border-[#B79A63]"],
+.dark #root .dk-editorial [class*="dark:border-[#C2A06E]"] {
+  border-color: #38536C !important;
+}
+.dark #root .dk-editorial [class*="dark:text-slate-300"],
+.dark #root .dk-editorial [class*="dark:text-slate-200"] {
+  color: #B7C9D9 !important;
+}
