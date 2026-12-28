@@ -71,6 +71,9 @@ interface AppContextType {
   updateBookProgress: (bookId: string, newPage: number) => void;
   updateBookStatus: (bookId: string, status: UserBook['status']) => void;
   deleteBookFromLibrary: (bookId: string) => void;
+  removedBooks: UserBook[];
+  restoreBookToLibrary: (bookId: string) => void;
+  permanentlyDeleteRemovedBook: (bookId: string) => Promise<void>;
   logReadingSession: (bookId: string, pagesRead: number) => void;
   attachBookFile: (bookId: string, fileBlob: File) => Promise<string>;
   updateBookCover: (bookId: string, newCoverUrl: string, source?: string, confidence?: number, missingOnly?: boolean | 'temporary-or-missing' | 'waiting') => Promise<boolean>;
@@ -280,6 +283,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return filteredLibraryBooks(PERMANENT_BOOKS);
     }
   });
+  const [removedBooks, setRemovedBooks] = useState<UserBook[]>([]);
   const userBooksRef = useRef<UserBook[]>(userBooks);
   useEffect(() => {
     userBooksRef.current = userBooks;
@@ -607,6 +611,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   useEffect(() => {
     if (!isHydrated) return;
+    safeLocalStorageSet('dk_removed_books', removedBooks);
+  }, [removedBooks, isHydrated]);
+
+  useEffect(() => {
+    if (!isHydrated) return;
     safeLocalStorageSet('dk_reading_sessions', readingSessions);
   }, [readingSessions, isHydrated]);
 
@@ -651,7 +660,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           savedVocab, 
           savedQuran,
           savedNotifs,
-          savedProfile
+          savedProfile,
+          savedRemovedBooks
         ] = await Promise.all([
           getAppDataFromIDB('dk_user_books'),
           getAppDataFromIDB('dk_reading_sessions'),
@@ -660,7 +670,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           getAppDataFromIDB('dk_vocabulary'),
           getAppDataFromIDB('dk_quran_progress'),
           getAppDataFromIDB('dk_notifications'),
-          getAppDataFromIDB('dk_user_profile')
+          getAppDataFromIDB('dk_user_profile'),
+          getAppDataFromIDB('dk_removed_books')
         ]);
 
         let localBooks: UserBook[] = [];
@@ -682,6 +693,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }));
         setUserBooks(enriched);
         userBooksRef.current = enriched;
+        const removedRaw = Array.isArray(savedRemovedBooks) ? savedRemovedBooks as UserBook[] : [];
+        const restoredRemoved = await Promise.all(removedRaw.map(book => restoreLocalBookMedia(book)));
+        setRemovedBooks(restoredRemoved);
         safeLocalStorageSet('dk_user_books', enriched);
         if (Array.isArray(savedSessions)) setReadingSessions(savedSessions);
         if (Array.isArray(savedReviews)) setReviews(savedReviews);
@@ -1300,23 +1314,49 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const deleteBookFromLibrary = async (bookId: string) => {
+    const book = userBooksRef.current.find(item => item.id === bookId);
+    if (!book) return;
     const deletedIds = readDeletedBookIds();
     deletedIds.add(bookId);
     try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
-    setUserBooks(prev => prev.filter(b => b.id !== bookId));
-    setActiveBookForReaderState(current => (current && current.id === bookId ? null : current));
-    
-    // Clean up local storage and IndexedDB file / cover stores
+    const removedAt = new Date().toISOString();
+    setRemovedBooks(prev => [{ ...book, removedAt }, ...prev.filter(item => item.id !== bookId)]);
+    setUserBooks(prev => prev.filter(item => item.id !== bookId));
+    setActiveBookForReaderState(current => current?.id === bookId ? null : current);
+    // Keep IndexedDB files, covers and last reading position for recovery.
+    if (auth.currentUser) {
+      await safeFirestoreDelete(doc(db, 'userBooks', bookId));
+      await safeFirestoreSet(doc(db, 'removedBooks', bookId), { ...book, removedAt });
+    }
+  };
+
+  const restoreBookToLibrary = (bookId: string) => {
+    const book = removedBooks.find(item => item.id === bookId);
+    if (!book) return;
+    const deletedIds = readDeletedBookIds();
+    deletedIds.delete(bookId);
+    try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
+    const { removedAt: _removedAt, ...restoredBook } = book;
+    setUserBooks(prev => prev.some(item => item.id === bookId) ? prev : [restoredBook, ...prev]);
+    setRemovedBooks(prev => prev.filter(item => item.id !== bookId));
+    if (auth.currentUser) {
+      void safeFirestoreSet(doc(db, 'userBooks', bookId), restoredBook);
+      void safeFirestoreDelete(doc(db, 'removedBooks', bookId));
+    }
+  };
+
+  const permanentlyDeleteRemovedBook = async (bookId: string) => {
+    const book = removedBooks.find(item => item.id === bookId);
+    if (!book) return;
+    setRemovedBooks(prev => prev.filter(item => item.id !== bookId));
     try {
       localStorage.removeItem(`dk_last_page_${bookId}`);
       await deleteBookDataFromIDB(bookId);
-    } catch (e) {
-      console.warn('IDB delete cleanup warning:', e);
+      for (const mediaId of book.localMediaIds || []) await deleteBookDataFromIDB(mediaId);
+    } catch (error) {
+      console.warn('Permanent removed-book cleanup warning:', error);
     }
-
-    if (auth.currentUser) {
-      await safeFirestoreDelete(doc(db, 'userBooks', bookId));
-    }
+    if (auth.currentUser) await safeFirestoreDelete(doc(db, 'removedBooks', bookId));
   };
 
   const logReadingSession = async (bookId: string, pagesRead: number) => {
@@ -2377,6 +2417,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateBookProgress,
         updateBookStatus,
         deleteBookFromLibrary,
+        removedBooks,
+        restoreBookToLibrary,
+        permanentlyDeleteRemovedBook,
         logReadingSession,
         attachBookFile,
         updateBookCover,
