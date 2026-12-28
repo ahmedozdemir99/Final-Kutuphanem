@@ -692,7 +692,7 @@ export const ExploreView: React.FC = () => {
                           ) : (
                             <>
                               <BookPlus className="w-3.5 h-3.5 text-[#F6E2BA] shrink-0" />
-                              <span className="truncate">Kütüphaneme Ekle</span>
+                              <span className="sm:hidden">Ekle</span><span className="hidden sm:inline whitespace-nowrap">Kütüphaneme Ekle</span>
                             </>
                           )}
                         </button>
