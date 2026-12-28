@@ -179,7 +179,7 @@ export const SmartBookRecommendations: React.FC = () => {
   ];
 
   return (
-    <div data-color="gold" className="dk-color-panel rounded-3xl p-5 md:p-7 border space-y-6">
+    <div data-color="blue" className="dk-color-panel rounded-3xl p-5 md:p-7 border space-y-6">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-[#DFC186]/50 dark:border-[#675031]/60 pb-4">
         <div>
