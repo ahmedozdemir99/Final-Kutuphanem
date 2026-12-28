@@ -1698,3 +1698,90 @@ html {
   color: #E9ECF0 !important;
   border-color: #414751 !important;
 }
+
+
+/* Full-app preview alignment: one neutral charcoal night surface and one white-blue day surface. */
+/* Apply the same visual language to every page-level card. Quran green components remain untouched. */
+#root .dk-editorial .dk-color-panel:not([data-color="green"]) {
+  background: linear-gradient(145deg,#FFFFFF 0%,#F0F5FB 100%) !important;
+  border-color: #C4D5E6 !important;
+  color: #182A3D !important;
+}
+.dark #root .dk-editorial .dk-color-panel:not([data-color="green"]) {
+  background: linear-gradient(145deg,#191B20 0%,#111317 100%) !important;
+  border-color: #3B4049 !important;
+  color: #F1F3F5 !important;
+}
+/* Plum/pink featured sections and brown statistic panels use the same neutral surfaces. */
+#root .dk-editorial .dk-color-panel[data-color="plum"],
+#root .dk-editorial .dk-color-panel[data-color="gold"],
+#root .dk-editorial .dk-color-panel[data-color="rose"] {
+  background: linear-gradient(145deg,#FFFFFF 0%,#F0F5FB 100%) !important;
+  border-color: #C4D5E6 !important;
+  color: #182A3D !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"],
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"],
+.dark #root .dk-editorial .dk-color-panel[data-color="rose"] {
+  background: linear-gradient(145deg,#191B20 0%,#111317 100%) !important;
+  border-color: #3B4049 !important;
+  color: #F1F3F5 !important;
+}
+#root .dk-editorial .dk-color-panel[data-color="plum"] :is(h1,h2,h3,h4,p,span,strong),
+#root .dk-editorial .dk-color-panel[data-color="gold"] :is(h1,h2,h3,h4,p,span,strong),
+#root .dk-editorial .dk-color-panel[data-color="rose"] :is(h1,h2,h3,h4,p,span,strong) {
+  color: #182A3D !important;
+  opacity: 1 !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] :is(h1,h2,h3,h4,p,span,strong),
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] :is(h1,h2,h3,h4,p,span,strong),
+.dark #root .dk-editorial .dk-color-panel[data-color="rose"] :is(h1,h2,h3,h4,p,span,strong) {
+  color: #F1F3F5 !important;
+  opacity: 1 !important;
+}
+#root .dk-editorial .dk-color-panel[data-color="plum"] [class*="rounded-xl"],
+#root .dk-editorial .dk-color-panel[data-color="plum"] [class*="rounded-2xl"],
+#root .dk-editorial .dk-color-panel[data-color="gold"] [class*="rounded-xl"],
+#root .dk-editorial .dk-color-panel[data-color="gold"] [class*="rounded-2xl"] {
+  background: #FFFFFF !important;
+  border-color: #C4D5E6 !important;
+  color: #182A3D !important;
+}
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="rounded-xl"],
+.dark #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="rounded-2xl"],
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] [class*="rounded-xl"],
+.dark #root .dk-editorial .dk-color-panel[data-color="gold"] [class*="rounded-2xl"] {
+  background: #202329 !important;
+  border-color: #414751 !important;
+  color: #F1F3F5 !important;
+}
+/* All remaining legacy warm/dusky fills inside the app are normalized. */
+.dark #root .dk-editorial [class*="dark:bg-[#2A2023]"],
+.dark #root .dk-editorial [class*="dark:bg-[#251D20]"],
+.dark #root .dk-editorial [class*="dark:bg-[#221B1D]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2B2125]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2D2326]"],
+.dark #root .dk-editorial [class*="dark:bg-[#382A2E]"],
+.dark #root .dk-editorial [class*="dark:bg-[#33262A]"],
+.dark #root .dk-editorial [class*="dark:bg-[#2D2425]"],
+.dark #root .dk-editorial [class*="dark:bg-[#261E20]"],
+.dark #root .dk-editorial [class*="dark:bg-[#34251A]"],
+.dark #root .dk-editorial [class*="dark:bg-[#291D16]"],
+.dark #root .dk-editorial [class*="dark:bg-[#21191C]"],
+.dark #root .dk-editorial [class*="dark:bg-[#141414]"] {
+  background-color: #202329 !important;
+  background-image: none !important;
+}
+/* Use only preview accent colors for primary actions and active navigation. */
+#root .dk-editorial .dk-mobile-nav .dk-nav-link[aria-current="page"],
+#root .dk-editorial button[data-action-color="red"] {
+  background-color: #76243B !important;
+  color: #FFFFFF !important;
+  border-color: #76243B !important;
+}
+.dark #root .dk-editorial .dk-mobile-nav .dk-nav-link[aria-current="page"],
+.dark #root .dk-editorial button[data-action-color="red"] {
+  background-color: #9D304B !important;
+  color: #FFFFFF !important;
+  border-color: #9D304B !important;
+}
