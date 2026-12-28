@@ -231,7 +231,7 @@ function MainAppContent() {
             <button
               type="button"
               onClick={toggleTheme} data-action-color="gold"
-              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#A78254]/30 bg-[#F4ECE0] text-[#742C3C] transition-colors hover:bg-[#EAE0D0] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A713C] dark:border-[#C2A06E]/25 dark:bg-[#2A2023] dark:text-[#E6CA9C] dark:hover:bg-[#382A2E]"
+              className="grid size-10 shrink-0 place-items-center rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] text-[#76243B] transition-colors hover:bg-[#DCEAF7] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2878A8] dark:border-[#3B4049] dark:bg-[#17191D] dark:text-[#F0F2F5] dark:hover:bg-[#24272D]"
               aria-label={theme === 'dark' ? 'Gündüz moduna geç' : 'Gece moduna geç'}
               title={theme === 'dark' ? 'Gündüz moduna geç' : 'Gece moduna geç'}
             >
@@ -242,7 +242,7 @@ function MainAppContent() {
             <div className="relative">
               <button
                 onClick={() => setIsAddMenuOpen(!isAddMenuOpen)} data-action-color="red"
-                className="h-10 px-2.5 sm:px-3.5 rounded-xl bg-[#742C3C] text-white text-xs font-bold shadow-sm hover:bg-[#5D2330] transition-all flex items-center gap-1.5 active:scale-95 border border-[#B79A63]/30"
+                className="h-10 px-2.5 sm:px-3.5 rounded-xl bg-[#742C3C] text-white text-xs font-bold shadow-sm hover:bg-[#5D2330] transition-all flex items-center gap-1.5 active:scale-95 border border-[#B9D0E5]/70"
                 title="İçerik Ekle Menüsü"
                 aria-expanded={isAddMenuOpen}
               >
