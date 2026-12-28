@@ -346,10 +346,10 @@ export const ExploreView: React.FC = () => {
                 return (
                   <div 
                     key={year.yearNumber}
-                    className="border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-2xl overflow-hidden bg-[#F8F5EF]/50 dark:bg-[#141414]/50 transition-all"
+                    className="dk-curriculum-year border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-2xl overflow-hidden bg-[#F8F5EF]/50 dark:bg-[#141414]/50 transition-all"
                   >
                     {/* Year Accordion Header */}
-                    <div className="w-full p-4 md:p-5 flex items-center justify-between bg-[#FFFBF4] dark:bg-[#21191C] hover:bg-[#F8F5EF] dark:hover:bg-[#181818] transition-colors">
+                    <div className="dk-curriculum-year-trigger w-full p-4 md:p-5 flex items-center justify-between bg-[#FFFBF4] dark:bg-[#21191C] hover:bg-[#F8F5EF] dark:hover:bg-[#181818] transition-colors">
                       <div 
                         onClick={() => toggleYearAccordion(year.yearNumber)}
                         className="flex items-center gap-3 cursor-pointer flex-1 min-w-0"
@@ -472,12 +472,12 @@ export const ExploreView: React.FC = () => {
                           return (
                             <div 
                               key={monthKey}
-                              className="border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-xl bg-white dark:bg-[#1A1A1A] overflow-hidden"
+                              className="dk-curriculum-month border border-[#A78254]/25 dark:border-[#B79A63]/25 rounded-xl bg-white dark:bg-[#1A1A1A] overflow-hidden"
                             >
                               {/* Month Accordion Header */}
                               <button
                                 onClick={() => toggleMonthAccordion(monthKey)}
-                                className="w-full p-3 md:p-4 flex items-center justify-between hover:bg-[#F8F5EF] dark:hover:bg-[#222222] transition-colors text-left"
+                                className="dk-curriculum-month-trigger w-full p-3 md:p-4 flex items-center justify-between hover:bg-[#F8F5EF] dark:hover:bg-[#222222] transition-colors text-left"
                               >
                                 <div className="flex items-center gap-2.5">
                                   <Calendar className="w-4 h-4 text-[#805A37] dark:text-[#E6CA9C]" />
@@ -499,7 +499,7 @@ export const ExploreView: React.FC = () => {
 
                               {/* Month Content (Weekly Books List) */}
                               {isMonthOpen && (
-                                <div className="p-3 md:p-4 bg-[#F8F5EF]/60 dark:bg-[#141414]/60 border-t border-[#A78254]/25 dark:border-[#B79A63]/25 grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div className="dk-curriculum-week-grid p-3 md:p-4 bg-[#F8F5EF]/60 dark:bg-[#141414]/60 border-t border-[#A78254]/25 dark:border-[#B79A63]/25 grid grid-cols-1 md:grid-cols-2 gap-3">
                                   {month.weeklyBooks.map(wb => {
                                     const inUserLib = userBooks.some(b => b.title.toLowerCase() === wb.title.toLowerCase());
                                     const userBookObj = userBooks.find(b => b.title.toLowerCase() === wb.title.toLowerCase());
@@ -509,7 +509,7 @@ export const ExploreView: React.FC = () => {
                                       <div 
                                         key={wb.weekNumber}
                                         onClick={() => handleOpenBookDetail(wb)}
-                                        className="bg-[#FFFBF4] dark:bg-[#21191C] h-full p-3.5 rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 flex gap-3 items-center justify-between shadow-xs hover:border-[#B79A63]/50 cursor-pointer transition-all group"
+                                        className="dk-curriculum-book bg-[#FFFBF4] dark:bg-[#21191C] h-full p-3.5 rounded-xl border border-[#A78254]/25 dark:border-[#B79A63]/25 flex gap-3 items-center justify-between shadow-xs hover:border-[#B79A63]/50 cursor-pointer transition-all group"
                                       >
                                         <div className="flex gap-3 items-start min-w-0 flex-1">
                                           <div className="relative w-12 h-16 rounded-md overflow-hidden bg-slate-200 shrink-0 book-shadow">
