@@ -1005,7 +1005,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       fileType: existing.fileType || bookData.fileType,
       localMediaIds: mergeMediaIds(existing, bookData as UserBook),
       userNotes: [existing.userNotes, bookData.userNotes].filter(Boolean)
-        .filter((value, index, all) => all.indexOf(value) === index).join('\\n') || undefined,
+        .filter((value, index, all) => all.indexOf(value) === index).join('\n') || undefined,
       tags: Array.from(new Set([...(existing.tags || []), ...(bookData.tags || [])])),
       createdAt: existing.createdAt,
       updatedAt: now
@@ -1319,7 +1319,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       fileName: existing.fileName || book.fileName,
       fileType: existing.fileType || book.fileType,
       localMediaIds: mergeMediaIds(existing, book),
-      userNotes: [existing.userNotes, book.userNotes].filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).join('\\n') || undefined,
+      userNotes: [existing.userNotes, book.userNotes].filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).join('\n') || undefined,
       tags: Array.from(new Set([...(existing.tags || []), ...(book.tags || [])])),
       updatedAt: new Date().toISOString()
     } : removedRecord;
