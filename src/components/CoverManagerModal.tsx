@@ -196,16 +196,16 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-      <div className="bg-[#F8F5EF] dark:bg-[#1E1E1E] w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-[#B79A63]/30 flex flex-col overflow-hidden">
+      <div className="bg-[#F3F6FA] dark:bg-[#1E1E1E] w-full max-w-4xl max-h-[90vh] rounded-3xl shadow-2xl border border-[#84A0C4]/30 flex flex-col overflow-hidden">
         
         {/* Modal Header */}
         <div className="bg-[#742C3C] text-white p-5 sm:p-6 flex justify-between items-center shadow-md shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-[#B79A63]/20 text-[#F6E2BA] border border-[#B79A63]/30">
+            <div className="p-2.5 rounded-xl bg-[#84A0C4]/20 text-[#D9E5F6] border border-[#84A0C4]/30">
               <ImageIcon className="w-6 h-6" />
             </div>
             <div>
-              <p className="text-[10px] font-semibold uppercase tracking-widest text-[#E9C996]">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#B8D0EE]">
                 Gömülü Kapaklar ve Çevrimiçi Arama
               </p>
               <h2 className="font-serif-title text-lg sm:text-xl font-bold text-white">
@@ -224,42 +224,42 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
         </div>
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1 bg-[#F7F2E8] dark:bg-[#191416]">
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-6 flex-1 bg-[#EEF3F9] dark:bg-[#13151B]">
           
           {/* Dashboard Metrics */}
           <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center">
-              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Toplam Kitap</p>
-              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#742C3C] dark:text-[#E6CA9C]">{totalBooks}</p>
+            <div className="bg-[#FBFCFE] dark:bg-[#191D25] p-3.5 rounded-xl border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 space-y-1 text-center">
+              <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE] font-semibold">Toplam Kitap</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#742C3C] dark:text-[#BAD0EC]">{totalBooks}</p>
             </div>
 
-            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center">
-              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Gerçek Kapak</p>
-              <p className="text-2xl font-bold font-serif-title tabular-nums text-emerald-700 dark:text-emerald-400">{withCoverCount}</p>
+            <div className="bg-[#FBFCFE] dark:bg-[#191D25] p-3.5 rounded-xl border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 space-y-1 text-center">
+              <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE] font-semibold">Gerçek Kapak</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-blue-700 dark:text-sky-400">{withCoverCount}</p>
             </div>
 
-            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center">
-              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Gömülü Kapak</p>
-              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#9A713C] dark:text-[#E6CA9C]">{embeddedCount}</p>
+            <div className="bg-[#FBFCFE] dark:bg-[#191D25] p-3.5 rounded-xl border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 space-y-1 text-center">
+              <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE] font-semibold">Gömülü Kapak</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#4D7BB6] dark:text-[#BAD0EC]">{embeddedCount}</p>
             </div>
 
-            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center">
-              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Çevrimiçi Kapak</p>
-              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#742C3C] dark:text-[#E6CA9C]">{externalCount}</p>
+            <div className="bg-[#FBFCFE] dark:bg-[#191D25] p-3.5 rounded-xl border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 space-y-1 text-center">
+              <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE] font-semibold">Çevrimiçi Kapak</p>
+              <p className="text-2xl font-bold font-serif-title tabular-nums text-[#742C3C] dark:text-[#BAD0EC]">{externalCount}</p>
             </div>
 
-            <div className="bg-[#FFFCF6] dark:bg-[#221B1D] p-3.5 rounded-xl border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1 text-center col-span-2 md:col-span-1">
-              <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] font-semibold">Kapak Eksik</p>
+            <div className="bg-[#FBFCFE] dark:bg-[#191D25] p-3.5 rounded-xl border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 space-y-1 text-center col-span-2 md:col-span-1">
+              <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE] font-semibold">Kapak Eksik</p>
               <p className="text-2xl font-bold font-serif-title tabular-nums text-rose-700 dark:text-rose-400">{waitingCount}</p>
             </div>
           </div>
 
           {/* Auto Cover Fetcher Action Banner */}
-          <div className="bg-gradient-to-r from-[#742C3C] to-[#4B1E2B] text-white p-5 rounded-2xl shadow-md border border-[#B79A63]/30 space-y-4">
+          <div className="bg-gradient-to-r from-[#742C3C] to-[#4B1E2B] text-white p-5 rounded-2xl shadow-md border border-[#84A0C4]/30 space-y-4">
             <div className="flex flex-col md:flex-row justify-between md:items-center gap-4">
               <div className="space-y-1">
                 <h3 className="font-serif-title font-bold text-lg flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-[#B79A63]" />
+                  <Sparkles className="w-5 h-5 text-[#84A0C4]" />
                   <span>Otomatik Kapak Bulma ve Tamamlama</span>
                 </h3>
                 <p className="text-xs text-white/80">
@@ -278,7 +278,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                   type="button"
                   onClick={() => void handleRunAutoCompletion(true)}
                   disabled={isAutoRunning || onlineRemainingCount === 0}
-                  className="px-4 py-3 rounded-xl bg-[#B79A63] text-slate-900 font-bold text-xs hover:bg-[#a38752] transition-colors flex items-center justify-center gap-2 shrink-0 shadow-lg disabled:opacity-50 cursor-pointer"
+                  className="px-4 py-3 rounded-xl bg-[#84A0C4] text-slate-900 font-bold text-xs hover:bg-[#6F8DB4] transition-colors flex items-center justify-center gap-2 shrink-0 shadow-lg disabled:opacity-50 cursor-pointer"
                 >
                   <RefreshCw className={`w-4 h-4 ${isAutoRunning ? 'animate-spin' : ''}`} />
                   <span>{isAutoRunning && runMode === 'online' ? 'Kapaklar Taranıyor...' : `Çevrimiçi kapak tara (${Math.min(20, onlineRemainingCount)} kitap)`}</span>
@@ -308,7 +308,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                 </div>
                 <div className="w-full bg-black/30 h-2.5 rounded-full overflow-hidden">
                   <div 
-                    className="bg-[#B79A63] h-full transition-all duration-300"
+                    className="bg-[#84A0C4] h-full transition-all duration-300"
                     style={{ width: `${progressPercent}%` }}
                   />
                 </div>
@@ -318,7 +318,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
             {/* Report Output */}
             {autoReport && (
               <div className="p-3 bg-white/10 rounded-xl text-xs flex items-center gap-2 animate-in fade-in">
-                <CheckCircle2 className="w-4 h-4 text-[#B79A63]" />
+                <CheckCircle2 className="w-4 h-4 text-[#84A0C4]" />
                 <span>
                   <strong>{autoReport.scanned} kitap tarandı, {autoReport.found} kapak kaydedildi.</strong> {autoReport.missing > 0 && autoReport.missing + ' kitap bu turda eşleşmedi.'}
                 </span>
@@ -383,7 +383,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
               return (
                 <div 
                   key={book.id} 
-                  className="bg-white dark:bg-[#141414] p-3 rounded-2xl border border-black/5 dark:border-white/5 flex items-center gap-3 shadow-sm hover:border-[#B79A63]/40 transition-all"
+                  className="bg-white dark:bg-[#141414] p-3 rounded-2xl border border-black/5 dark:border-white/5 flex items-center gap-3 shadow-sm hover:border-[#84A0C4]/40 transition-all"
                 >
                   <div className="w-14 h-20 rounded-lg overflow-hidden bg-slate-200 dark:bg-slate-800 book-shadow book-spine-effect relative shrink-0">
                     {book.coverUrl && !isMissing && !failed ? (
@@ -402,9 +402,9 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                         className="w-full h-full object-cover"
                       />
                     ) : (
-                      <div className="w-full h-full flex flex-col items-center justify-center p-1 text-center bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63]">
+                      <div className="w-full h-full flex flex-col items-center justify-center p-1 text-center bg-[#742C3C]/10 text-[#742C3C] dark:text-[#84A0C4]">
                         <ImageIcon className="w-5 h-5 opacity-40 mb-1" />
-                        <span className="text-[8px] font-bold leading-tight line-clamp-2">{book.title}</span>
+                        <span className="text-[10px] font-bold leading-tight line-clamp-2">{book.title}</span>
                       </div>
                     )}
                   </div>
@@ -416,15 +416,15 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                     <p className="text-xs text-slate-500 truncate">{book.author}</p>
                     
                     <div className="flex items-center gap-2">
-                      <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                        isMissing ? 'bg-rose-500/10 text-rose-600' : temporaryIds.has(book.id) ? 'bg-orange-500/10 text-orange-700 dark:text-orange-300' :
-                        book.coverSource === 'embedded' ? 'bg-amber-500/10 text-amber-600' :
+                      <span className={`px-2 py-0.5 rounded-full text-[11px] font-bold ${
+                        isMissing ? 'bg-rose-500/10 text-rose-600' : temporaryIds.has(book.id) ? 'bg-sky-500/10 text-blue-700 dark:text-sky-300' :
+                        book.coverSource === 'embedded' ? 'bg-sky-500/10 text-blue-600' :
                         'bg-blue-500/10 text-blue-600'
                       }`}>
                         {isMissing ? 'Kapak yok' : failed ? 'Kapak açılmadı' : temporaryIds.has(book.id) ? 'Geçici Kapak' : book.coverSource === 'embedded' ? 'Gömülü' : 'Bağlı kapak'}
                       </span>
                       {book.isbn && (
-                        <span className="text-[10px] text-slate-400 font-mono">ISBN: {book.isbn}</span>
+                        <span className="text-[11px] text-slate-400 font-mono">ISBN: {book.isbn}</span>
                       )}
                     </div>
                   </div>
@@ -444,9 +444,9 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
         {/* Edit Cover Sub-Modal */}
         {editingBook && (
           <div className="fixed inset-0 z-60 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-white dark:bg-[#1E1E1E] w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6 rounded-3xl shadow-2xl space-y-5 border border-[#B79A63]/40 animate-in zoom-in-95 duration-200">
+            <div className="bg-white dark:bg-[#1E1E1E] w-full max-w-lg max-h-[90dvh] overflow-y-auto p-4 sm:p-6 rounded-3xl shadow-2xl space-y-5 border border-[#84A0C4]/40 animate-in zoom-in-95 duration-200">
               <div className="flex justify-between items-center border-b border-black/10 dark:border-white/10 pb-3">
-                <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#B79A63]">
+                <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#84A0C4]">
                   Manuel Kapak Yükle: {editingBook.title}
                 </h3>
                 <button onClick={() => setEditingBook(null)} className="p-1 rounded-full hover:bg-black/5">
@@ -465,14 +465,14 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                   }} /> : null;
                 })()}
                 {/* Google Images Direct Search Button */}
-                <div className="p-4 rounded-2xl bg-[#F4ECE0] dark:bg-[#2A2023] border border-[#A78254]/25 dark:border-[#C2A06E]/25 space-y-2">
+                <div className="p-4 rounded-2xl bg-[#E7EEF6] dark:bg-[#1F232C] border border-[#6C8BB2]/25 dark:border-[#8CA8CC]/25 space-y-2">
                   <div className="flex items-center justify-between gap-3">
                     <div>
-                      <span className="font-bold text-[#261E20] dark:text-[#F4E9DD] flex items-center gap-2">
-                        <Search className="w-4 h-4 text-[#742C3C] dark:text-[#E6CA9C]" />
+                      <span className="font-bold text-[#1C2029] dark:text-[#E4EBF6] flex items-center gap-2">
+                        <Search className="w-4 h-4 text-[#742C3C] dark:text-[#BAD0EC]" />
                         <span>Google Görseller'de Kitap Kapağı Ara</span>
                       </span>
-                      <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] pt-0.5">
+                      <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE] pt-0.5">
                         Tek tıkla Google Görseller araması açılır. Resmi kopyalayıp URL kutusuna yapıştırabilirsiniz.
                       </p>
                     </div>
@@ -482,21 +482,21 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                       rel="noopener noreferrer"
                       className="px-4 py-2.5 rounded-xl bg-[#742C3C] hover:bg-[#5B2331] text-white font-bold text-xs shadow-sm transition-colors shrink-0 flex items-center gap-1.5"
                     >
-                      <Search className="w-3.5 h-3.5 text-[#F6E2BA]" />
+                      <Search className="w-3.5 h-3.5 text-[#D9E5F6]" />
                       <span>Google'da Ara</span>
                     </a>
                   </div>
                 </div>
 
                 {/* File Upload (Cover & PDF) */}
-                <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-4">
+                <div className="p-4 rounded-2xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/5 space-y-4">
                   <label className="block font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                    <Upload className="w-4 h-4 text-[#742C3C] dark:text-[#B79A63]" />
+                    <Upload className="w-4 h-4 text-[#742C3C] dark:text-[#84A0C4]" />
                     <span>Dosya Yükleme (Görsel veya PDF)</span>
                   </label>
                   
                   <div className="space-y-2">
-                    <p className="text-[10px] text-slate-500">Kapak Görseli Yükle:</p>
+                    <p className="text-[11px] text-slate-500">Kapak Görseli Yükle:</p>
                     <input
                       type="file"
                       accept="image/*"
@@ -513,7 +513,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                   </div>
 
                   <div className="space-y-2 pt-2 border-t border-black/5 dark:border-white/5">
-                    <p className="text-[10px] text-slate-500">PDF Eser Dosyası Bağla:</p>
+                    <p className="text-[11px] text-slate-500">PDF Eser Dosyası Bağla:</p>
                     <input
                       type="file"
                       accept=".pdf"
@@ -536,16 +536,16 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                           }
                         }
                       }}
-                      className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-700 cursor-pointer"
+                      className="w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
                     />
                     {pdfAttachSuccess && (
-                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1 animate-in fade-in">
+                      <p className="text-[11px] text-blue-600 dark:text-sky-400 font-bold flex items-center gap-1 animate-in fade-in">
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>{pdfAttachSuccess}</span>
                       </p>
                     )}
                     {editingBook.fileName && !pdfAttachSuccess && (
-                      <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold truncate flex items-center gap-1">
+                      <p className="text-[11px] text-blue-600 dark:text-sky-400 font-semibold truncate flex items-center gap-1">
                         <CheckCircle2 className="w-3 h-3" />
                         <span>Bağlı Dosya: {editingBook.fileName}</span>
                       </p>
@@ -554,10 +554,10 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                 </div>
 
                 {/* API Search */}
-                <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-2">
+                <div className="p-4 rounded-2xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/5 space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
-                      <Sparkles className="w-4 h-4 text-[#B79A63]" />
+                      <Sparkles className="w-4 h-4 text-[#84A0C4]" />
                       <span>Google Books / Open Library Otomatik Arama</span>
                     </span>
                     <button
@@ -584,7 +584,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                               void updateBookCover(editingBook.id, resolveCoverImageSource(item.coverUrl) || item.coverUrl, item.source, item.confidence);
                               setEditingBook(null);
                             }}
-                            className="px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold"
+                            className="px-2.5 py-1 bg-blue-600 text-white rounded-lg text-xs font-semibold"
                           >
                             Seç
                           </button>
@@ -595,7 +595,7 @@ export const CoverManagerModal: React.FC<CoverManagerModalProps> = ({ isOpen, on
                 </div>
 
                 {/* URL Paste */}
-                <div className="p-4 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] border border-black/5 space-y-2">
+                <div className="p-4 rounded-2xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/5 space-y-2">
                   <label className="block font-bold text-slate-800 dark:text-slate-200 flex items-center gap-2">
                     <LinkIcon className="w-4 h-4 text-blue-600" />
                     <span>Google Görsellerden Resim Bağlantısı / URL Yapıştır</span>

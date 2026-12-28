@@ -138,7 +138,7 @@ export const EpubViewer: React.FC<EpubViewerProps> = ({
   if (loading) {
     return (
       <div className="w-full h-full min-h-[500px] flex flex-col items-center justify-center gap-3 p-8">
-        <Loader2 className="w-8 h-8 text-[#742C3C] dark:text-[#B79A63] animate-spin" />
+        <Loader2 className="w-8 h-8 text-[#742C3C] dark:text-[#84A0C4] animate-spin" />
         <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">EPUB Kitabı Okumaya Hazırlanıyor...</span>
       </div>
     );

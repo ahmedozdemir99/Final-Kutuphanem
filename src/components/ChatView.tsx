@@ -607,15 +607,15 @@ export const ChatView: React.FC = () => {
     <div className="min-w-0 space-y-3 pb-5 max-w-4xl mx-auto flex flex-col min-h-[calc(100dvh-140px)]">
       {/* Header Banner with Animated Robi Squirrel Badge & Voice Chat Controls */}
       <div className="dk-robi-hero text-white rounded-[1.35rem] p-4 md:p-6 relative overflow-hidden shrink-0">
-        <div className="absolute right-0 top-0 h-px w-full bg-[#DABC8D]/40 pointer-events-none" />
+        <div className="absolute right-0 top-0 h-px w-full bg-[#AAC2E2]/40 pointer-events-none" />
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-[#E4C49A] text-slate-950 font-bold flex items-center justify-center text-2xl shrink-0 border border-white/30">
+            <div className="w-12 h-12 md:w-14 md:h-14 rounded-2xl bg-[#B4CBE9] text-slate-950 font-bold flex items-center justify-center text-2xl shrink-0 border border-white/30">
               🐿️
             </div>
             <div className="space-y-0.5">
-              <div className="flex items-center gap-2 text-[10px] md:text-xs font-semibold uppercase tracking-widest text-amber-300">
+              <div className="flex items-center gap-2 text-[11px] md:text-xs font-semibold uppercase tracking-widest text-sky-300">
                 <Sparkles className="w-3.5 h-3.5 fill-current" />
                 <span>Robi · Bilge Sincap & Sesli Asistan</span>
               </div>
@@ -643,8 +643,8 @@ export const ChatView: React.FC = () => {
               }}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm ${
                 voiceChatMode 
-                  ? 'bg-amber-400 text-slate-950 ring-2 ring-amber-300 font-bold animate-pulse' 
-                  : 'bg-white/10 hover:bg-white/20 text-amber-200 border border-white/10'
+                  ? 'bg-sky-400 text-slate-950 ring-2 ring-sky-300 font-bold animate-pulse' 
+                  : 'bg-white/10 hover:bg-white/20 text-sky-200 border border-white/10'
               }`}
               data-action-color={voiceChatMode ? "gold" : "blue"}
               aria-pressed={voiceChatMode}
@@ -659,10 +659,10 @@ export const ChatView: React.FC = () => {
               onClick={() => setShowVoiceSettings(!showVoiceSettings)}
               className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all shadow-sm ${
                 showVoiceSettings 
-                  ? 'bg-amber-300 text-slate-950 font-bold' 
-                  : 'bg-white/10 hover:bg-white/20 text-amber-200 border border-white/10'
+                  ? 'bg-sky-300 text-slate-950 font-bold' 
+                  : 'bg-white/10 hover:bg-white/20 text-sky-200 border border-white/10'
               }`}
-              data-action-color={showVoiceSettings ? "gold" : "green"}
+              data-action-color={showVoiceSettings ? "gold" : "blue"}
               aria-expanded={showVoiceSettings}
               title="Doğal ve Estetik Ses Tonu Seçimi"
             >
@@ -675,7 +675,7 @@ export const ChatView: React.FC = () => {
               onClick={() => setShowRagDetails(!showRagDetails)}
               data-action-color={showRagDetails ? "gold" : "blue"}
               aria-expanded={showRagDetails}
-              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-amber-200 border border-white/10 flex items-center gap-1.5 transition-all"
+              className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-medium text-sky-200 border border-white/10 flex items-center gap-1.5 transition-all"
             >
               <Database className="w-3.5 h-3.5" />
               <span>Kaynaklar & Mod</span>
@@ -687,13 +687,13 @@ export const ChatView: React.FC = () => {
                 <div className="flex items-center gap-1 bg-black/30 px-2 py-1 rounded-xl border border-white/15">
                   <button
                     onClick={handleClearChat}
-                    className="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[10px] font-bold hover:bg-rose-500"
+                    className="px-2 py-0.5 rounded-lg bg-rose-600 text-white text-[11px] font-bold hover:bg-rose-500"
                   >
                     Temizle
                   </button>
                   <button
                     onClick={() => setShowClearConfirm(false)}
-                    className="px-2 py-0.5 rounded-lg bg-white/10 text-white/80 text-[10px] hover:bg-white/20"
+                    className="px-2 py-0.5 rounded-lg bg-white/10 text-white/80 text-[11px] hover:bg-white/20"
                   >
                     İptal
                   </button>
@@ -726,7 +726,7 @@ export const ChatView: React.FC = () => {
         {/* Mod Seçici Bar */}
         <div className="mt-3 pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-[11px] relative z-10">
           <span className="text-white/75 font-medium flex items-center gap-1.5">
-            <Globe className="w-3.5 h-3.5 text-amber-300" />
+            <Globe className="w-3.5 h-3.5 text-sky-300" />
             <span>Düşünce & Kaynak Modu:</span>
           </span>
           <div className="dk-toolbar grid w-full grid-cols-3 items-stretch gap-1.5 sm:w-auto">
@@ -735,7 +735,7 @@ export const ChatView: React.FC = () => {
               onClick={() => setChatMode('deep')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                 chatMode === 'deep'
-                  ? 'bg-[#E4C49A] text-[#372127] shadow-sm'
+                  ? 'bg-[#B4CBE9] text-[#212736] shadow-sm'
                   : 'bg-white/10 text-white/80 hover:bg-white/20'
               }`}
             >
@@ -746,7 +746,7 @@ export const ChatView: React.FC = () => {
               onClick={() => setChatMode('balanced')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                 chatMode === 'balanced'
-                  ? 'bg-[#E4C49A] text-[#372127] shadow-sm'
+                  ? 'bg-[#B4CBE9] text-[#212736] shadow-sm'
                   : 'bg-white/10 text-white/80 hover:bg-white/20'
               }`}
             >
@@ -757,7 +757,7 @@ export const ChatView: React.FC = () => {
               onClick={() => setChatMode('source')}
               className={`px-2.5 py-1 rounded-lg font-semibold transition-all cursor-pointer ${
                 chatMode === 'source'
-                  ? 'bg-[#E4C49A] text-[#372127] shadow-sm'
+                  ? 'bg-[#B4CBE9] text-[#212736] shadow-sm'
                   : 'bg-white/10 text-white/80 hover:bg-white/20'
               }`}
               title="Mesajdaki web bağlantısını doğrudan inceler"
@@ -771,8 +771,8 @@ export const ChatView: React.FC = () => {
         {showVoiceSettings && (
           <div className="mt-3 p-4 bg-white/10 backdrop-blur-md border border-white/15 rounded-2xl text-xs text-white space-y-3 animate-in fade-in duration-200 relative z-10">
             <div className="flex items-center justify-between pb-2 border-b border-white/10">
-              <div className="flex items-center gap-2 font-bold text-amber-200">
-                <Sliders className="w-4 h-4 text-amber-300" />
+              <div className="flex items-center gap-2 font-bold text-sky-200">
+                <Sliders className="w-4 h-4 text-sky-300" />
                 <span>Robi Ses Kalitesi & Estetik Ton Seçimi</span>
               </div>
               <button 
@@ -785,7 +785,7 @@ export const ChatView: React.FC = () => {
 
             {/* Cinsiyet Filtreleme ve Hızlı Seçim */}
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/10">
-              <span className="font-bold text-amber-200 flex items-center gap-1">
+              <span className="font-bold text-sky-200 flex items-center gap-1">
                 <span>Karakter Filtresi:</span>
               </span>
               <div className="flex items-center gap-1.5">
@@ -794,7 +794,7 @@ export const ChatView: React.FC = () => {
                   onClick={() => setVoiceFilter('all')}
                   className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     voiceFilter === 'all'
-                      ? 'bg-amber-400 text-slate-950 shadow-md ring-2 ring-amber-300'
+                      ? 'bg-sky-400 text-slate-950 shadow-md ring-2 ring-sky-300'
                       : 'bg-black/30 hover:bg-black/40 text-white/80'
                   }`}
                 >
@@ -805,7 +805,7 @@ export const ChatView: React.FC = () => {
                   onClick={() => setVoiceFilter('male')}
                   className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     voiceFilter === 'male'
-                      ? 'bg-amber-400 text-slate-950 shadow-md ring-2 ring-amber-300'
+                      ? 'bg-sky-400 text-slate-950 shadow-md ring-2 ring-sky-300'
                       : 'bg-black/30 hover:bg-black/40 text-white/80'
                   }`}
                 >
@@ -816,7 +816,7 @@ export const ChatView: React.FC = () => {
                   onClick={() => setVoiceFilter('female')}
                   className={`px-3 py-1 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     voiceFilter === 'female'
-                      ? 'bg-amber-400 text-slate-950 shadow-md ring-2 ring-amber-300'
+                      ? 'bg-sky-400 text-slate-950 shadow-md ring-2 ring-sky-300'
                       : 'bg-black/30 hover:bg-black/40 text-white/80'
                   }`}
                 >
@@ -835,7 +835,7 @@ export const ChatView: React.FC = () => {
                     onClick={() => handleSelectVoice(preset.id)}
                     className={`p-3 rounded-xl text-left transition-all border flex flex-col justify-between cursor-pointer ${
                       isSelected 
-                        ? 'bg-amber-400 text-slate-950 border-amber-300 shadow-md font-medium' 
+                        ? 'bg-sky-400 text-slate-950 border-sky-300 shadow-md font-medium' 
                         : 'bg-black/20 hover:bg-black/30 border-white/10 text-white/90'
                     }`}
                   >
@@ -847,11 +847,11 @@ export const ChatView: React.FC = () => {
                         </span>
                         {isSelected && <Check className="w-4 h-4 text-slate-950 shrink-0 stroke-[3]" />}
                       </div>
-                      <div className={`text-[10px] font-semibold line-clamp-1 ${isSelected ? 'text-slate-800' : 'text-amber-300'}`}>
+                      <div className={`text-[11px] font-semibold line-clamp-1 ${isSelected ? 'text-slate-800' : 'text-sky-300'}`}>
                         {preset.tagline}
                       </div>
                     </div>
-                    <div className={`text-[10px] mt-2 leading-tight ${isSelected ? 'text-slate-900 font-medium' : 'text-white/70'}`}>
+                    <div className={`text-[11px] mt-2 leading-tight ${isSelected ? 'text-slate-900 font-medium' : 'text-white/70'}`}>
                       {preset.description}
                     </div>
                   </button>
@@ -861,7 +861,7 @@ export const ChatView: React.FC = () => {
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-white/10 text-[11px]">
               <div className="flex items-center gap-2 text-white/80">
-                <Volume2 className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <Volume2 className="w-3.5 h-3.5 text-sky-300 shrink-0" />
                 <span>
                   Aktif Cevap & Eller Serbest Sesi: <strong>{
                     getVoicePreset(selectedVoiceId).name
@@ -872,7 +872,7 @@ export const ChatView: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => testVoiceSample(selectedVoiceId)}
-                  className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95 shrink-0 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95 shrink-0 cursor-pointer"
                 >
                   <Play className="w-3.5 h-3.5 fill-current" />
                   <span>Seçili Sesi Dinle</span>
@@ -881,8 +881,8 @@ export const ChatView: React.FC = () => {
             </div>
 
             {/* Kalıcılık ve Ses Bütünlüğü Bilgilendirme Kutusu */}
-            <div className="p-2.5 rounded-xl bg-black/30 border border-white/10 text-[10px] text-amber-200/90 leading-relaxed flex items-start gap-2">
-              <span className="text-amber-300 shrink-0 text-xs">🎙️</span>
+            <div className="p-2.5 rounded-xl bg-black/30 border border-white/10 text-[11px] text-sky-200/90 leading-relaxed flex items-start gap-2">
+              <span className="text-sky-300 shrink-0 text-xs">🎙️</span>
               <div>
                 <strong>Eller Serbest ve Kitap Okuma Ses Uyumu</strong>
                 <p className="text-white/70 mt-0.5">
@@ -895,9 +895,9 @@ export const ChatView: React.FC = () => {
 
         {/* Mikrofon İzni Yardım Kartı (not-allowed Çözümü & Yeni Sekme Desteği) */}
         {permissionError && (
-          <div className="mt-3 p-3.5 bg-amber-500/25 border border-amber-300/50 rounded-2xl text-xs text-amber-100 space-y-2.5 animate-in fade-in duration-200 relative z-10 backdrop-blur-md">
+          <div className="mt-3 p-3.5 bg-sky-500/25 border border-sky-300/50 rounded-2xl text-xs text-sky-100 space-y-2.5 animate-in fade-in duration-200 relative z-10 backdrop-blur-md">
             <div className="flex items-start gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-400 text-slate-950 font-bold flex items-center justify-center shrink-0 shadow-md">
+              <div className="w-8 h-8 rounded-xl bg-sky-400 text-slate-950 font-bold flex items-center justify-center shrink-0 shadow-md">
                 <Mic className="w-4 h-4" />
               </div>
               <div className="space-y-1 flex-1">
@@ -905,16 +905,16 @@ export const ChatView: React.FC = () => {
                   <span>Mikrofon İzni Gerekli (Android / Tarayıcı)</span>
                   <button 
                     onClick={() => setPermissionError(false)}
-                    className="text-amber-200/80 hover:text-white text-[11px] underline"
+                    className="text-sky-200/80 hover:text-white text-[11px] underline"
                   >
                     Kapat
                   </button>
                 </div>
-                <p className="text-amber-100/95 leading-relaxed text-[11px]">
+                <p className="text-sky-100/95 leading-relaxed text-[11px]">
                   Android Chrome veya önizleme çerçevesi mikrofona erişimi kısıtlamış olabilir. 
                   En hızlı ve sorunsuz konuşma için uygulamayı <strong>doğrudan yeni sekmede açabilir</strong> veya izin verip tekrar deneyebilirsiniz:
                 </p>
-                <ol className="list-decimal list-inside text-[11px] text-amber-200/90 space-y-0.5">
+                <ol className="list-decimal list-inside text-[11px] text-sky-200/90 space-y-0.5">
                   <li>Önizleme çerçevesi izni engelliyorsa aşağıdaki sarı butona basarak <strong>Yeni Sekmede Açın</strong>.</li>
                   <li>Chrome adres çubuğundaki kilit 🔒 veya ayar simgesinden <strong>Mikrofon: İzin Ver</strong> yapın.</li>
                 </ol>
@@ -926,7 +926,7 @@ export const ChatView: React.FC = () => {
                 href={typeof window !== 'undefined' ? window.location.href : '/'}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95"
+                className="px-3.5 py-1.5 rounded-xl bg-sky-400 hover:bg-sky-300 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition-all shadow-md active:scale-95"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
                 <span>Yeni Sekmede Aç & Konuş (Kesin Çözüm)</span>
@@ -957,13 +957,13 @@ export const ChatView: React.FC = () => {
         {(isListening || isSpeaking || generalSpeechError) && !permissionError && (
           <div className="mt-3 pt-2.5 border-t border-white/10 flex items-center justify-between text-xs animate-in fade-in duration-200">
             {isListening && (
-              <div className="flex items-center gap-2 text-amber-300 font-medium">
+              <div className="flex items-center gap-2 text-sky-300 font-medium">
                 <span className="w-2.5 h-2.5 rounded-full bg-rose-400 animate-ping" />
                 <span>Mikrofon Aktif: Sizi dinliyorum, konuşabilirsiniz...</span>
               </div>
             )}
             {isSpeaking && !isListening && (
-              <div className="flex items-center gap-2 text-emerald-300 font-medium">
+              <div className="flex items-center gap-2 text-sky-300 font-medium">
                 <Radio className="w-3.5 h-3.5 animate-spin" />
                 <span>Robi konuşuyor...</span>
               </div>
@@ -977,7 +977,7 @@ export const ChatView: React.FC = () => {
             {isListening && (
               <button 
                 onClick={stopListening} 
-                className="px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[10px]"
+                className="px-2 py-0.5 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px]"
               >
                 Dinlemeyi Bitir
               </button>
@@ -987,9 +987,9 @@ export const ChatView: React.FC = () => {
 
         {/* Optional RAG Info Dropdown */}
         {showRagDetails && (
-          <div className="mt-4 pt-3 border-t border-white/10 text-xs text-amber-100 space-y-1.5 animate-in fade-in duration-200">
+          <div className="mt-4 pt-3 border-t border-white/10 text-xs text-sky-100 space-y-1.5 animate-in fade-in duration-200">
             <div className="flex items-center gap-2 font-semibold">
-              <Search className="w-3.5 h-3.5 text-emerald-400" />
+              <Search className="w-3.5 h-3.5 text-sky-400" />
               <span>Tüm Veritabanı, Şiir Antolojisi ve Google Kaynak Katmanı:</span>
             </div>
             <p className="text-white/70 leading-relaxed">
@@ -1009,7 +1009,7 @@ export const ChatView: React.FC = () => {
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center text-sm font-bold shrink-0 shadow-md ${
               msg.role === 'user' 
                 ? 'bg-[#742C3C] text-white' 
-                : 'bg-[#E4C49A] text-slate-950 border border-white/20'
+                : 'bg-[#B4CBE9] text-slate-950 border border-white/20'
             }`}>
               {msg.role === 'user' ? <User className="w-4 h-4" /> : '🐿️'}
             </div>
@@ -1022,10 +1022,10 @@ export const ChatView: React.FC = () => {
               {/* Message Header with Read Aloud Button for Robi */}
               {msg.role === 'model' && (
                 <div className="flex items-center justify-between mb-2 pb-1.5 border-b border-black/5 dark:border-white/5">
-                  <span className="text-[11px] font-sans font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-1">
+                  <span className="text-[11px] font-sans font-semibold text-blue-700 dark:text-sky-400 flex items-center gap-1">
                     <span>Robi Bilge Sincap</span>
                     {activeSpeakingIdx === idx && isSpeaking && (
-                      <span className="flex items-center gap-0.5 text-emerald-800 dark:text-emerald-200 animate-pulse text-[10px]">
+                      <span className="flex items-center gap-0.5 text-blue-800 dark:text-sky-200 animate-pulse text-[11px]">
                         <Radio className="w-3 h-3 animate-spin" />
                         <span>Seslendiriliyor...</span>
                       </span>
@@ -1033,18 +1033,18 @@ export const ChatView: React.FC = () => {
                   </span>
                   <button
                     onClick={() => speakMessage(msg.text, idx)}
-                    className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-slate-500 hover:text-amber-600 dark:hover:text-amber-400 transition-all flex items-center gap-1 text-[11px] font-sans"
+                    className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 text-slate-500 hover:text-blue-600 dark:hover:text-sky-400 transition-all flex items-center gap-1 text-[11px] font-sans"
                     title={activeSpeakingIdx === idx && isSpeaking ? "Seslendirmeyi Durdur" : "Sesli Dinle"}
                   >
                     {activeSpeakingIdx === idx && isSpeaking ? (
                       <>
                         <Square className="w-3.5 h-3.5 fill-current text-rose-500" />
-                        <span className="text-rose-500 font-semibold text-[10px]">Durdur</span>
+                        <span className="text-rose-500 font-semibold text-[11px]">Durdur</span>
                       </>
                     ) : (
                       <>
-                        <Volume2 className="w-3.5 h-3.5 text-amber-600" />
-                        <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-300">Sesli Dinle</span>
+                        <Volume2 className="w-3.5 h-3.5 text-blue-600" />
+                        <span className="text-[11px] font-semibold text-blue-700 dark:text-sky-300">Sesli Dinle</span>
                       </>
                     )}
                   </button>
@@ -1052,7 +1052,7 @@ export const ChatView: React.FC = () => {
               )}
 
               {msg.role === 'model' && msg.isFallback === true && (
-                <p className="mb-2 rounded-lg bg-amber-500/10 px-2.5 py-1.5 font-sans text-[11px] font-medium text-amber-900 dark:text-amber-200">
+                <p className="mb-2 rounded-lg bg-sky-500/10 px-2.5 py-1.5 font-sans text-[11px] font-medium text-blue-900 dark:text-sky-200">
                   Yedek yanıt · Bu mesaj canlı yapay zekâ yanıtı değildir.
                 </p>
               )}
@@ -1063,7 +1063,7 @@ export const ChatView: React.FC = () => {
 
               {msg.sourceUrls && msg.sourceUrls.length > 0 && (
                 <div className="mt-3 pt-2 border-t border-black/10 dark:border-white/10 text-[11px] space-y-1">
-                  <div className="flex items-center gap-1 font-sans font-semibold text-emerald-700 dark:text-emerald-400">
+                  <div className="flex items-center gap-1 font-sans font-semibold text-blue-700 dark:text-sky-400">
                     <Globe className="w-3 h-3" />
                     <span>Google Veritabanı & Doğrulanmış Kaynaklar:</span>
                   </div>
@@ -1077,7 +1077,7 @@ export const ChatView: React.FC = () => {
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-sans text-[10px] transition-colors"
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-sky-500/10 hover:bg-sky-500/20 text-blue-800 dark:text-sky-300 font-sans text-[11px] transition-colors"
                         >
                           <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                           <span className="truncate max-w-[160px]">{label}</span>
@@ -1089,9 +1089,9 @@ export const ChatView: React.FC = () => {
               )}
 
               {msg.ragSummary && msg.ragSummary.length > 0 && (
-                <div className="mt-3 pt-2 border-t border-black/10 dark:border-white/10 text-[11px] text-amber-700 dark:text-amber-400/90 space-y-1">
+                <div className="mt-3 pt-2 border-t border-black/10 dark:border-white/10 text-[11px] text-blue-700 dark:text-sky-400/90 space-y-1">
                   <div className="flex items-center gap-1 font-sans font-semibold">
-                    <Library className="w-3 h-3 text-amber-600" />
+                    <Library className="w-3 h-3 text-blue-600" />
                     <span>İlgili Katalog, Şiir & Müfredat İrtibatı:</span>
                   </div>
                   {msg.ragSummary.map((src, sIdx) => (
@@ -1105,10 +1105,10 @@ export const ChatView: React.FC = () => {
 
         {isLoading && (
           <div className="flex gap-3 items-center animate-pulse">
-            <div className="w-10 h-10 rounded-2xl bg-[#E4C49A] text-slate-950 flex items-center justify-center text-base shadow-md">
+            <div className="w-10 h-10 rounded-2xl bg-[#B4CBE9] text-slate-950 flex items-center justify-center text-base shadow-md">
               🐿️
             </div>
-            <div className="p-3.5 rounded-2xl bg-[#F8F5EF] dark:bg-[#141414] text-xs text-slate-500 italic flex items-center gap-2">
+            <div className="p-3.5 rounded-2xl bg-[#F3F6FA] dark:bg-[#141414] text-xs text-slate-500 italic flex items-center gap-2">
               <span className="animate-spin">🌰</span>
               <span>Robi 12 kategoriyi, 256 şiiri, müfredatı ve Google veritabanını tarıyor...</span>
             </div>
@@ -1124,7 +1124,7 @@ export const ChatView: React.FC = () => {
           <button
             key={idx}
             onClick={() => handleSendMessage(prompt)}
-            className="px-3.5 py-2 rounded-xl bg-[#FAF3E7] dark:bg-[#2A2021] hover:bg-[#742C3C] hover:text-white dark:hover:bg-[#742C3C] text-slate-700 dark:text-slate-300 border border-black/10 dark:border-white/10 text-xs font-semibold whitespace-nowrap shadow-xs transition-all shrink-0 active:scale-95"
+            className="px-3.5 py-2 rounded-xl bg-[#F0F4FA] dark:bg-[#1E222C] hover:bg-[#742C3C] hover:text-white dark:hover:bg-[#742C3C] text-slate-700 dark:text-slate-300 border border-black/10 dark:border-white/10 text-xs font-semibold whitespace-nowrap shadow-xs transition-all shrink-0 active:scale-95"
           >
             {prompt}
           </button>
@@ -1146,7 +1146,7 @@ export const ChatView: React.FC = () => {
           className={`p-2.5 rounded-xl transition-all shadow-md active:scale-90 flex items-center justify-center relative shrink-0 ${
             isListening 
               ? 'bg-rose-600 text-white animate-pulse ring-4 ring-rose-400/50' 
-              : 'bg-[#ECD7B7] hover:bg-[#E4C49A] text-[#372127]'
+              : 'bg-[#CBDBF0] hover:bg-[#B4CBE9] text-[#212736]'
           }`}
           title={isListening ? "Dinlemeyi bitir ve gönder" : "Mikrofonla konuş (Sesli Soru)"}
         >
@@ -1165,7 +1165,7 @@ export const ChatView: React.FC = () => {
           placeholder={isListening ? "Sizi dinliyorum, konuşabilirsiniz... (Bitince otomatik gönderilir)" : "Robi'ye felsefe, 12 kategori, şiir veya okuma planın hakkında sor..."}
           value={inputMessage}
           onChange={e => setInputMessage(e.target.value)}
-          className={`min-w-0 flex-1 rounded-lg px-2 py-2 text-xs md:text-sm bg-transparent focus-visible:outline focus-visible:outline-[#B79A63] transition-colors ${
+          className={`min-w-0 flex-1 rounded-lg px-2 py-2 text-xs md:text-sm bg-transparent focus-visible:outline focus-visible:outline-[#84A0C4] transition-colors ${
             isListening ? 'text-rose-700 dark:text-rose-300 font-medium italic' : 'text-slate-800 dark:text-slate-100'
           }`}
         />

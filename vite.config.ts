@@ -64,7 +64,7 @@ export default defineConfig(() => {
           short_name: 'Kütüphanem',
           description: 'Premium Personal Library & Lifelong Learning System',
           theme_color: '#440405',
-          background_color: '#F8F5EF',
+          background_color: '#F3F6FA',
           display: 'standalone',
           orientation: 'portrait',
           start_url: '/',

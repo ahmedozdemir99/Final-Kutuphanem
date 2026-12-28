@@ -6,7 +6,7 @@ import {
 } from '../lib/phonePdfFolder';
 
 const panelButton = 'inline-flex min-h-11 min-w-0 items-center justify-center rounded-xl border px-2.5 py-2 text-center text-xs font-semibold leading-tight transition disabled:opacity-50';
-const panelSecondary = panelButton + ' border-amber-800/25 bg-white/60 text-slate-800 hover:bg-amber-100 dark:border-white/20 dark:bg-black/20 dark:text-slate-100';
+const panelSecondary = panelButton + ' border-blue-800/25 bg-white/60 text-slate-800 hover:bg-sky-100 dark:border-white/20 dark:bg-black/20 dark:text-slate-100';
 const panelPrimary = panelButton + ' border-transparent bg-[#742C3C] text-white hover:bg-[#4B1E2B]';
 
 export function PhonePdfFolderPanel({ books, onClose }: {books: UserBook[]; onClose: () => void}) {
@@ -53,7 +53,7 @@ export function PhonePdfFolderPanel({ books, onClose }: {books: UserBook[]; onCl
   const shown = rows.map((row, index) => ({row, index})).filter(x => !onlyUnmatched || !x.row.bookId);
   const lastPageIndex = Math.max(0, Math.ceil(shown.length / 12) - 1);
   const current = Math.min(page, lastPageIndex);
-  return <div className="rounded-2xl border border-amber-500/35 bg-amber-500/5 p-4 space-y-3 text-sm" role="region" aria-label="Telefon PDF klasörü">
+  return <div className="rounded-2xl border border-sky-500/35 bg-sky-500/5 p-4 space-y-3 text-sm" role="region" aria-label="Telefon PDF klasörü">
     <div className="flex items-center justify-between gap-3"><h2 className="font-bold">Telefon PDF klasörü</h2><button className={panelSecondary + " w-11 shrink-0"} onClick={onClose} type="button" aria-label="Telefon PDF panelini kapat"><X className="size-4" /></button></div>
     <p>Yalnızca seçtiğin klasör okunur. PDF’ler buluta yüklenmez ve özgün dosyalar değiştirilmez. Eşleşmeleri inceleyip onayla.</p>
     {saved && <p>Bağlı klasör: <strong>{saved}</strong>. Yeni PDF eklersen klasörü tekrar seç.</p>}

@@ -47,16 +47,16 @@ export const AppToastHost: React.FC = () => {
                 isError
                   ? 'border-rose-300/60 bg-[#742C3C] text-white dark:border-rose-500/40 dark:bg-[#4F1C28]'
                   : isSuccess
-                    ? 'border-emerald-300/60 bg-emerald-800 text-white dark:border-emerald-500/40 dark:bg-emerald-900'
-                    : 'border-[#B79A63]/45 bg-[#FCF6EC] text-[#352026] dark:border-[#B79A63]/35 dark:bg-[#23191D] dark:text-[#F4E6D1]'
+                    ? 'border-sky-300/60 bg-blue-800 text-white dark:border-sky-500/40 dark:bg-blue-900'
+                    : 'border-[#84A0C4]/45 bg-[#F4F7FB] text-[#202634] dark:border-[#84A0C4]/35 dark:bg-[#191C23] dark:text-[#E0E9F5]'
               }`}
             >
               {isError ? (
                 <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-200" aria-hidden="true" />
               ) : isSuccess ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-emerald-200" aria-hidden="true" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-sky-200" aria-hidden="true" />
               ) : (
-                <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#8A6136] dark:text-[#E2C28A]" aria-hidden="true" />
+                <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#426BA0] dark:text-[#AFC8E9]" aria-hidden="true" />
               )}
               <span className="flex-1 leading-relaxed">{toast.message}</span>
               <button

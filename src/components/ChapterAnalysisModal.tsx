@@ -126,15 +126,15 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-[#FAF8F5] dark:bg-[#1A1A1A] rounded-3xl p-6 md:p-8 max-w-2xl w-full shadow-2xl border border-[#B79A63]/30 my-8 space-y-6 animate-in zoom-in-95 duration-150">
+      <div className="bg-[#F7F8FB] dark:bg-[#1A1A1A] rounded-3xl p-6 md:p-8 max-w-2xl w-full shadow-2xl border border-[#84A0C4]/30 my-8 space-y-6 animate-in zoom-in-95 duration-150">
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-black/10 dark:border-white/10">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-2xl bg-[#742C3C] text-[#B79A63] shadow-md">
+            <div className="p-2 rounded-2xl bg-[#742C3C] text-[#84A0C4] shadow-md">
               <Sparkles className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="font-serif-title font-bold text-lg md:text-xl text-[#742C3C] dark:text-[#B79A63]">
+              <h3 className="font-serif-title font-bold text-lg md:text-xl text-[#742C3C] dark:text-[#84A0C4]">
                 AI Bölüm & İlerleme Analizi
               </h3>
               <p className="text-xs text-slate-600 dark:text-slate-400">
@@ -154,7 +154,7 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
         {/* Content Body */}
         {loading ? (
           <div className="py-12 text-center space-y-3">
-            <RefreshCw className="w-8 h-8 text-[#742C3C] dark:text-[#B79A63] animate-spin mx-auto" />
+            <RefreshCw className="w-8 h-8 text-[#742C3C] dark:text-[#84A0C4] animate-spin mx-auto" />
             <p className="font-serif-title font-bold text-sm text-slate-800 dark:text-slate-200">
               Yapay Zeka Tarafından Derinlikli Bölüm Tahlili Hazırlanıyor...
             </p>
@@ -165,13 +165,13 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
         ) : analysis ? (
           <div className="space-y-5 text-xs">
             {analysis.isFallback && (
-              <p role="status" className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-3 text-amber-900 dark:text-amber-200">
+              <p role="status" className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3 text-blue-900 dark:text-sky-200">
                 Yapay zekâ yanıtı alınamadı. Aşağıdaki metin genel bir okuma notudur; kitaba özel bir analiz değildir.
               </p>
             )}
             {/* Section Title */}
-            <div className="p-4 rounded-2xl bg-[#742C3C]/10 border border-[#742C3C]/20 text-[#742C3C] dark:text-[#B79A63]">
-              <span className="text-[10px] font-bold uppercase tracking-wider block mb-1">
+            <div className="p-4 rounded-2xl bg-[#742C3C]/10 border border-[#742C3C]/20 text-[#742C3C] dark:text-[#84A0C4]">
+              <span className="text-[11px] font-bold uppercase tracking-wider block mb-1">
                 Felsefi & Edebi Odak Noktası
               </span>
               <h4 className="font-serif-title font-bold text-base leading-snug">
@@ -184,7 +184,7 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
               <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] font-bold text-slate-500 uppercase mr-1">Temalar:</span>
                 {analysis.keyThemes.map((theme, idx) => (
-                  <span key={idx} className="px-2.5 py-1 rounded-xl bg-black/5 dark:bg-white/10 font-bold text-[11px] text-[#742C3C] dark:text-[#B79A63]">
+                  <span key={idx} className="px-2.5 py-1 rounded-xl bg-black/5 dark:bg-white/10 font-bold text-[11px] text-[#742C3C] dark:text-[#84A0C4]">
                     #{theme}
                   </span>
                 ))}
@@ -193,7 +193,7 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
 
             {/* Literary Analysis Prose */}
             <div className="p-4 rounded-2xl bg-white dark:bg-[#141414] border border-black/5 dark:border-white/5 space-y-2.5">
-              <div className="flex items-center gap-2 font-serif-title font-bold text-sm text-[#742C3C] dark:text-[#B79A63]">
+              <div className="flex items-center gap-2 font-serif-title font-bold text-sm text-[#742C3C] dark:text-[#84A0C4]">
                 <BookOpen className="w-4 h-4" />
                 <span>Edebi & Düşünsel Tahlil</span>
               </div>
@@ -204,8 +204,8 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
 
             {/* Reflection Question */}
             {analysis.reflectionQuestion && (
-              <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1 text-slate-800 dark:text-slate-200">
-                <div className="flex items-center gap-2 font-bold text-amber-700 dark:text-amber-300">
+              <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 space-y-1 text-slate-800 dark:text-slate-200">
+                <div className="flex items-center gap-2 font-bold text-blue-700 dark:text-sky-300">
                   <Lightbulb className="w-4 h-4 shrink-0" />
                   <span>Okur Tefekkür Sorusu</span>
                 </div>
@@ -217,8 +217,8 @@ export const ChapterAnalysisModal: React.FC<ChapterAnalysisModalProps> = ({
 
             {/* Parallel Reads */}
             {analysis.recommendedParallelReads && analysis.recommendedParallelReads.length > 0 && (
-              <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 space-y-1.5 text-slate-800 dark:text-slate-200">
-                <div className="flex items-center gap-2 font-bold text-emerald-800 dark:text-emerald-300">
+              <div className="p-4 rounded-2xl bg-sky-500/10 border border-sky-500/20 space-y-1.5 text-slate-800 dark:text-slate-200">
+                <div className="flex items-center gap-2 font-bold text-blue-800 dark:text-sky-300">
                   <Compass className="w-4 h-4 shrink-0" />
                   <span>Paralel Okuma & Tefekkür Önerileri</span>
                 </div>

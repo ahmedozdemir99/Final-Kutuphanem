@@ -179,15 +179,15 @@ function MainAppContent() {
             initial={{ opacity: 0, scale: 0.8, y: -15 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.8, y: -15 }}
-            className="fixed top-16 right-3 sm:right-6 z-30 flex items-center gap-2.5 bg-gradient-to-r from-[#742C3C] to-[#501e29] text-white pl-2.5 pr-2 py-1.5 rounded-full shadow-2xl border border-[#B79A63] backdrop-blur-md cursor-pointer active:scale-95 transition-transform"
+            className="fixed top-16 right-3 sm:right-6 z-30 flex items-center gap-2.5 bg-gradient-to-r from-[#742C3C] to-[#501e29] text-white pl-2.5 pr-2 py-1.5 rounded-full shadow-2xl border border-[#84A0C4] backdrop-blur-md cursor-pointer active:scale-95 transition-transform"
             title="Rozetlerinizi görmek için tıklayın"
             onClick={() => handleSelectTab('profile')}
           >
-            <span className="text-xl shrink-0 w-8 h-8 rounded-full bg-amber-400/20 border border-amber-400/40 flex items-center justify-center">
+            <span className="text-xl shrink-0 w-8 h-8 rounded-full bg-sky-400/20 border border-sky-400/40 flex items-center justify-center">
               {newBadgeNotification.icon}
             </span>
             <div className="text-left leading-tight">
-              <span className="text-[10px] font-bold text-amber-300 block uppercase tracking-wider">Rozet Kazanıldı</span>
+              <span className="text-[10px] font-bold text-sky-300 block uppercase tracking-wider">Rozet Kazanıldı</span>
               <span className="text-xs font-bold text-white truncate block max-w-[140px]">{newBadgeNotification.name}</span>
             </div>
             <button
@@ -256,36 +256,36 @@ function MainAppContent() {
                     className="fixed inset-0 z-40" 
                     onClick={() => setIsAddMenuOpen(false)} 
                   />
-                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#FFFCF6] dark:bg-[#221B1D] shadow-2xl border border-[#A78254]/25 dark:border-[#C2A06E]/25 p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                  <div className="absolute right-0 mt-2 w-56 rounded-2xl bg-[#FBFCFE] dark:bg-[#191D25] shadow-2xl border border-[#6C8BB2]/25 dark:border-[#8CA8CC]/25 p-2 z-50 space-y-1 animate-in fade-in zoom-in-95 duration-150">
                     <button
                       onClick={() => { setIsAddBookModalOpen(true); setIsAddMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:hover:bg-[#E6CA9C]/10 dark:hover:text-[#E6CA9C] transition-colors flex items-center gap-2.5 text-[#261E20] dark:text-[#F4E9DD]"
+                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:hover:bg-[#BAD0EC]/10 dark:hover:text-[#BAD0EC] transition-colors flex items-center gap-2.5 text-[#1C2029] dark:text-[#E4EBF6]"
                     >
-                      <BookOpen className="w-4 h-4 text-[#742C3C] dark:text-[#E6CA9C] shrink-0" />
+                      <BookOpen className="w-4 h-4 text-[#742C3C] dark:text-[#BAD0EC] shrink-0" />
                       <span>Yeni Kitap Ekle</span>
                     </button>
 
                     <button
                       onClick={() => { setIsAddQuoteModalOpen(true); setIsAddMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:hover:bg-[#E6CA9C]/10 dark:hover:text-[#E6CA9C] transition-colors flex items-center gap-2.5 text-[#261E20] dark:text-[#F4E9DD]"
+                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:hover:bg-[#BAD0EC]/10 dark:hover:text-[#BAD0EC] transition-colors flex items-center gap-2.5 text-[#1C2029] dark:text-[#E4EBF6]"
                     >
-                      <QuoteIcon className="w-4 h-4 text-[#742C3C] dark:text-[#E6CA9C] shrink-0" />
+                      <QuoteIcon className="w-4 h-4 text-[#742C3C] dark:text-[#BAD0EC] shrink-0" />
                       <span>Yeni Alıntı Ekle</span>
                     </button>
 
                     <button
                       onClick={() => { setIsAddPoemModalOpen(true); setIsAddMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:hover:bg-[#E6CA9C]/10 dark:hover:text-[#E6CA9C] transition-colors flex items-center gap-2.5 text-[#261E20] dark:text-[#F4E9DD]"
+                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:hover:bg-[#BAD0EC]/10 dark:hover:text-[#BAD0EC] transition-colors flex items-center gap-2.5 text-[#1C2029] dark:text-[#E4EBF6]"
                     >
-                      <FileText className="w-4 h-4 text-[#742C3C] dark:text-[#E6CA9C] shrink-0" />
+                      <FileText className="w-4 h-4 text-[#742C3C] dark:text-[#BAD0EC] shrink-0" />
                       <span>Yeni Şiir Ekle</span>
                     </button>
 
                     <button
                       onClick={() => { setIsAddReviewModalOpen(true); setIsAddMenuOpen(false); }}
-                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:hover:bg-[#E6CA9C]/10 dark:hover:text-[#E6CA9C] transition-colors flex items-center gap-2.5 text-[#261E20] dark:text-[#F4E9DD]"
+                      className="w-full text-left px-3 py-2.5 rounded-xl text-xs font-semibold hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:hover:bg-[#BAD0EC]/10 dark:hover:text-[#BAD0EC] transition-colors flex items-center gap-2.5 text-[#1C2029] dark:text-[#E4EBF6]"
                     >
-                      <Star className="w-4 h-4 text-[#742C3C] dark:text-[#E6CA9C] shrink-0" />
+                      <Star className="w-4 h-4 text-[#742C3C] dark:text-[#BAD0EC] shrink-0" />
                       <span>Yeni İnceleme Ekle</span>
                     </button>
                   </div>
@@ -345,17 +345,17 @@ function MainAppContent() {
             <div
               role="dialog"
               aria-label="Diğer sayfalar"
-              className="fixed inset-x-3 bottom-[calc(var(--dk-bottom-nav)+0.5rem)] z-50 rounded-2xl border border-[#A78254]/30 bg-[#FFFCF6] p-2.5 shadow-2xl dark:border-[#C2A06E]/30 dark:bg-[#221B1D] lg:hidden"
+              className="fixed inset-x-3 bottom-[calc(var(--dk-bottom-nav)+0.5rem)] z-50 rounded-2xl border border-[#6C8BB2]/30 bg-[#FBFCFE] p-2.5 shadow-2xl dark:border-[#8CA8CC]/30 dark:bg-[#191D25] lg:hidden"
             >
               <div className="mb-1.5 flex items-center justify-between px-2 pt-0.5">
-                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#78635A] dark:text-[#BBA798]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#78635A] dark:text-[#9EACBE]">
                   Diğer Bölümler
                 </span>
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen(false)}
                   aria-label="Menüyü kapat"
-                  className="grid size-8 place-items-center rounded-lg text-[#78635A] hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:text-[#C9B8AA] dark:hover:bg-white/10"
+                  className="grid size-8 place-items-center rounded-lg text-[#78635A] hover:bg-[#742C3C]/10 hover:text-[#742C3C] dark:text-[#B0BCCC] dark:hover:bg-white/10"
                 >
                   <X className="size-4" />
                 </button>
@@ -372,25 +372,25 @@ function MainAppContent() {
                       className={`flex w-full min-h-12 items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors ${
                         isActive
                           ? 'bg-[#742C3C] text-white dark:bg-[#8E3549]'
-                          : 'text-[#261E20] hover:bg-[#F4ECE0] dark:text-[#F4E9DD] dark:hover:bg-[#2E2427]'
+                          : 'text-[#1C2029] hover:bg-[#E7EEF6] dark:text-[#E4EBF6] dark:hover:bg-[#222731]'
                       }`}
                     >
                       <span className={`grid size-9 shrink-0 place-items-center rounded-lg ${
                         isActive
-                          ? 'bg-white/15 text-[#F6E2BA]'
-                          : 'bg-[#F4ECE0] text-[#742C3C] dark:bg-[#2D2326] dark:text-[#E6CA9C]'
+                          ? 'bg-white/15 text-[#D9E5F6]'
+                          : 'bg-[#E7EEF6] text-[#742C3C] dark:bg-[#212630] dark:text-[#BAD0EC]'
                       }`}>
                         <Icon className="size-4" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-sm font-semibold leading-tight">{label}</span>
                         <span className={`mt-0.5 block truncate text-[11px] ${
-                          isActive ? 'text-white/80' : 'text-[#78635A] dark:text-[#BBA798]'
+                          isActive ? 'text-white/80' : 'text-[#78635A] dark:text-[#9EACBE]'
                         }`}>
                           {description}
                         </span>
                       </span>
-                      <ChevronRight className={`size-4 shrink-0 ${isActive ? 'text-white/80' : 'text-[#9B8579]'}`} aria-hidden="true" />
+                      <ChevronRight className={`size-4 shrink-0 ${isActive ? 'text-white/80' : 'text-[#7D8B9C]'}`} aria-hidden="true" />
                     </button>
                   );
                 })}

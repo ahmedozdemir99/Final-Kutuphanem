@@ -54,9 +54,9 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
     // Theme Background Colors
     if (selectedTheme === 'gold') {
       const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, '#0F3223');
-      grad.addColorStop(0.5, '#044B35');
-      grad.addColorStop(1, '#02281C');
+      grad.addColorStop(0, '#162D4A');
+      grad.addColorStop(0.5, '#1D4272');
+      grad.addColorStop(1, '#0F233C');
       ctx.fillStyle = grad;
     } else if (selectedTheme === 'burgundy') {
       const grad = ctx.createLinearGradient(0, 0, width, height);
@@ -71,17 +71,17 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
       ctx.fillStyle = grad;
     } else { // parchment
       const grad = ctx.createLinearGradient(0, 0, width, height);
-      grad.addColorStop(0, '#FDFBF7');
-      grad.addColorStop(1, '#F3ECE0');
+      grad.addColorStop(0, '#FAFBFD');
+      grad.addColorStop(1, '#E7EDF6');
       ctx.fillStyle = grad;
     }
     ctx.fillRect(0, 0, width, height);
 
     // Color Palettes
     const isDark = selectedTheme !== 'parchment';
-    const primaryColor = isDark ? '#D4AF37' : '#742C3C'; // Gold or Burgundy
-    const textColor = isDark ? '#FFFFFF' : '#2C2523';
-    const subTextColor = isDark ? '#E2C068' : '#B79A63';
+    const primaryColor = isDark ? '#91B5E5' : '#742C3C'; // Gold or Burgundy
+    const textColor = isDark ? '#FFFFFF' : '#222631';
+    const subTextColor = isDark ? '#AAC6EB' : '#84A0C4';
 
     // Draw Decorative Borders with Corner Style
     ctx.strokeStyle = primaryColor;
@@ -154,7 +154,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
 
     // Big Quote Marks Graphic
     ctx.font = 'bold 120px Georgia, serif';
-    ctx.fillStyle = isDark ? 'rgba(212, 175, 55, 0.15)' : 'rgba(116, 44, 60, 0.12)';
+    ctx.fillStyle = isDark ? 'rgba(145, 181, 229, 0.15)' : 'rgba(116, 44, 60, 0.12)';
     ctx.fillText('“', width / 2 - 320, 430);
 
     // Poem Stanzas / Text Body
@@ -222,8 +222,8 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
       <div className="bg-white dark:bg-[#1E1E1E] rounded-3xl p-6 md:p-8 max-w-2xl w-full shadow-2xl border border-black/10 dark:border-white/10 my-8">
         <div className="flex justify-between items-center mb-6 pb-4 border-b border-black/10 dark:border-white/10">
           <div className="flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-[#B79A63]" />
-            <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#B79A63]">
+            <Sparkles className="w-5 h-5 text-[#84A0C4]" />
+            <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#84A0C4]">
               Şiir Poster Kartı (PNG)
             </h3>
           </div>
@@ -240,7 +240,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
           {/* Theme Selector */}
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-2">
-              <Palette className="w-4 h-4 text-[#B79A63]" />
+              <Palette className="w-4 h-4 text-[#84A0C4]" />
               <span>Poster Teması:</span>
             </label>
 
@@ -249,7 +249,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
                 onClick={() => setSelectedTheme('gold')}
                 className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                   selectedTheme === 'gold' 
-                    ? 'border-[#D4AF37] bg-[#0F3223] text-[#D4AF37] ring-2 ring-[#D4AF37]/50' 
+                    ? 'border-[#91B5E5] bg-[#162D4A] text-[#91B5E5] ring-2 ring-[#91B5E5]/50' 
                     : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -261,7 +261,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
                 onClick={() => setSelectedTheme('burgundy')}
                 className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                   selectedTheme === 'burgundy' 
-                    ? 'border-[#B79A63] bg-[#742C3C] text-white ring-2 ring-[#742C3C]/50' 
+                    ? 'border-[#84A0C4] bg-[#742C3C] text-white ring-2 ring-[#742C3C]/50' 
                     : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -285,7 +285,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
                 onClick={() => setSelectedTheme('parchment')}
                 className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1.5 transition-all ${
                   selectedTheme === 'parchment' 
-                    ? 'border-[#742C3C] bg-[#FDFBF7] text-[#2C2523] ring-2 ring-[#742C3C]/50' 
+                    ? 'border-[#742C3C] bg-[#FAFBFD] text-[#222631] ring-2 ring-[#742C3C]/50' 
                     : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -298,7 +298,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
           {/* Corner Style Selector (Yuvarlak vs Köşeli) */}
           <div>
             <label className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mb-2">
-              <Square className="w-4 h-4 text-[#B79A63]" />
+              <Square className="w-4 h-4 text-[#84A0C4]" />
               <span>Poster Çerçeve Köşe Şekli:</span>
             </label>
 
@@ -307,7 +307,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
                 onClick={() => setCornerStyle('rounded')}
                 className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
                   cornerStyle === 'rounded' 
-                    ? 'border-[#742C3C] dark:border-[#B79A63] bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63] ring-2 ring-[#742C3C]/30' 
+                    ? 'border-[#742C3C] dark:border-[#84A0C4] bg-[#742C3C]/10 text-[#742C3C] dark:text-[#84A0C4] ring-2 ring-[#742C3C]/30' 
                     : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -320,7 +320,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
                 onClick={() => setCornerStyle('square')}
                 className={`p-2.5 rounded-xl border text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
                   cornerStyle === 'square' 
-                    ? 'border-[#742C3C] dark:border-[#B79A63] bg-[#742C3C]/10 text-[#742C3C] dark:text-[#B79A63] ring-2 ring-[#742C3C]/30' 
+                    ? 'border-[#742C3C] dark:border-[#84A0C4] bg-[#742C3C]/10 text-[#742C3C] dark:text-[#84A0C4] ring-2 ring-[#742C3C]/30' 
                     : 'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
                 }`}
               >
@@ -355,7 +355,7 @@ export const PoemPosterModal: React.FC<PoemPosterModalProps> = ({
             disabled={downloading}
             className="flex-1 py-3 rounded-2xl bg-[#742C3C] hover:bg-[#4B1E2B] text-white font-semibold text-xs transition-all shadow-lg flex items-center justify-center gap-2"
           >
-            <Download className="w-4 h-4 text-[#B79A63]" />
+            <Download className="w-4 h-4 text-[#84A0C4]" />
             <span>{downloading ? 'Hazırlanıyor...' : 'PNG Olarak İndir (HD)'}</span>
           </button>
         </div>

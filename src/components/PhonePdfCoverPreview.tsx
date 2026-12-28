@@ -24,7 +24,7 @@ export function PhonePdfCoverPreview({ bookId, onApply }: { bookId: string; onAp
     } finally { setBusy(false); }
   }
 
-  return <section className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-3 space-y-2" aria-label="Telefondaki PDF’den kapak">
+  return <section className="rounded-2xl border border-sky-500/30 bg-sky-500/5 p-3 space-y-2" aria-label="Telefondaki PDF’den kapak">
     <h4 className="font-bold">Telefondaki PDF’den kapak</h4>
     <p>PDF telefonda kalır. İlk sayfayı kontrol et; gerçekten kapaksa kaydet.</p>
     {!preview && <button type="button" disabled={busy} onClick={() => void openPreview()} className="min-h-11 px-3 rounded-xl bg-[#742C3C] text-white disabled:opacity-50">

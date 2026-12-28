@@ -296,7 +296,7 @@ export const TodayView: React.FC = () => {
 
     if (existing) {
       // Remove from library
-      if (!window.confirm(`“${existing.title}” kütüphaneden silinsin mi? Bu kitaba bağlı PDF, kapak ve okuma ilerlemesi de silinir.`)) return;
+      if (!window.confirm(`“${existing.title}” Kaldırılanlar bölümüne taşınsın mı? PDF, kapak ve okuma ilerlemesi saklanır.`)) return;
       deleteBookFromLibrary(existing.id);
     } else {
       // Add to library
@@ -409,15 +409,15 @@ export const TodayView: React.FC = () => {
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
       {/* Header Banner */}
-      <div className="dk-color-hero rounded-[1.4rem] border border-[#A78254]/25 dark:border-[#B79A63]/25 bg-[#FFFBF4] dark:bg-[#21191C] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d]">
+      <div className="dk-color-hero rounded-[1.4rem] border border-[#6C8BB2]/25 dark:border-[#84A0C4]/25 bg-[#FAFCFD] dark:bg-[#181B23] px-4 py-5 sm:p-6 lg:p-8 shadow-[0_3px_14px_#492c240d]">
         
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#805A37] dark:text-[#E6CA9C] mb-1">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-[#416491] dark:text-[#BAD0EC] mb-1">
               <Flame className="w-4 h-4 fill-current" />
               <span>Günlük Okuma Merkezim</span>
             </div>
-            <h1 className="font-serif-title text-4xl font-bold tracking-tight text-[#512632] sm:text-5xl dark:text-[#F3E1D3]">
+            <h1 className="font-serif-title text-4xl font-bold tracking-tight text-[#512632] sm:text-5xl dark:text-[#DBE5F3]">
               Hoş Geldiniz, {userProfile.displayName}
             </h1>
 
@@ -480,7 +480,7 @@ export const TodayView: React.FC = () => {
         </p>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-current/25 pt-2 text-[11px]">
-          <span className="dk-wisdom-meta text-[10px] font-mono">
+          <span className="dk-wisdom-meta text-[11px] font-mono">
             {getWisdomDateLabel(wisdomDate)}
           </span>
           <span className="dk-wisdom-meta font-semibold font-serif">
@@ -543,8 +543,8 @@ export const TodayView: React.FC = () => {
           <div className="space-y-2">
             <div className="flex justify-between items-baseline text-xs font-semibold">
               <span className="text-[#36536D] dark:text-[#C8D8E8]">Bugünkü İlerleme</span>
-              <span className="text-[#742C3C] dark:text-[#E6CA9C] font-bold text-sm tabular-nums">
-                {totalPagesToday} <span className="text-xs font-normal text-[#78635A] dark:text-[#BBA798]">/ {targetTotal} syf</span>
+              <span className="text-[#742C3C] dark:text-[#BAD0EC] font-bold text-sm tabular-nums">
+                {totalPagesToday} <span className="text-xs font-normal text-[#78635A] dark:text-[#9EACBE]">/ {targetTotal} syf</span>
               </span>
             </div>
             <div className="w-full bg-[#DCEAF6] dark:bg-[#29435C] h-2.5 rounded-full overflow-hidden">
@@ -558,18 +558,18 @@ export const TodayView: React.FC = () => {
           {/* Clean Hairline Sub Breakdown */}
           <div className="grid grid-cols-2 divide-x divide-[#B9CADB] dark:divide-[#38536C] pt-3 border-t border-[#B9CADB] dark:border-[#38536C] text-[11px]">
             <div className="pr-3 space-y-1">
-              <span className="text-[#78635A] dark:text-[#BBA798] block truncate">Tek Ciltli Eser</span>
+              <span className="text-[#78635A] dark:text-[#9EACBE] block truncate">Tek Ciltli Eser</span>
               <div className="flex justify-between items-baseline font-bold text-[#173A59] dark:text-[#F0F6FC] tabular-nums">
                 <span>{singleVolumePagesToday} syf</span>
-                <span className="text-[#742C3C] dark:text-[#E6CA9C]">%{singlePercentage}</span>
+                <span className="text-[#742C3C] dark:text-[#BAD0EC]">%{singlePercentage}</span>
               </div>
             </div>
 
             <div className="pl-3 space-y-1">
-              <span className="text-[#78635A] dark:text-[#BBA798] block truncate">Çok Ciltli Eser</span>
-              <div className="flex justify-between items-baseline font-bold text-[#261E20] dark:text-[#F4E9DD] tabular-nums">
+              <span className="text-[#78635A] dark:text-[#9EACBE] block truncate">Çok Ciltli Eser</span>
+              <div className="flex justify-between items-baseline font-bold text-[#1C2029] dark:text-[#E4EBF6] tabular-nums">
                 <span>{multiVolumePagesToday} syf</span>
-                <span className="text-[#9A713C] dark:text-[#E6CA9C]">%{multiPercentage}</span>
+                <span className="text-[#4D7BB6] dark:text-[#BAD0EC]">%{multiPercentage}</span>
               </div>
             </div>
           </div>
@@ -592,7 +592,7 @@ export const TodayView: React.FC = () => {
           </div>
 
           {activeBooks.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#78635A] dark:text-[#BBA798]">
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#78635A] dark:text-[#9EACBE]">
               <BookOpen className="w-12 h-12 stroke-1 opacity-40 mb-2" />
               <p className="text-sm">Şu an aktif okuduğunuz kitap bulunmuyor.</p>
               <button
@@ -610,7 +610,7 @@ export const TodayView: React.FC = () => {
                   <div 
                     key={book.id}
                     onClick={() => setSelectedBookForDetail(book)}
-                    className="p-3.5 rounded-2xl bg-[#F4ECE0]/70 dark:bg-[#2A2023] border border-[#A78254]/20 dark:border-[#C2A06E]/20 flex gap-3.5 items-center group hover:border-[#A78254]/50 dark:hover:border-[#C2A06E]/50 transition-colors cursor-pointer"
+                    className="p-3.5 rounded-2xl bg-[#E7EEF6]/70 dark:bg-[#1F232C] border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 flex gap-3.5 items-center group hover:border-[#6C8BB2]/50 dark:hover:border-[#8CA8CC]/50 transition-colors cursor-pointer"
                     title="Kitap detayları, okuma durumu ve seçenekler için tıklayın"
                   >
                     {/* Book Cover with Fallback */}
@@ -629,19 +629,19 @@ export const TodayView: React.FC = () => {
                     {/* Info */}
                     <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
                       <div className="space-y-1.5 min-w-0">
-                        <h4 className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] truncate">
+                        <h4 className="font-serif-title font-bold text-sm text-[#1C2029] dark:text-[#E4EBF6] truncate">
                           {book.title}
                         </h4>
-                        <p className="text-xs text-[#78635A] dark:text-[#BBA798] truncate">{book.author}</p>
+                        <p className="text-xs text-[#78635A] dark:text-[#9EACBE] truncate">{book.author}</p>
                         
-                        <div className="flex justify-between items-center text-[11px] font-semibold text-[#5E4A45] dark:text-[#D9C7B8] tabular-nums">
+                        <div className="flex justify-between items-center text-[11px] font-semibold text-[#5E4A45] dark:text-[#BFCBDC] tabular-nums">
                           <span>{book.currentPage} / {book.totalPages} syf</span>
                           <span>%{bookProgress}</span>
                         </div>
 
                         <div className="w-full bg-[#DCE6F0] dark:bg-[#2C3A48] h-1.5 rounded-full overflow-hidden">
                           <div 
-                            className="bg-gradient-to-r from-[#1D4E76] to-[#3B7CB3] dark:from-[#5CA2DE] dark:to-[#E8C693] h-full rounded-full" 
+                            className="bg-gradient-to-r from-[#1D4E76] to-[#3B7CB3] dark:from-[#5CA2DE] dark:to-[#B5CDED] h-full rounded-full" 
                             style={{ width: `${bookProgress}%` }}
                           />
                         </div>
@@ -693,14 +693,14 @@ export const TodayView: React.FC = () => {
             <h2 className="font-serif-title font-bold text-xl md:text-2xl">
               Ayın Popüler Yazarı: {activeFeaturedAuthor.name}
             </h2>
-            <p className="text-xs text-[#78635A] dark:text-[#BBA798] mt-1">
+            <p className="text-xs text-[#78635A] dark:text-[#9EACBE] mt-1">
               {activeFeaturedAuthor.title}
             </p>
           </div>
 
           <button
             onClick={handleNextAuthor} data-action-color="blue"
-            className="min-h-11 px-3.5 rounded-xl border border-[#A78254]/30 dark:border-[#C2A06E]/25 bg-[#F4ECE0] hover:bg-[#EAE0D0] dark:bg-[#2A2023] dark:hover:bg-[#38292F] text-[#512632] dark:text-[#F0DFD0] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#9A713C] flex items-center justify-center gap-2 shrink-0"
+            className="min-h-11 px-3.5 rounded-xl border border-[#6C8BB2]/30 dark:border-[#8CA8CC]/25 bg-[#E7EEF6] hover:bg-[#D9E2EE] dark:bg-[#1F232C] dark:hover:bg-[#282D39] text-[#512632] dark:text-[#D8E3F2] font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4D7BB6] flex items-center justify-center gap-2 shrink-0"
             title="Farklı bir öneri yazarı göster"
           >
             <RefreshCw className="w-4 h-4" />
@@ -709,11 +709,11 @@ export const TodayView: React.FC = () => {
         </div>
 
         {/* Author Quote & Bio */}
-        <div className="px-4 py-3 rounded-xl bg-[#F4ECE0]/70 dark:bg-[#2A2023] border border-[#A78254]/20 dark:border-[#C2A06E]/20 space-y-1">
-          <p className="font-serif italic text-sm text-[#742C3C] dark:text-[#E6CA9C] font-semibold">
+        <div className="px-4 py-3 rounded-xl bg-[#E7EEF6]/70 dark:bg-[#1F232C] border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 space-y-1">
+          <p className="font-serif italic text-sm text-[#742C3C] dark:text-[#BAD0EC] font-semibold">
             "{activeFeaturedAuthor.quote}"
           </p>
-          <p className="text-xs text-[#78635A] dark:text-[#BBA798]">
+          <p className="text-xs text-[#78635A] dark:text-[#9EACBE]">
             {activeFeaturedAuthor.bio}
           </p>
         </div>
@@ -728,7 +728,7 @@ export const TodayView: React.FC = () => {
               <div 
                 key={idx}
                 onClick={() => handleOpenRecommendedBook(book, activeFeaturedAuthor.name)}
-                className="h-full bg-[#F4ECE0]/60 dark:bg-[#2A2023] rounded-xl p-2.5 sm:p-3.5 border border-[#A78254]/20 dark:border-[#C2A06E]/20 flex flex-col justify-between gap-2 group hover:border-[#A78254]/50 dark:hover:border-[#C2A06E]/50 transition-colors cursor-pointer"
+                className="h-full bg-[#E7EEF6]/60 dark:bg-[#1F232C] rounded-xl p-2.5 sm:p-3.5 border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 flex flex-col justify-between gap-2 group hover:border-[#6C8BB2]/50 dark:hover:border-[#8CA8CC]/50 transition-colors cursor-pointer"
               >
                 <div className="space-y-2.5">
                   <div className="w-full aspect-[2/3] rounded-lg overflow-hidden relative">
@@ -744,13 +744,13 @@ export const TodayView: React.FC = () => {
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-bold uppercase text-[#9A713C] dark:text-[#E6CA9C] block truncate">
+                    <span className="text-[11px] font-bold uppercase text-[#4D7BB6] dark:text-[#BAD0EC] block truncate">
                       {book.category} {book.isMultiVolume ? '· Çok Ciltli' : '· Tek Ciltli'}
                     </span>
-                    <h4 className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] min-h-[1.35em] line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C] transition-colors">
+                    <h4 className="font-serif-title font-bold text-sm text-[#1C2029] dark:text-[#E4EBF6] min-h-[1.35em] line-clamp-1 group-hover:text-[#742C3C] dark:group-hover:text-[#BAD0EC] transition-colors">
                       {book.title}
                     </h4>
-                    <p className="text-[11px] text-[#78635A] dark:text-[#BBA798] min-h-[2.6em] line-clamp-2 mt-1">
+                    <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE] min-h-[2.6em] line-clamp-2 mt-1">
                       {book.description}
                     </p>
                   </div>
@@ -761,7 +761,7 @@ export const TodayView: React.FC = () => {
                     onClick={(e) => handleToggleRecommendedBook(book, activeFeaturedAuthor.name, e)}
                     className={`w-full min-h-10 py-2 px-2.5 rounded-lg text-xs font-bold transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
                       isAdded
-                        ? 'bg-[#E9F5EE] text-[#155E43] hover:bg-rose-100 hover:text-rose-800 dark:bg-[#1B2E25] dark:text-[#8FD7B7] dark:hover:bg-rose-950/50 dark:hover:text-rose-200 border border-[#B0D6C0] dark:border-[#3B614F]'
+                        ? 'bg-[#EFF2F8] text-[#245390] hover:bg-rose-100 hover:text-rose-800 dark:bg-[#212B38] dark:text-[#B6CAE5] dark:hover:bg-rose-950/50 dark:hover:text-rose-200 border border-[#C2CEDF] dark:border-[#475B75]'
                         : 'bg-[#742C3C] hover:bg-[#5B2331] text-white'
                     }`}
                     title={isAdded ? 'Tıklayarak Kütüphaneden Çıkar' : 'Kütüphaneme Ekle'}
@@ -773,7 +773,7 @@ export const TodayView: React.FC = () => {
                       </>
                     ) : (
                       <>
-                        <Plus className="w-3.5 h-3.5 text-[#F6E2BA] shrink-0" />
+                        <Plus className="w-3.5 h-3.5 text-[#D9E5F6] shrink-0" />
                         <span className="truncate">Kütüphaneme Ekle</span>
                       </>
                     )}
@@ -794,7 +794,7 @@ export const TodayView: React.FC = () => {
               <CalendarIcon className="w-5 h-5 text-[#792237] dark:text-[#F2B5C1]" />
               <span>Okuma Takvimi ve Günlük Kayıtlar</span>
             </h3>
-            <span className="text-xs text-[#78635A] dark:text-[#BBA798]">Son 14 Gün</span>
+            <span className="text-xs text-[#78635A] dark:text-[#9EACBE]">Son 14 Gün</span>
           </div>
 
           <div className="flex gap-1.5 overflow-x-auto pb-2.5 pt-1 scrollbar-thin">
@@ -806,39 +806,39 @@ export const TodayView: React.FC = () => {
                   selectedCalendarDate === cd.date
                     ? 'bg-[#742C3C] text-white border-[#742C3C] shadow-sm'
                     : cd.pages > 0
-                    ? 'bg-[#742C3C]/10 text-[#742C3C] dark:bg-[#E6CA9C]/10 dark:text-[#E6CA9C] border-[#742C3C]/20 dark:border-[#E6CA9C]/20'
-                    : 'bg-[#F4ECE0]/70 dark:bg-[#2A2023] text-[#6B5A53] dark:text-[#BBA798] border-transparent hover:border-[#A78254]/25'
+                    ? 'bg-[#742C3C]/10 text-[#742C3C] dark:bg-[#BAD0EC]/10 dark:text-[#BAD0EC] border-[#742C3C]/20 dark:border-[#BAD0EC]/20'
+                    : 'bg-[#E7EEF6]/70 dark:bg-[#1F232C] text-[#6B5A53] dark:text-[#9EACBE] border-transparent hover:border-[#6C8BB2]/25'
                 }`}
               >
-                <span className="text-[10px] font-medium uppercase">{cd.dayName}</span>
+                <span className="text-[11px] font-medium uppercase">{cd.dayName}</span>
                 <span className="text-base font-bold my-1 tabular-nums">{cd.dayNum}</span>
-                <span className="text-[10px] font-semibold tabular-nums">{cd.pages > 0 ? `${cd.pages} syf` : '—'}</span>
+                <span className="text-[11px] font-semibold tabular-nums">{cd.pages > 0 ? `${cd.pages} syf` : '—'}</span>
               </button>
             ))}
           </div>
 
           {/* Details for Selected Date */}
-          <div className="mt-4 p-4 rounded-xl bg-[#F4ECE0]/70 dark:bg-[#2A2023] border border-[#A78254]/20 dark:border-[#C2A06E]/20">
+          <div className="mt-4 p-4 rounded-xl bg-[#E7EEF6]/70 dark:bg-[#1F232C] border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20">
             <div className="flex justify-between items-center mb-2">
-              <span className="text-xs font-semibold text-[#742C3C] dark:text-[#E6CA9C]">
+              <span className="text-xs font-semibold text-[#742C3C] dark:text-[#BAD0EC]">
                 {selectedCalendarDate === todayStr ? 'Bugünkü Okumalarınız' : `${selectedCalendarDate} Okuma Detayı`}
               </span>
-              <span className="text-xs font-bold text-[#742C3C] dark:text-[#E6CA9C] tabular-nums">
+              <span className="text-xs font-bold text-[#742C3C] dark:text-[#BAD0EC] tabular-nums">
                 Toplam: {selectedDateTotalPages} Sayfa
               </span>
             </div>
 
             {selectedDateSessions.length === 0 ? (
-              <p className="text-xs text-[#78635A] dark:text-[#BBA798] italic py-1.5">Bu tarihte henüz okuma kaydı bulunmuyor.</p>
+              <p className="text-xs text-[#78635A] dark:text-[#9EACBE] italic py-1.5">Bu tarihte henüz okuma kaydı bulunmuyor.</p>
             ) : (
               <div className="space-y-0.5">
                 {groupedSelectedDateSessions.map(sess => (
                   <div key={sess.bookId || sess.bookTitle} className="flex min-w-0 items-center justify-between gap-3 rounded-lg px-2.5 py-2.5 odd:bg-white/55 dark:odd:bg-black/10">
                     <div className="min-w-0">
                       <span className="block truncate font-serif-title text-sm font-medium">{sess.bookTitle}</span>
-                      {sess.entryCount > 1 && <span className="text-[10px] text-[#78635A] dark:text-[#BBA798]">{sess.entryCount} okuma kaydı birleştirildi</span>}
+                      {sess.entryCount > 1 && <span className="text-[11px] text-[#78635A] dark:text-[#9EACBE]">{sess.entryCount} okuma kaydı birleştirildi</span>}
                     </div>
-                    <span className="shrink-0 text-sm font-bold tabular-nums text-[#742C3C] dark:text-[#E6CA9C]">+{sess.pagesRead} sayfa</span>
+                    <span className="shrink-0 text-sm font-bold tabular-nums text-[#742C3C] dark:text-[#BAD0EC]">+{sess.pagesRead} sayfa</span>
                   </div>
                 ))}
               </div>
@@ -849,18 +849,18 @@ export const TodayView: React.FC = () => {
         {/* Key Statistics Summary */}
         <div data-color="gold" className="dk-color-panel rounded-[1.4rem] p-4 sm:p-6 border flex flex-col justify-between">
           <h3 className="font-serif-title font-bold text-lg flex items-center gap-2 mb-4">
-            <TrendingUp className="w-5 h-5 text-[#895513] dark:text-[#ECC682]" />
+            <TrendingUp className="w-5 h-5 text-[#2861AB] dark:text-[#B5CDEE]" />
             <span>Okuma İstatistikleri</span>
           </h3>
 
           <div className="space-y-3">
-            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/75 dark:bg-[#231C15]/80 border border-[#DFC186]/50 dark:border-[#675031]/60">
-              <div className="p-2.5 rounded-lg bg-[#8D5915] text-[#FFF8E8] shadow-xs">
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/75 dark:bg-[#171E26]/80 border border-[#AEC7E8]/50 dark:border-[#3B5578]/60">
+              <div className="p-2.5 rounded-lg bg-[#2A64B1] text-[#F6F9FC] shadow-xs">
                 <Award className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#78635A] dark:text-[#BBA798]">Tamamlanan Kitaplar</p>
-                <p className="text-xl font-bold font-serif-title tabular-nums text-[#512632] dark:text-[#F3E1D3]">{totalCompletedBooks} Eser</p>
+                <p className="text-xs font-semibold text-[#78635A] dark:text-[#9EACBE]">Tamamlanan Kitaplar</p>
+                <p className="text-xl font-bold font-serif-title tabular-nums text-[#512632] dark:text-[#DBE5F3]">{totalCompletedBooks} Eser</p>
               </div>
             </div>
 
@@ -869,18 +869,18 @@ export const TodayView: React.FC = () => {
                 <Layers className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#78635A] dark:text-[#BBA798]">Bu Hafta Okunan</p>
+                <p className="text-xs font-semibold text-[#78635A] dark:text-[#9EACBE]">Bu Hafta Okunan</p>
                 <p className="text-xl font-bold font-serif-title tabular-nums text-[#1B4D76] dark:text-[#9AC8EE]">{pagesThisWeek} Sayfa</p>
               </div>
             </div>
 
-            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/75 dark:bg-[#192620]/80 border border-[#B5D9C4]/60 dark:border-[#3B5F4E]/60">
-              <div className="p-2.5 rounded-lg bg-[#155E43] text-[#ECF8F2] shadow-xs">
+            <div className="flex items-center gap-3 p-3.5 rounded-xl bg-white/75 dark:bg-[#1D242C]/80 border border-[#C6D2E2]/60 dark:border-[#465971]/60">
+              <div className="p-2.5 rounded-lg bg-[#245390] text-[#F2F5FA] shadow-xs">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <div>
-                <p className="text-xs font-semibold text-[#78635A] dark:text-[#BBA798]">Hedef İlerleme Başarısı</p>
-                <p className="text-xl font-bold font-serif-title tabular-nums text-[#155E43] dark:text-[#8CD6B5]">%{totalPercentage}</p>
+                <p className="text-xs font-semibold text-[#78635A] dark:text-[#9EACBE]">Hedef İlerleme Başarısı</p>
+                <p className="text-xl font-bold font-serif-title tabular-nums text-[#245390] dark:text-[#B4C9E4]">%{totalPercentage}</p>
               </div>
             </div>
           </div>
@@ -890,11 +890,11 @@ export const TodayView: React.FC = () => {
       {/* Page Update Modal */}
       {selectedBookForUpdate && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-[#FFFCF6] dark:bg-[#221B1D] rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-[#A78254]/30 dark:border-[#C2A06E]/30">
-            <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#E6CA9C] mb-1">
+          <div className="bg-[#FBFCFE] dark:bg-[#191D25] rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-[#6C8BB2]/30 dark:border-[#8CA8CC]/30">
+            <h3 className="font-serif-title font-bold text-lg text-[#742C3C] dark:text-[#BAD0EC] mb-1">
               Sayfa İlerlemesini Güncelle
             </h3>
-            <p className="text-xs text-[#78635A] dark:text-[#BBA798] mb-4">{selectedBookForUpdate.title}</p>
+            <p className="text-xs text-[#78635A] dark:text-[#9EACBE] mb-4">{selectedBookForUpdate.title}</p>
 
             <form onSubmit={handleSavePageUpdate} className="space-y-4">
               <div>
@@ -905,7 +905,7 @@ export const TodayView: React.FC = () => {
                   max={selectedBookForUpdate.totalPages}
                   value={inputPage}
                   onChange={e => setInputPage(parseInt(e.target.value, 10) || 0)}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F4ECE0] dark:bg-[#2A2023] border border-[#A78254]/30 dark:border-[#C2A06E]/30 text-center font-bold text-lg tabular-nums focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
+                  className="w-full px-3 py-2 rounded-xl bg-[#E7EEF6] dark:bg-[#1F232C] border border-[#6C8BB2]/30 dark:border-[#8CA8CC]/30 text-center font-bold text-lg tabular-nums focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
                 />
               </div>
 
@@ -913,7 +913,7 @@ export const TodayView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSelectedBookForUpdate(null)}
-                  className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#F4ECE0] dark:bg-[#2E2427] text-[#5B4540] dark:text-[#EAD8C9] hover:bg-[#EAE0D0] dark:hover:bg-[#3A2D31]"
+                  className="flex-1 py-2.5 rounded-xl text-xs font-semibold bg-[#E7EEF6] dark:bg-[#222731] text-[#5B4540] dark:text-[#D0DCED] hover:bg-[#D9E2EE] dark:hover:bg-[#2B303E]"
                 >
                   İptal
                 </button>

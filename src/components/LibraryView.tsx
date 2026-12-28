@@ -16,9 +16,9 @@ import { isBookMissingCover } from '../lib/coverFetcher';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
 import { BookFileButton } from './BookFileButton';
 
-const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#742C3C] dark:focus-visible:outline-[#E6CA9C]';
-const secondary = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#742C3C]/20 px-2.5 text-xs font-semibold text-[#742C3C] hover:bg-[#742C3C]/5 dark:border-[#B79A63]/30 dark:text-[#E6CA9C] dark:hover:bg-white/5 sm:px-3';
-const field = 'min-h-11 min-w-0 w-full rounded-lg border border-[#742C3C]/20 bg-white px-2 text-sm dark:border-[#B79A63]/25 dark:bg-[#1E181B]';
+const focus = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#742C3C] dark:focus-visible:outline-[#BAD0EC]';
+const secondary = 'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-lg border border-[#742C3C]/20 px-2.5 text-xs font-semibold text-[#742C3C] hover:bg-[#742C3C]/5 dark:border-[#84A0C4]/30 dark:text-[#BAD0EC] dark:hover:bg-white/5 sm:px-3';
+const field = 'min-h-11 min-w-0 w-full rounded-lg border border-[#742C3C]/20 bg-white px-2 text-sm dark:border-[#84A0C4]/25 dark:bg-[#171A21]';
 const statuses: { value: BookStatus | 'all'; label: string }[] = [
   { value: 'all', label: 'Tümü' }, { value: 'reading', label: 'Okunuyor' }, { value: 'completed', label: 'Okundu' },
   { value: 'paused', label: 'Yarıda' }, { value: 'want_to_read', label: 'Okunacak' },
@@ -27,8 +27,8 @@ const statusLabel = (status: BookStatus) => statuses.find(option => option.value
 const statusTone = (status: BookStatus) => {
   switch (status) {
     case 'reading': return 'text-[#7B2338] dark:text-[#F2B5C1]';
-    case 'completed': return 'text-[#155E43] dark:text-[#8CD6B5]';
-    case 'paused': return 'text-[#895513] dark:text-[#ECC682]';
+    case 'completed': return 'text-[#245390] dark:text-[#B4C9E4]';
+    case 'paused': return 'text-[#2861AB] dark:text-[#B5CDEE]';
     default: return 'text-[#1C4E78] dark:text-[#9AC8EE]';
   }
 };
@@ -316,11 +316,11 @@ export const LibraryView: React.FC = () => {
 
   return (
     <div className="min-w-0 space-y-4 pb-12 sm:space-y-6">
-      <header className="dk-color-hero space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 sm:space-y-4 sm:p-5 dark:border-[#B79A63]/25 dark:bg-[#2A2023]">
+      <header className="dk-color-hero space-y-3 rounded-2xl border border-[#6C8BB2]/30 bg-[#F4F7FB] p-3 sm:space-y-4 sm:p-5 dark:border-[#84A0C4]/25 dark:bg-[#1F232C]">
         <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-3">
           <div className="min-w-0">
-            <h1 className="font-serif-title text-[1.7rem] font-bold leading-tight tracking-[-0.035em] text-[#6B2735] dark:text-[#F2DDBB] sm:text-4xl">Kütüphanem</h1>
-            <p className="mt-0.5 text-xs tabular-nums text-[#725F55] dark:text-[#C9B8AA]">{userBooks.length.toLocaleString('tr-TR')} kitap</p>
+            <h1 className="font-serif-title text-[1.7rem] font-bold leading-tight tracking-[-0.035em] text-[#6B2735] dark:text-[#D2E1F4] sm:text-4xl">Kütüphanem</h1>
+            <p className="mt-0.5 text-xs tabular-nums text-[#586474] dark:text-[#B0BCCC]">{userBooks.length.toLocaleString('tr-TR')} kitap</p>
           </div>
           <div className="dk-action-row flex shrink-0 items-center gap-1.5 sm:gap-2" aria-label="Kütüphane işlemleri">
             <button type="button" ref={managementButton} onClick={() => setShowManagement(value => !value)}
@@ -329,7 +329,7 @@ export const LibraryView: React.FC = () => {
             </button>
             <button type="button" onClick={() => setShowAddModal(true)} aria-label="Yeni kitap ekle" data-action-color="red"
               className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg bg-[#6B2735] px-2.5 text-xs font-semibold text-white hover:bg-[#54232C] sm:px-3 ${focus}`}>
-              <Plus aria-hidden="true" className="size-4 text-[#F0D6A4]" /> Ekle
+              <Plus aria-hidden="true" className="size-4 text-[#C9DBF2]" /> Ekle
             </button>
             <button type="button" onClick={() => setShowRemovedBooks(value => !value)} aria-expanded={showRemovedBooks} className={`${secondary} ${focus}`}>
               <Trash2 aria-hidden="true" className="size-4" /> Kaldırılanlar ({removedBooks.length})
@@ -338,45 +338,45 @@ export const LibraryView: React.FC = () => {
         </div>
         <div id="library-management-panel" hidden={!showManagement}
           onKeyDown={event => { if (event.key === 'Escape') { setShowManagement(false); managementButton.current?.focus(); } }}
-          className="rounded-xl border border-[#742C3C]/15 bg-white/60 p-2 dark:border-[#B79A63]/25 dark:bg-black/20">
+          className="rounded-xl border border-[#742C3C]/15 bg-white/60 p-2 dark:border-[#84A0C4]/25 dark:bg-black/20">
           <div className="dk-action-row grid grid-cols-2 gap-2">
             <button type="button" onClick={() => { setShowManagement(false); setShowCoverManager(true); }} data-action-color="gold" className={`${secondary} ${focus}`}>
               <ImageIcon aria-hidden="true" className="size-4" /> Kapak Paneli
             </button>
-            <button type="button" aria-expanded={showPhonePdfs} onClick={() => { setShowManagement(false); setShowPhonePdfs(value => !value); }} data-action-color="green" className={`${secondary} ${focus}`}>
+            <button type="button" aria-expanded={showPhonePdfs} onClick={() => { setShowManagement(false); setShowPhonePdfs(value => !value); }} data-action-color="blue" className={`${secondary} ${focus}`}>
               <Paperclip aria-hidden="true" className="size-4" /> Telefon PDF’leri
             </button>
           </div>
         </div>
         <div className="relative">
-          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#86675B] dark:text-[#D2B78E]" />
+          <Search aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-[#86675B] dark:text-[#A7BDDA]" />
           <input type="search" aria-label="Kütüphanede ara" placeholder="Kitap, yazar, kategori veya ISBN"
             value={searchQuery} onChange={event => setSearchQuery(event.target.value)}
-            className={`min-h-11 w-full rounded-lg border border-[#742C3C]/15 bg-white/80 pl-9 pr-3 text-base text-[#2D2425] placeholder:text-[#76655E] sm:text-sm dark:border-[#B79A63]/25 dark:bg-black/20 dark:text-[#F4E7DC] dark:placeholder:text-[#C2ADA1] ${focus}`} />
+            className={`min-h-11 w-full rounded-lg border border-[#742C3C]/15 bg-white/80 pl-9 pr-3 text-base text-[#222631] placeholder:text-[#76655E] sm:text-sm dark:border-[#84A0C4]/25 dark:bg-black/20 dark:text-[#E2EAF5] dark:placeholder:text-[#A5B2C3] ${focus}`} />
         </div>
       </header>
 
       {userBooks.length > 0 && (daysSinceBackup() ?? 99) >= 7 && (
-        <p role="note" className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs">{backupReminderText(daysSinceBackup())} Profil bölümündeki “Tam Yedek İndir” ile yedek alın.</p>
+        <p role="note" className="rounded-lg border border-sky-500/40 bg-sky-500/10 p-2.5 text-xs">{backupReminderText(daysSinceBackup())} Profil bölümündeki “Tam Yedek İndir” ile yedek alın.</p>
       )}
       {showPhonePdfs && <PhonePdfFolderPanel books={userBooks} onClose={() => setShowPhonePdfs(false)} />}
 
       {showRemovedBooks && (
-        <section aria-label="Kaldırılan kitaplar" className="space-y-3 rounded-2xl border border-[#A78254]/30 bg-[#FCF6EC] p-3 dark:border-[#B79A63]/25 dark:bg-[#251D20]">
+        <section aria-label="Kaldırılan kitaplar" className="space-y-3 rounded-2xl border border-[#6C8BB2]/30 bg-[#F4F7FB] p-3 dark:border-[#84A0C4]/25 dark:bg-[#1B1F28]">
           <div className="flex items-center justify-between gap-2">
-            <div><h2 className="font-serif-title text-lg font-bold text-[#6B2735] dark:text-[#F2DDBB]">Kaldırılanlar</h2>
-              <p className="text-xs text-[#725F55] dark:text-[#C9B8AA]">Kitaplar kapakları ve PDF/EPUB dosyalarıyla saklanır.</p></div>
+            <div><h2 className="font-serif-title text-lg font-bold text-[#6B2735] dark:text-[#D2E1F4]">Kaldırılanlar</h2>
+              <p className="text-xs text-[#586474] dark:text-[#B0BCCC]">Kitaplar kapakları ve PDF/EPUB dosyalarıyla saklanır.</p></div>
             <button type="button" onClick={() => setShowRemovedBooks(false)} aria-label="Kaldırılanlar bölümünü kapat" className={secondary}><X className="size-4" /></button>
           </div>
-          {removedBooks.length === 0 ? <p className="rounded-xl bg-white/70 p-4 text-center text-sm text-[#725F55] dark:bg-black/20 dark:text-[#C9B8AA]">Henüz kaldırılmış kitap yok.</p> : (
+          {removedBooks.length === 0 ? <p className="rounded-xl bg-white/70 p-4 text-center text-sm text-[#586474] dark:bg-black/20 dark:text-[#B0BCCC]">Henüz kaldırılmış kitap yok.</p> : (
             <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              {removedBooks.map(book => <li key={book.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-[#A78254]/20 bg-white/70 p-2 dark:border-[#B79A63]/20 dark:bg-black/20">
-                <span className="h-20 w-14 shrink-0 overflow-hidden rounded-md bg-[#ECDDCF] dark:bg-[#382A2E]">
+              {removedBooks.map(book => <li key={book.id} className="flex min-w-0 items-center gap-3 rounded-xl border border-[#6C8BB2]/20 bg-white/70 p-2 dark:border-[#84A0C4]/20 dark:bg-black/20">
+                <span className="h-20 w-14 shrink-0 overflow-hidden rounded-md bg-[#D6E1EF] dark:bg-[#282E3A]">
                   <BookCoverImage src={book.coverUrl} alt={book.title} title={book.title} author={book.author} category={book.category} compact />
                 </span>
-                <div className="min-w-0 flex-1"><p className="line-clamp-2 font-serif-title text-sm font-bold text-[#402A2D] dark:text-[#F4E2D0]">{book.title}</p>
-                  <p className="truncate text-xs text-[#78635A] dark:text-[#BBA798]">{book.author}</p>
-                  <p className="mt-1 text-[11px] text-[#78635A] dark:text-[#BBA798]">{book.fileType ? book.fileType.toUpperCase() + ' dosyası saklandı' : 'Dosya eki yok'}</p>
+                <div className="min-w-0 flex-1"><p className="line-clamp-2 font-serif-title text-sm font-bold text-[#29303F] dark:text-[#DCE6F3]">{book.title}</p>
+                  <p className="truncate text-xs text-[#78635A] dark:text-[#9EACBE]">{book.author}</p>
+                  <p className="mt-1 text-[11px] text-[#78635A] dark:text-[#9EACBE]">{book.fileType ? book.fileType.toUpperCase() + ' dosyası saklandı' : 'Dosya eki yok'}</p>
                   <div className="mt-2 flex flex-wrap gap-1.5">
                     <button type="button" onClick={() => restoreBookToLibrary(book.id)} className="inline-flex min-h-9 items-center gap-1 rounded-lg bg-[#6B2735] px-2.5 text-xs font-semibold text-white"><RotateCcw className="size-3.5" /> Geri Yükle</button>
                     <button type="button" onClick={() => { if (window.confirm('Bu kitabı ve saklanan PDF/kapak dosyalarını kalıcı olarak silmek istiyor musunuz?')) void permanentlyDeleteRemovedBook(book.id); }} className="inline-flex min-h-9 items-center gap-1 rounded-lg border border-rose-700/25 px-2.5 text-xs font-semibold text-rose-800 dark:text-rose-200"><Trash2 className="size-3.5" /> Kalıcı Sil</button>
@@ -395,14 +395,14 @@ export const LibraryView: React.FC = () => {
           {statuses.map(({ value, label }) => (
             <button type="button" key={value} data-color={value === 'reading' ? 'blue' : value === 'completed' ? 'green' : value === 'paused' ? 'gold' : 'rose'} aria-pressed={activeStatusTab === value} onClick={() => setActiveStatusTab(value)}
               className={`dk-color-choice flex min-h-12 w-full min-w-0 items-center justify-center gap-2 rounded-xl border px-2.5 text-center text-xs font-semibold leading-tight transition-colors last:col-span-2 last:w-1/2 last:justify-self-start sm:last:col-span-1 sm:last:w-full ${focus} ${activeStatusTab === value
-                ? 'border-[#6B2735] bg-[#6B2735] text-white shadow-sm dark:border-[#E6CA9C]/30'
-                : 'border-[#742C3C]/15 bg-[#FCF6EC] text-[#5C3D43] hover:border-[#742C3C]/35 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:text-[#EAD8C9]'}`}>
+                ? 'border-[#6B2735] bg-[#6B2735] text-white shadow-sm dark:border-[#BAD0EC]/30'
+                : 'border-[#742C3C]/15 bg-[#F4F7FB] text-[#5C3D43] hover:border-[#742C3C]/35 dark:border-[#84A0C4]/25 dark:bg-[#1B1F28] dark:text-[#D0DCED]'}`}>
               <span>{label}</span><span className="tabular-nums opacity-90">{counts[value]}</span>
             </button>
           ))}
         </div>
         <div className="mt-3 flex flex-col items-stretch gap-2.5 sm:mt-4 sm:flex-row sm:items-center sm:justify-between">
-          <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#D6C1B2]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
+          <p aria-live="polite" className="text-xs font-medium tabular-nums text-[#745E57] dark:text-[#B8C6D8]">{filteredBooks.length.toLocaleString('tr-TR')} sonuç</p>
           <div className="dk-action-row flex items-center justify-between gap-3">
             <div className="dk-library-view-toggle inline-flex shrink-0 items-center gap-1 rounded-xl border border-[#B9D0E5] bg-[#EAF2FA] p-1.5 dark:border-[#496985] dark:bg-[#233B52]" aria-label="Görünüm">
               {([{ value: 'shelf', label: 'Raf görünümü', Icon: Grid }, { value: 'list', label: 'Liste görünümü', Icon: List }] as const).map(({ value, label, Icon }) => (
@@ -417,7 +417,7 @@ export const LibraryView: React.FC = () => {
             </button>
           </div>
         </div>
-        <div id="library-extra-filters" hidden={!showFilters} className="rounded-xl border border-[#742C3C]/15 bg-[#FCF6EC] p-3 dark:border-[#B79A63]/25 dark:bg-[#251D20]">
+        <div id="library-extra-filters" hidden={!showFilters} className="rounded-xl border border-[#742C3C]/15 bg-[#F4F7FB] p-3 dark:border-[#84A0C4]/25 dark:bg-[#1B1F28]">
           <label className="mb-2 flex min-h-10 items-center gap-2 text-xs font-semibold">
             <input type="checkbox" checked={onlyWaitingCovers} onChange={event => setOnlyWaitingCovers(event.target.checked)} className="size-4 accent-[#742C3C]" />
             Yalnızca kapağı eksik olanlar
@@ -444,7 +444,7 @@ export const LibraryView: React.FC = () => {
             </label>
           </div>
           {activeFilters > 0 && <button type="button" onClick={() => { setSelectedCategory('all'); setSelectedTag('all'); setSortBy('recent'); setOnlyWaitingCovers(false); }}
-            className={`mt-2 min-h-11 rounded-lg px-2 text-xs font-semibold text-[#742C3C] underline dark:text-[#E6CA9C] ${focus}`}>Filtreleri temizle</button>}
+            className={`mt-2 min-h-11 rounded-lg px-2 text-xs font-semibold text-[#742C3C] underline dark:text-[#BAD0EC] ${focus}`}>Filtreleri temizle</button>}
         </div>
       </section>
 
@@ -464,24 +464,24 @@ export const LibraryView: React.FC = () => {
           {visibleBooks.map(book => {
             const progress = Math.min(100, Math.max(0, Math.round(100 * book.currentPage / (book.totalPages || 1))));
             return (
-              <li key={book.id} className="group relative flex min-w-0 flex-col rounded-xl border border-[#A78254]/20 bg-[#FCF6EC] p-1.5 shadow-[0_2px_7px_#492c2410] hover:border-[#A78254]/45 sm:p-2 dark:border-[#B79A63]/25 dark:bg-[#251D20] dark:hover:border-[#B79A63]/45">
+              <li key={book.id} className="group relative flex min-w-0 flex-col rounded-xl border border-[#6C8BB2]/20 bg-[#F4F7FB] p-1.5 shadow-[0_2px_7px_#492c2410] hover:border-[#6C8BB2]/45 sm:p-2 dark:border-[#84A0C4]/25 dark:bg-[#1B1F28] dark:hover:border-[#84A0C4]/45">
                 <button type="button" onClick={() => setSelectedBookForDetail(book)} aria-label={`${book.title}, ${book.author} – ayrıntılar`}
                   className={`flex w-full min-w-0 flex-col rounded-lg text-left ${focus}`}>
-                  <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-md bg-[#ECDDCF] dark:bg-[#382A2E]">
+                  <span className="relative block aspect-[2/3] w-full overflow-hidden rounded-md bg-[#D6E1EF] dark:bg-[#282E3A]">
                     <BookCoverImage deferLoad src={shelfCoverSource(book)} alt="" title={book.title} author={book.author} category={book.category}
                       onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)}
                       isMultiVolume={book.isMultiVolume} volumeNumber={book.volumeNumber}
                       progressPercent={progress} isCompleted={book.status === 'completed' || progress >= 100} />
                   </span>
                   <span className="mt-2 flex w-full flex-1 flex-col min-w-0 px-1 pb-0.5">
-                    <span className="line-clamp-2 block h-[2.5em] break-words font-serif-title text-sm font-bold leading-tight text-[#402A2D] dark:text-[#F4E2D0] sm:text-base" title={book.title}>{book.title}</span>
-                    <span className="mt-0.5 block truncate text-xs text-[#6E5A53] dark:text-[#CCB5A5]" title={book.author}>{book.author}</span>
+                    <span className="line-clamp-2 block h-[2.5em] break-words font-serif-title text-sm font-bold leading-tight text-[#29303F] dark:text-[#DCE6F3] sm:text-base" title={book.title}>{book.title}</span>
+                    <span className="mt-0.5 block truncate text-xs text-[#6E5A53] dark:text-[#ACBBCE]" title={book.author}>{book.author}</span>
                     <span className="mt-auto pt-2 flex w-full min-w-0 items-center justify-between gap-1.5 text-[11px]">
                       <span className={`truncate font-semibold ${statusTone(book.status)}`}>{statusLabel(book.status)}</span>
-                      {progress > 0 && <span className="shrink-0 font-semibold tabular-nums text-[#6E5751] dark:text-[#D8C1A9]">%{progress}</span>}
+                      {progress > 0 && <span className="shrink-0 font-semibold tabular-nums text-[#6E5751] dark:text-[#B6C6DC]">%{progress}</span>}
                     </span>
-                    <span className="mt-1.5 block w-full h-1 overflow-hidden rounded-full bg-[#742C3C]/12 dark:bg-[#E6CA9C]/16" aria-hidden="true">
-                      <span className="block h-full bg-gradient-to-r from-[#742C3C] to-[#C88E32] dark:from-[#C2A06E] dark:to-[#E8C693]" style={{ width: `${progress}%` }} />
+                    <span className="mt-1.5 block w-full h-1 overflow-hidden rounded-full bg-[#742C3C]/12 dark:bg-[#BAD0EC]/16" aria-hidden="true">
+                      <span className="block h-full bg-gradient-to-r from-[#742C3C] to-[#6E9CD7] dark:from-[#8CA8CC] dark:to-[#B5CDED]" style={{ width: `${progress}%` }} />
                     </span>
                   </span>
                 </button>
@@ -492,9 +492,9 @@ export const LibraryView: React.FC = () => {
         </ul>
       ) : (
         /* DETAILED LIST VIEW (Mobile Card Stack + Desktop Table) */
-        <div className="bg-[#FFFCF6] dark:bg-[#221B1D] rounded-2xl overflow-hidden shadow-sm border border-[#A78254]/25 dark:border-[#C2A06E]/25">
+        <div className="bg-[#FBFCFE] dark:bg-[#191D25] rounded-2xl overflow-hidden shadow-sm border border-[#6C8BB2]/25 dark:border-[#8CA8CC]/25">
           {/* Mobile List Cards */}
-          <div className="md:hidden divide-y divide-[#A78254]/20 dark:divide-[#C2A06E]/20">
+          <div className="md:hidden divide-y divide-[#6C8BB2]/20 dark:divide-[#8CA8CC]/20">
             {visibleBooks.map(book => {
               const bookProg = Math.min(100, Math.max(0, Math.round((book.currentPage / Math.max(1, book.totalPages)) * 100)));
               return (
@@ -504,23 +504,23 @@ export const LibraryView: React.FC = () => {
                     onClick={() => setSelectedBookForDetail(book)}
                     className={`flex min-w-0 flex-1 items-center gap-3 text-left ${focus}`}
                   >
-                    <span className="block w-11 h-16 overflow-hidden rounded-md bg-[#ECDDCF] shrink-0 dark:bg-[#382A2E]">
+                    <span className="block w-11 h-16 overflow-hidden rounded-md bg-[#D6E1EF] shrink-0 dark:bg-[#282E3A]">
                       <BookCoverImage deferLoad src={shelfCoverSource(book)} alt="" title={book.title} category={book.category}
                         onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)} compact />
                     </span>
                     <div className="min-w-0 flex-1 space-y-1">
-                      <p className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] truncate">
+                      <p className="font-serif-title font-bold text-sm text-[#1C2029] dark:text-[#E4EBF6] truncate">
                         {book.title}
                       </p>
-                      <p className="text-xs text-[#78635A] dark:text-[#BBA798] truncate">
+                      <p className="text-xs text-[#78635A] dark:text-[#9EACBE] truncate">
                         {book.author}{book.isMultiVolume ? ` · Cilt ${book.volumeNumber}` : ''}
                       </p>
                       <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
                         <span className={statusTone(book.status)}>{statusLabel(book.status)}</span>
-                        <span className="tabular-nums text-[#78635A] dark:text-[#BBA798]">{book.currentPage}/{book.totalPages} (%{bookProg})</span>
+                        <span className="tabular-nums text-[#78635A] dark:text-[#9EACBE]">{book.currentPage}/{book.totalPages} (%{bookProg})</span>
                       </div>
-                      <div className="w-full bg-[#EAE0D0] dark:bg-[#382A2E] h-1 rounded-full overflow-hidden">
-                        <div className="bg-gradient-to-r from-[#742C3C] to-[#C88E32] h-full" style={{ width: `${bookProg}%` }} />
+                      <div className="w-full bg-[#D9E2EE] dark:bg-[#282E3A] h-1 rounded-full overflow-hidden">
+                        <div className="bg-gradient-to-r from-[#742C3C] to-[#6E9CD7] h-full" style={{ width: `${bookProg}%` }} />
                       </div>
                     </div>
                   </button>
@@ -538,7 +538,7 @@ export const LibraryView: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setSelectedBookForDetail(book)}
-                      className="grid size-9 place-items-center rounded-lg border border-[#A78254]/30 dark:border-[#C2A06E]/30 text-[#742C3C] dark:text-[#E6CA9C]"
+                      className="grid size-9 place-items-center rounded-lg border border-[#6C8BB2]/30 dark:border-[#8CA8CC]/30 text-[#742C3C] dark:text-[#BAD0EC]"
                       aria-label={`${book.title} ayrıntılar`}
                       title="Detaylar"
                     >
@@ -553,7 +553,7 @@ export const LibraryView: React.FC = () => {
           {/* Desktop List Table */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-[#F4ECE0] dark:bg-[#2A2023] border-b border-[#A78254]/20 dark:border-[#C2A06E]/20 font-serif-title text-[#512632] dark:text-[#F2DDBB] font-bold uppercase tracking-wider">
+              <thead className="bg-[#E7EEF6] dark:bg-[#1F232C] border-b border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 font-serif-title text-[#512632] dark:text-[#D2E1F4] font-bold uppercase tracking-wider">
                 <tr>
                   <th className="px-4 py-3">Kitap &amp; Yazar</th>
                   <th className="px-4 py-3">Kategori</th>
@@ -563,30 +563,30 @@ export const LibraryView: React.FC = () => {
                   <th className="px-4 py-3 text-right">İşlemler</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#A78254]/15 dark:divide-[#C2A06E]/15">
+              <tbody className="divide-y divide-[#6C8BB2]/15 dark:divide-[#8CA8CC]/15">
                 {visibleBooks.map(book => {
                   const bookProg = Math.min(100, Math.max(0, Math.round((book.currentPage / Math.max(1, book.totalPages)) * 100)));
                   return (
-                    <tr key={book.id} className="hover:bg-[#F4ECE0]/50 dark:hover:bg-white/5 transition-colors">
+                    <tr key={book.id} className="hover:bg-[#E7EEF6]/50 dark:hover:bg-white/5 transition-colors">
                       <td className="px-4 py-3">
                         <button type="button" onClick={() => setSelectedBookForDetail(book)}
                           className={`group flex min-h-11 items-center gap-3 rounded-lg text-left ${focus}`}
                         >
-                          <span className="block w-9 h-12 overflow-hidden rounded bg-[#ECDDCF] shrink-0 dark:bg-[#382A2E]">
+                          <span className="block w-9 h-12 overflow-hidden rounded bg-[#D6E1EF] shrink-0 dark:bg-[#282E3A]">
                             <BookCoverImage deferLoad src={shelfCoverSource(book)} alt="" title={book.title} category={book.category}
                               onCoverLoadResult={ok => recordCoverLoad(book.id, book.coverUrl, ok)} compact />
                           </span>
                           <div>
-                            <p className="font-serif-title font-bold text-sm text-[#261E20] dark:text-[#F4E9DD] group-hover:text-[#742C3C] dark:group-hover:text-[#E6CA9C]">
+                            <p className="font-serif-title font-bold text-sm text-[#1C2029] dark:text-[#E4EBF6] group-hover:text-[#742C3C] dark:group-hover:text-[#BAD0EC]">
                               {book.title}
                             </p>
-                            <p className="text-[11px] text-[#78635A] dark:text-[#BBA798]">{book.author} {book.isMultiVolume && `(Cilt ${book.volumeNumber})`}</p>
-                            {booksWithoutRealCovers.has(book.id) && <span className="text-[11px] font-semibold text-[#742C3C] dark:text-[#E6CA9C]">Kapak bekleniyor</span>}
+                            <p className="text-[11px] text-[#78635A] dark:text-[#9EACBE]">{book.author} {book.isMultiVolume && `(Cilt ${book.volumeNumber})`}</p>
+                            {booksWithoutRealCovers.has(book.id) && <span className="text-[11px] font-semibold text-[#742C3C] dark:text-[#BAD0EC]">Kapak bekleniyor</span>}
                           </div>
                         </button>
                       </td>
 
-                      <td className="px-4 py-3 text-[#5E4A45] dark:text-[#D4C3B4] font-medium">
+                      <td className="px-4 py-3 text-[#5E4A45] dark:text-[#BBC7D7] font-medium">
                         {book.category}
                       </td>
 
@@ -598,12 +598,12 @@ export const LibraryView: React.FC = () => {
 
                       <td className="px-4 py-3">
                         <div className="w-28 space-y-1">
-                          <div className="flex justify-between text-[10px] font-semibold tabular-nums">
+                          <div className="flex justify-between text-[11px] font-semibold tabular-nums">
                             <span>{book.currentPage}/{book.totalPages}</span>
                             <span>%{bookProg}</span>
                           </div>
-                          <div className="w-full bg-[#EAE0D0] dark:bg-[#382A2E] h-1.5 rounded-full overflow-hidden">
-                            <div className="bg-gradient-to-r from-[#742C3C] to-[#C88E32] h-full" style={{ width: `${bookProg}%` }} />
+                          <div className="w-full bg-[#D9E2EE] dark:bg-[#282E3A] h-1.5 rounded-full overflow-hidden">
+                            <div className="bg-gradient-to-r from-[#742C3C] to-[#6E9CD7] h-full" style={{ width: `${bookProg}%` }} />
                           </div>
                         </div>
                       </td>
@@ -622,7 +622,7 @@ export const LibraryView: React.FC = () => {
                         </button>
                         <button
                           onClick={() => setSelectedBookForDetail(book)}
-                          className="p-2 rounded-lg border border-[#A78254]/30 dark:border-[#C2A06E]/30 hover:bg-[#F4ECE0] dark:hover:bg-white/10"
+                          className="p-2 rounded-lg border border-[#6C8BB2]/30 dark:border-[#8CA8CC]/30 hover:bg-[#E7EEF6] dark:hover:bg-white/10"
                           title="Detaylar"
                         >
                           <Eye className="w-3.5 h-3.5" />
@@ -648,9 +648,9 @@ export const LibraryView: React.FC = () => {
       {/* ADD BOOK MODAL */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
-          <div className="bg-[#FFFCF6] dark:bg-[#221B1D] rounded-3xl p-6 md:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#A78254]/30 dark:border-[#C2A06E]/30 animate-in zoom-in-95 duration-150">
+          <div className="bg-[#FBFCFE] dark:bg-[#191D25] rounded-3xl p-6 md:p-8 max-w-lg w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-[#6C8BB2]/30 dark:border-[#8CA8CC]/30 animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#E6CA9C]">
+              <h3 className="font-serif-title font-bold text-xl text-[#742C3C] dark:text-[#BAD0EC]">
                 Kütüphaneye Manuel Kitap Ekle
               </h3>
               <button onClick={() => setShowAddModal(false)} className="p-1 rounded hover:bg-black/5">
@@ -659,7 +659,7 @@ export const LibraryView: React.FC = () => {
             </div>
 
             {duplicateWarning && (
-              <div className="p-3 mb-4 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-300 text-xs flex items-center gap-2 border border-amber-500/20">
+              <div className="p-3 mb-4 rounded-xl bg-sky-500/10 text-blue-700 dark:text-sky-300 text-xs flex items-center gap-2 border border-sky-500/20">
                 <AlertTriangle className="w-4 h-4 shrink-0" />
                 <span>{duplicateWarning}</span>
               </div>
@@ -680,11 +680,11 @@ export const LibraryView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => void handleIsbnLookup()}
-                  className="px-3 py-2 rounded-xl bg-[#B79A63] text-slate-900 font-semibold"
+                  className="px-3 py-2 rounded-xl bg-[#84A0C4] text-slate-900 font-semibold"
                 >
                   Ara
                 </button>
-                <label className="px-3 py-2 rounded-xl border border-[#B79A63] font-semibold cursor-pointer">
+                <label className="px-3 py-2 rounded-xl border border-[#84A0C4] font-semibold cursor-pointer">
                   Barkod
                   <input type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Barkod fotoğrafı çek" onChange={handleBarcodePhoto} />
                 </label>
@@ -779,7 +779,7 @@ export const LibraryView: React.FC = () => {
               </div>
 
               {newBook.isMultiVolume && (
-                <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-[#F8F5EF] dark:bg-[#141414]">
+                <div className="grid grid-cols-2 gap-3 p-3 rounded-xl bg-[#F3F6FA] dark:bg-[#141414]">
                   <div>
                     <label className="block font-medium mb-1">Cilt Numarası</label>
                     <input 
@@ -807,7 +807,7 @@ export const LibraryView: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="flex-1 py-2.5 rounded-xl font-semibold bg-[#F4ECE0] dark:bg-[#2E2427] text-[#5B4540] dark:text-[#EAD8C9] hover:bg-[#EAE0D0]"
+                  className="flex-1 py-2.5 rounded-xl font-semibold bg-[#E7EEF6] dark:bg-[#222731] text-[#5B4540] dark:text-[#D0DCED] hover:bg-[#D9E2EE]"
                 >
                   İptal
                 </button>

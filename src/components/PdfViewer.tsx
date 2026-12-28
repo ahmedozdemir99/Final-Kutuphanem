@@ -497,12 +497,12 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
   const getContainerBg = () => {
     if (readerTheme === 'dark') {
-      return 'bg-[#0F1412] text-[#E0E7E5]';
+      return 'bg-[#111316] text-[#E3E6E9]';
     }
     if (readerTheme === 'sepia') {
-      return 'bg-[#EFE8D8] text-[#3D332A]';
+      return 'bg-[#E2E9F3] text-[#2D3540]';
     }
-    return 'bg-[#F5F2EB] text-slate-800';
+    return 'bg-[#EFF3F7] text-slate-800';
   };
 
   if (error || passwordRequest) {
@@ -561,7 +561,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       {/* Loading Overlay */}
       {loading && (
         <div className="absolute inset-0 z-20 bg-white/60 dark:bg-black/60 backdrop-blur-xs flex flex-col items-center justify-center gap-3">
-          <Loader2 className="w-8 h-8 text-[#742C3C] dark:text-[#B79A63] animate-spin" />
+          <Loader2 className="w-8 h-8 text-[#742C3C] dark:text-[#84A0C4] animate-spin" />
           <span className="text-xs font-semibold text-slate-700 dark:text-slate-200">
             Sayfa {pageNumber} Yükleniyor (%{Math.round(zoomScale * 100)})...
           </span>
@@ -571,11 +571,11 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
       {toolbarHost && !isFullScreenMode && createPortal(<>
         <button type="button" aria-label="PDF araçları" aria-expanded={showTools} title="PDF araçları"
           onClick={() => { setShowSearch(false); setShowTools(value => !value); }}
-          className="grid size-10 shrink-0 place-items-center rounded-lg text-[#742C3C] hover:bg-[#742C3C]/10 dark:text-[#E6CA9C]">
+          className="grid size-10 shrink-0 place-items-center rounded-lg text-[#742C3C] hover:bg-[#742C3C]/10 dark:text-[#BAD0EC]">
           <SlidersHorizontal className="size-4" />
         </button>
         {showTools && <div aria-label="PDF araç seçenekleri"
-          className="absolute inset-x-0 top-full z-30 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-y border-[#742C3C]/20 bg-[#FFFCF6] px-3 py-2 text-xs shadow-md dark:bg-[#242024]">
+          className="absolute inset-x-0 top-full z-30 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 border-y border-[#742C3C]/20 bg-[#FBFCFE] px-3 py-2 text-xs shadow-md dark:bg-[#242024]">
           {/* Mobile-friendly page fitting controls */}
           {pageSize && containerRef.current && (
             <>
@@ -584,7 +584,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
                 const availableWidth = Math.max(120, containerRef.current!.clientWidth - 24);
                 onZoomChange?.(Math.max(15, Math.min(350, Math.floor(availableWidth / baseWidth * 100))));
                 setShowTools(false);
-              }} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#742C3C]/10 px-3 font-bold text-[#742C3C] dark:text-[#E6CA9C]">
+              }} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#742C3C]/10 px-3 font-bold text-[#742C3C] dark:text-[#BAD0EC]">
                 <Move className="size-3.5" /> Genişliğe Sığdır
               </button>
               <button type="button" onClick={() => {
@@ -595,7 +595,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
                 const fit = Math.min(availableWidth / baseWidth, availableHeight / baseHeight) * 100;
                 onZoomChange?.(Math.max(15, Math.min(350, Math.floor(fit))));
                 setShowTools(false);
-              }} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#742C3C]/10 px-3 font-bold text-[#742C3C] dark:text-[#E6CA9C]">
+              }} className="inline-flex min-h-9 items-center gap-1 rounded-full bg-[#742C3C]/10 px-3 font-bold text-[#742C3C] dark:text-[#BAD0EC]">
                 <Maximize2 className="size-3.5" /> Sayfaya Sığdır
               </button>
             </>
@@ -608,7 +608,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
               className="flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-[#742C3C] hover:bg-[#5a222f] text-white shadow-xs transition-all active:scale-95"
               title="Tam Ekran Okuma Modu (F tuşu veya Çift Tıklama)"
             >
-              <Maximize2 className="w-3.5 h-3.5 text-amber-300" />
+              <Maximize2 className="w-3.5 h-3.5 text-sky-300" />
               <span>Tam Ekran Okuma</span>
             </button>
           )}
@@ -618,7 +618,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
               onClick={() => setInvertNightFilter(prev => !prev)}
               className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold transition-all ${
                 invertNightFilter 
-                  ? 'bg-amber-400 text-slate-950 shadow-xs' 
+                  ? 'bg-sky-400 text-slate-950 shadow-xs' 
                   : 'bg-white/10 text-white/70 hover:text-white'
               }`}
               title="Gece Filtresi (Sayfayı Karartıp Yazıları Aydınlatır)"
@@ -664,7 +664,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
 
         </div>}
       {showSearch && onGoToPage && (
-        <section aria-label="PDF metin arama" className="absolute inset-x-2 top-full z-30 mx-auto w-auto max-w-xl rounded-b-xl border border-[#742C3C]/20 bg-[#FFFCF6] p-3 shadow-lg dark:bg-[#242024]">
+        <section aria-label="PDF metin arama" className="absolute inset-x-2 top-full z-30 mx-auto w-auto max-w-xl rounded-b-xl border border-[#742C3C]/20 bg-[#FBFCFE] p-3 shadow-lg dark:bg-[#242024]">
           <form onSubmit={findInPdf} className="flex gap-2">
             <input type="search" value={query} onChange={event => {
               searchGeneration.current++;
@@ -719,7 +719,7 @@ export const PdfViewer: React.FC<PdfViewerProps> = ({
         {/* Extracted Text Layer for Copying & Selecting */}
         {showTextLayer && extractedText && (
           <div className="w-full max-w-3xl mt-6 p-4 md:p-6 bg-white dark:bg-[#1A1A1A] rounded-2xl border border-black/10 dark:border-white/10 space-y-2 select-text font-serif text-xs md:text-sm leading-relaxed shadow-lg">
-            <div className="flex justify-between items-center text-[11px] font-bold text-[#742C3C] dark:text-[#B79A63] border-b border-black/5 dark:border-white/5 pb-2 select-none">
+            <div className="flex justify-between items-center text-[11px] font-bold text-[#742C3C] dark:text-[#84A0C4] border-b border-black/5 dark:border-white/5 pb-2 select-none">
               <span className="flex items-center gap-1.5">
                 <FileText className="w-4 h-4" />
                 <span>PDF Seçilebilir Metin Katmanı (Metin Seç & Alıntı Yap)</span>
