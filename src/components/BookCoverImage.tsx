@@ -53,7 +53,9 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
   const [verifiedBookCover, setVerifiedBookCover] = useState<string>();
   const [failedSource, setFailedSource] = useState<string>();
   const baseImageSource = resolveCoverImageSource(src);
-  const imageSource = verifiedBookCover || baseImageSource;
+  // Category stock photos must never replace a real or designed book cover.
+  const isGenericCategoryImage = !!baseImageSource && baseImageSource.includes('images.unsplash.com');
+  const imageSource = verifiedBookCover || (!isGenericCategoryImage ? baseImageSource : undefined);
   const isLoaded = !!imageSource && loadedSource === imageSource && failedSource !== imageSource;
 
   // Category stock images are placeholders, not book covers. Search reliable catalogues
@@ -84,6 +86,8 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
 
   const colors = CATEGORY_COLORS[category] || CATEGORY_COLORS["Edebiyat"];
 
+  // Keep a designed, title-bearing cover visible until a verified real cover loads.
+  // This also guarantees a useful cover when external catalogue APIs are unavailable.
   const showPlaceholder = !isLoaded;
   const placeholderContent = showPlaceholder && compact ? (
     <div aria-hidden="true" className={`h-full w-full bg-gradient-to-br ${colors.bg}`} />
@@ -106,11 +110,11 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
 
       {/* Center Title & Author */}
       <div className="relative z-10 my-auto text-center px-1">
-        <h4 className="font-serif-title font-bold text-xs leading-tight text-white line-clamp-3 mb-1 drop-shadow-sm">
+        <h4 className="font-serif-title font-bold text-sm sm:text-base leading-snug text-white line-clamp-4 mb-2 drop-shadow-sm">
           {title}
         </h4>
         {author && (
-          <p className="text-[10px] font-medium opacity-85 line-clamp-1" style={{ color: colors.accent }}>
+          <p className="text-[10px] sm:text-xs font-semibold opacity-95 line-clamp-2" style={{ color: colors.accent }}>
             {author}
           </p>
         )}
@@ -118,7 +122,7 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
 
       {/* Bottom Emblem */}
       <div className="relative z-10 flex items-center justify-between border-t border-white/10 pt-1.5 text-[8px] opacity-60 text-white">
-        <span>KAPAK BEKLENİYOR</span>
+        <span>ESER KAPAĞI</span>
         <span className="font-bold">✦</span>
       </div>
     </div>
