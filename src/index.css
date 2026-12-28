@@ -1785,3 +1785,114 @@ html {
   color: #FFFFFF !important;
   border-color: #9D304B !important;
 }
+
+
+/* Daylight preview match: clean white glass, pale-blue surfaces, navy typography and burgundy controls. */
+:root {
+  --dk-canvas: #EAF4FF;
+  --dk-surface: #FFFFFF;
+  --dk-paper: #EAF4FF;
+  --dk-line: #A9C9EC;
+  --dk-ink: #0D1B3A;
+  --dk-muted: #334766;
+  --dk-accent: #8D1036;
+  --dk-accent-hover: #710C2B;
+  --dk-accent-soft: #DDEEFF;
+  --dk-brass: #1C5B83;
+  --dk-focus: #559BE5;
+  --dk-elevation: 0 5px 18px rgb(31 86 145 / 10%);
+}
+html:not(.dark) #root .dk-editorial {
+  background: linear-gradient(180deg,#E7F2FF 0%,#F8FBFF 48%,#EAF4FF 100%) !important;
+  color: #0D1B3A !important;
+}
+html:not(.dark) #root .dk-editorial .dk-topbar,
+html:not(.dark) #root .dk-editorial .dk-mobile-nav {
+  background: rgba(255,255,255,.96) !important;
+  border-color: #A9C9EC !important;
+  color: #0D1B3A !important;
+  box-shadow: 0 4px 16px rgb(31 86 145 / 10%);
+}
+html:not(.dark) #root .dk-editorial .dk-paper,
+html:not(.dark) #root .dk-editorial .dk-color-panel:not([data-color="green"]),
+html:not(.dark) #root .dk-editorial .dk-color-metric:not([data-color="green"]) {
+  background: linear-gradient(145deg,#FFFFFF 0%,#F2F8FF 100%) !important;
+  border: 1px solid #A9C9EC !important;
+  color: #0D1B3A !important;
+  box-shadow: 0 4px 14px rgb(31 86 145 / 8%);
+}
+html:not(.dark) #root .dk-editorial .dk-color-hero {
+  background: linear-gradient(135deg,#FFFFFF 0%,#E4F1FF 100%) !important;
+  border-color: #A9C9EC !important;
+  color: #0D1B3A !important;
+}
+html:not(.dark) #root .dk-editorial :is(h1,h2,h3,h4,h5) {
+  color: #0D1B3A;
+}
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="plum"] {
+  background: linear-gradient(145deg,#FFFFFF 0%,#F2F8FF 100%) !important;
+  border-color: #A9C9EC !important;
+}
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="plum"] :is(h1,h2,h3,h4,h5) {
+  color: #8D1036 !important;
+}
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="plum"] :is(p,span,strong,label) {
+  color: #0D1B3A !important;
+  opacity: 1 !important;
+}
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="rounded-xl"],
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="plum"] [class*="rounded-2xl"],
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] [class*="rounded-xl"],
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] [class*="rounded-2xl"] {
+  background: linear-gradient(145deg,#FFFFFF 0%,#EAF4FF 100%) !important;
+  border-color: #B7D3F2 !important;
+  color: #0D1B3A !important;
+}
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] :is(h1,h2,h3,h4,p,span,strong) {
+  color: #0D1B3A !important;
+  opacity: 1 !important;
+}
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] > div > div:first-child > div:first-child {
+  background: #8D1036 !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] > div > div:nth-child(2) > div:first-child {
+  background: #17659B !important;
+  color: #FFFFFF !important;
+}
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] > div > div:nth-child(3) > div:first-child {
+  background: #087B43 !important;
+  color: #FFFFFF !important;
+}
+/* Quran-specific green remains green in both themes. */
+html:not(.dark) #root .dk-editorial [data-color="green"] {
+  background: linear-gradient(145deg,#E5F8EC 0%,#CFF2DA 100%) !important;
+  border-color: #78C99A !important;
+  color: #075B35 !important;
+}
+html:not(.dark) #root .dk-editorial [data-color="green"] :is(h1,h2,h3,h4,p,span,strong) {
+  color: #075B35 !important;
+}
+/* Buttons, selected tabs and primary actions use the same deep burgundy as the preview. */
+html:not(.dark) #root .dk-editorial .dk-mobile-nav .dk-nav-link[aria-current="page"],
+html:not(.dark) #root .dk-editorial button[data-action-color="red"] {
+  background: #8D1036 !important;
+  color: #FFFFFF !important;
+  border-color: #8D1036 !important;
+}
+html:not(.dark) #root .dk-editorial button {
+  border-color: #A9C9EC;
+}
+html:not(.dark) #root .dk-editorial .dk-mobile-nav .dk-nav-link {
+  color: #0D1B3A;
+}
+html:not(.dark) #root .dk-editorial .dk-mobile-nav .dk-nav-link[aria-current="page"] {
+  box-shadow: 0 3px 10px rgb(141 16 54 / 18%);
+}
+/* Keep calendar, reading summary and featured book cards in the same light palette. */
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="rose"],
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="plum"],
+html:not(.dark) #root .dk-editorial .dk-color-panel[data-color="gold"] {
+  background: linear-gradient(145deg,#FFFFFF 0%,#F2F8FF 100%) !important;
+  border-color: #A9C9EC !important;
+}
