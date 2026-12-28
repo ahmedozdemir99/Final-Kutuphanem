@@ -1055,3 +1055,148 @@ html {
 .dark #root .dk-editorial [class*="dark:text-slate-200"] {
   color: #B7C9D9 !important;
 }
+
+
+/* Contrast and spacing repair from real-device review. */
+/* One consistent blue/burgundy theme: eliminate legacy brown section variables. */
+:root {
+  --dk-hero-a: #EEF3F8;
+  --dk-hero-b: #E5EEF7;
+  --dk-hero-c: #F7FAFD;
+  --dk-hero-line: #B9CADB;
+  --dk-sec-accent: #1C4E78;
+}
+.dark {
+  --dk-hero-a: #101D2B;
+  --dk-hero-b: #172638;
+  --dk-hero-c: #1E3145;
+  --dk-hero-line: #38536C;
+  --dk-sec-accent: #B9D9F2;
+}
+#root .dk-editorial .dk-section-main {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--dk-hero-b) 62%, transparent), transparent 11rem);
+  color: var(--dk-ink);
+}
+#root .dk-editorial .dk-color-hero {
+  background: linear-gradient(135deg, #F7FAFD 0%, #E5EEF7 58%, #F2F5F8 100%);
+  border-color: #B5C9DC;
+  color: #172638;
+}
+.dark #root .dk-editorial .dk-color-hero {
+  background: linear-gradient(135deg, #172638 0%, #1D3044 58%, #1A2939 100%);
+  border-color: #405D78;
+  color: #F0F6FC;
+}
+#root .dk-editorial .dk-section-main .dk-color-hero h1 { color: #1C4E78; }
+.dark #root .dk-editorial .dk-section-main .dk-color-hero h1 { color: #B9D9F2; }
+
+/* The wisdom card was still brown in both themes. */
+#root .dk-editorial .dk-today-wisdom {
+  --today-card-bg: linear-gradient(135deg, #EAF2FA 0%, #DCEAF7 100%);
+  --today-card-line: #B5CCE1;
+  --today-card-ink: #173A59;
+  --today-card-chip: #D5E6F5;
+  --today-card-button: #FFFFFF;
+  background: var(--today-card-bg);
+  border-color: var(--today-card-line);
+  color: var(--today-card-ink);
+}
+.dark #root .dk-editorial .dk-today-wisdom {
+  --today-card-bg: linear-gradient(135deg, #1C3045 0%, #172638 100%);
+  --today-card-line: #38536C;
+  --today-card-ink: #EAF3FB;
+  --today-card-chip: #29445D;
+  --today-card-button: #233B52;
+}
+
+/* Mobile secondary menu: explicit contrast for every text node, no washed-out labels. */
+#root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] {
+  background: #FFFFFF !important;
+  color: #172638 !important;
+  border-color: #B9CADB !important;
+}
+.dark #root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] {
+  background: #172638 !important;
+  color: #F0F6FC !important;
+  border-color: #496985 !important;
+}
+#root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] > div:first-child > span {
+  color: #1C4E78 !important;
+  opacity: 1 !important;
+}
+.dark #root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] > div:first-child > span {
+  color: #B9D9F2 !important;
+}
+#root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] button {
+  min-height: 4.1rem;
+  color: #172638 !important;
+  background: #EEF3F8 !important;
+  opacity: 1 !important;
+  text-align: left;
+}
+#root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] button > span:nth-child(2) > span:first-child {
+  color: #172638 !important;
+  opacity: 1 !important;
+  line-height: 1.3;
+}
+#root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] button > span:nth-child(2) > span:last-child {
+  color: #4D647A !important;
+  opacity: 1 !important;
+  line-height: 1.35;
+  white-space: normal;
+}
+.dark #root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] button {
+  background: #233B52 !important;
+  color: #F0F6FC !important;
+}
+.dark #root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] button > span:nth-child(2) > span:first-child {
+  color: #F0F6FC !important;
+}
+.dark #root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] button > span:nth-child(2) > span:last-child {
+  color: #C4D7E8 !important;
+}
+#root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] button > span:first-child {
+  background: #DCEAF7 !important;
+  color: #1C5B83 !important;
+}
+.dark #root .dk-editorial [role="dialog"][aria-label="Diğer sayfalar"] button > span:first-child {
+  background: #304F6B !important;
+  color: #D9EAF7 !important;
+}
+
+/* Reading history strip: each day gets a real minimum width, never squeezed into vertical letters. */
+#root .dk-editorial [data-color="rose"] > div.flex.gap-1\.5.overflow-x-auto > button {
+  flex: 0 0 3.25rem !important;
+  width: 3.25rem;
+  min-width: 3.25rem !important;
+  min-height: 7.2rem;
+  padding: .65rem .35rem;
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+#root .dk-editorial [data-color="rose"] > div.flex.gap-1\.5.overflow-x-auto > button > span {
+  writing-mode: horizontal-tb;
+  word-break: keep-all;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+#root .dk-editorial [data-color="rose"] > div.flex.gap-1\.5.overflow-x-auto {
+  justify-content: flex-start;
+  gap: .45rem;
+  overscroll-behavior-x: contain;
+}
+
+/* Avoid unintended faded/overlapping text inside all theme surfaces. */
+#root .dk-editorial :is(.dk-paper, .dk-color-panel, .dk-today-card, [role="dialog"]) {
+  text-shadow: none;
+}
+#root .dk-editorial :is(p, h1, h2, h3, label, span) {
+  overflow-wrap: anywhere;
+}
+#root .dk-editorial .dk-today-card-header {
+  align-items: center;
+  flex-wrap: wrap;
+  row-gap: .65rem;
+}
+#root .dk-editorial .dk-today-card-header > * { min-width: 0; }
