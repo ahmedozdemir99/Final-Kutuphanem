@@ -475,7 +475,7 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
     }
     const availableHeight = contentAreaRef.current.clientHeight - (isZenMode ? 32 : 80);
     const computedScale = Math.round((availableHeight / pdfDimensions.height) * 100);
-    setZoomLevel(Math.max(50, Math.min(350, computedScale)));
+    setZoomLevel(Math.max(15, Math.min(350, computedScale)));
   };
 
   const handleJumpToPage = (e: React.FormEvent<HTMLFormElement>) => {
