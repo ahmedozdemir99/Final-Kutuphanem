@@ -54,7 +54,7 @@ export const BookCoverImage: React.FC<BookCoverImageProps> = ({
 
   const colors = CATEGORY_COLORS[category] || CATEGORY_COLORS["Edebiyat"];
 
-  const showPlaceholder = !isLoaded && (!onCoverLoadResult || !imageSource || failedSource === imageSource);
+  const showPlaceholder = !isLoaded;
   const placeholderContent = showPlaceholder && compact ? (
     <div aria-hidden="true" className={`h-full w-full bg-gradient-to-br ${colors.bg}`} />
   ) : showPlaceholder ? (
