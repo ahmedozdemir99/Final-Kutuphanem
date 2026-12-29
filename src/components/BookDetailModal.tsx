@@ -3,6 +3,8 @@ import {
   BookOpen, Search, Clock, BookCheck, BookmarkPlus, PauseCircle, Play, 
   Trash2, Edit3, FileUp, Paperclip, ChevronRight, X, AlertTriangle, Eye, Image as ImageIcon, Sparkles, CheckCircle2, Plus 
 } from 'lucide-react';
+import { findSameBook } from '../lib/bookIdentity';
+import { isPreviewBook } from '../lib/previewBook';
 import { useApp } from '../context/AppContext';
 import { BookStatus, UserBook } from '../types';
 import { BookCoverImage } from './BookCoverImage';
@@ -25,6 +27,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
     updateBookTags,
     quotations,
     addQuotation,
+    addBookToLibrary,
     deleteBookFromLibrary
   } = useApp();
 
@@ -40,7 +43,30 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
   if (!book) return null;
 
   // Always fetch latest book object from userBooks for instant reactive preview & status updates
-  const currentBook = userBooks.find(b => b.id === book.id) || book;
+  const libraryBook = userBooks.find(b => b.id === book.id) || findSameBook(userBooks, book);
+  const currentBook = libraryBook || book;
+
+  // A card that is only being looked at: nothing is saved until the button is pressed.
+  if (!libraryBook && isPreviewBook(book)) {
+    const { id: _id, createdAt: _createdAt, updatedAt: _updatedAt, ...details } = book;
+    return (
+      <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={onClose}>
+        <div onClick={e => e.stopPropagation()} className="dk-paper rounded-[1.4rem] p-5 max-w-sm w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-black/10 dark:border-white/10 text-center space-y-3">
+          <div className="relative w-32 h-48 mx-auto rounded-xl overflow-hidden book-shadow">
+            <BookCoverImage src={book.coverUrl} alt={book.title} title={book.title} author={book.author} category={book.category} isMultiVolume={book.isMultiVolume} volumeNumber={book.volumeNumber} />
+          </div>
+          <h3 className="font-serif-title font-bold text-lg">{book.title}</h3>
+          <p className="text-xs">{book.author} · {book.totalPages} sayfa</p>
+          {book.description && <p className="text-xs leading-relaxed">{book.description}</p>}
+          <button type="button" data-action-color="red" onClick={() => addBookToLibrary({ ...details, status: 'want_to_read' })}
+            className="w-full min-h-12 rounded-xl text-sm font-bold flex items-center justify-center gap-2">
+            <Plus className="w-4 h-4" /> Kütüphaneme Ekle
+          </button>
+          <button type="button" onClick={onClose} className="w-full min-h-11 rounded-xl text-sm font-semibold bg-black/5 dark:bg-white/10">Kapat</button>
+        </div>
+      </div>
+    );
+  }
 
   const popularGenreTags = ['Roman', 'Felsefe', 'Tarih', 'Şiir', 'Tasavvuf', 'Deneme', 'İslam Tarihi', 'Hikaye', 'Siyaset', 'Bilim', 'Psikoloji'];
 

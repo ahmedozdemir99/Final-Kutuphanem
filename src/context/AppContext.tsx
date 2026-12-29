@@ -1,4 +1,5 @@
 import { ownerApiFetch } from '../lib/ownerApiFetch';
+import { bookIdentityKey, shelfStatus } from '../lib/bookIdentity';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
 import { isBookMissingCover } from '../lib/coverFetcher';
 import { MANUAL_CLOUD_BACKUP_LIMIT_MESSAGE, measureManualCloudBackup } from '../lib/manualCloudBackup';
@@ -119,8 +120,11 @@ export const normalizeBookKey = (str: string) => {
     .trim();
 };
 
-const bookMergeKey = (book: UserBook) =>
-  `${normalizeBookKey(book.title)}___${normalizeBookKey(book.author)}${book.isMultiVolume ? `_cilt${book.volumeNumber || 1}` : ''}`;
+const bookMergeKey = (book: UserBook) => bookIdentityKey(book);
+
+// Built-in catalogue copies of a book; removing a book must not let these bring it back.
+const catalogTwinIds = (book: UserBook) =>
+  PERMANENT_BOOKS.filter(item => bookMergeKey(item) === bookMergeKey(book)).map(item => item.id);
 
 // The owner explicitly removed this one entry from the built-in catalog.
 const removedCatalogBookId = 'bk-mto-0095';
@@ -984,30 +988,40 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       (incomingId && item.id === incomingId) || bookMergeKey(item) === incomingKey
     );
 
-    if (incomingId) {
-      const deletedIds = readDeletedBookIds();
-      if (deletedIds.delete(incomingId)) {
-        try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
-      }
+    const removed = existing ? undefined : removedBooks.find(item =>
+      (incomingId && item.id === incomingId) || bookMergeKey(item) === incomingKey
+    );
+    let base: UserBook | undefined = existing;
+    if (removed) {
+      const { removedAt: _removedAt, ...record } = removed;
+      base = { ...record, status: shelfStatus(record) };
+      setRemovedBooks(prev => prev.filter(item => item.id !== removed.id));
+      if (auth.currentUser) void safeFirestoreDelete(doc(db, 'removedBooks', removed.id));
     }
 
-    const resultBook: UserBook = existing ? {
-      ...existing,
+    const deletedIds = readDeletedBookIds();
+    const revivedIds = [incomingId, base?.id, ...catalogTwinIds({ ...bookData } as UserBook)];
+    if (revivedIds.filter(id => id && deletedIds.delete(id)).length) {
+      try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
+    }
+
+    const resultBook: UserBook = base ? {
+      ...base,
       ...bookData,
-      id: existing.id,
-      currentPage: Math.max(existing.currentPage || 0, bookData.currentPage || 0),
-      totalPages: Math.max(existing.totalPages || 0, bookData.totalPages || 0),
-      status: existing.status,
-      coverUrl: (bookData.coverUrl && coverPriority(bookData.coverUrl) > coverPriority(existing.coverUrl))
-        ? bookData.coverUrl : existing.coverUrl,
-      fileStorageUrl: existing.fileStorageUrl || bookData.fileStorageUrl,
-      fileName: existing.fileName || bookData.fileName,
-      fileType: existing.fileType || bookData.fileType,
-      localMediaIds: mergeMediaIds(existing, bookData as UserBook),
-      userNotes: [existing.userNotes, bookData.userNotes].filter(Boolean)
+      id: base.id,
+      currentPage: Math.max(base.currentPage || 0, bookData.currentPage || 0),
+      totalPages: Math.max(base.totalPages || 0, bookData.totalPages || 0),
+      status: base.status,
+      coverUrl: (bookData.coverUrl && coverPriority(bookData.coverUrl) > coverPriority(base.coverUrl))
+        ? bookData.coverUrl : base.coverUrl,
+      fileStorageUrl: base.fileStorageUrl || bookData.fileStorageUrl,
+      fileName: base.fileName || bookData.fileName,
+      fileType: base.fileType || bookData.fileType,
+      localMediaIds: mergeMediaIds(base, bookData as UserBook),
+      userNotes: [base.userNotes, bookData.userNotes].filter(Boolean)
         .filter((value, index, all) => all.indexOf(value) === index).join('\n') || undefined,
-      tags: Array.from(new Set([...(existing.tags || []), ...(bookData.tags || [])])),
-      createdAt: existing.createdAt,
+      tags: Array.from(new Set([...(base.tags || []), ...(bookData.tags || [])])),
+      createdAt: base.createdAt,
       updatedAt: now
     } : {
       publisher: 'Klasik Yayınları',
@@ -1031,7 +1045,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return next;
     });
     saveBookToFirestore(resultBook);
-    if (!existing && resultBook.coverUrl?.trim()) {
+    if (!base && resultBook.coverUrl?.trim()) {
       saveCoverToIDB(resultBook.id, resultBook.coverUrl).catch(() => {});
     }
     return resultBook;
@@ -1110,28 +1124,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     const combined = filteredLibraryBooks([...(list1 || []), ...(list2 || [])]);
     const seen = new Map<string, UserBook>();
 
-    const normalizeKey = (str?: string) => {
-      if (!str) return '';
-      return str
-        .toLowerCase()
-        .replace(/[ıİI]/g, 'i')
-        .replace(/[ğĞ]/g, 'g')
-        .replace(/[üÜ]/g, 'u')
-        .replace(/[şŞ]/g, 's')
-        .replace(/[öÖ]/g, 'o')
-        .replace(/[çÇ]/g, 'c')
-        .replace(/['"’‘`´.,:;!?\-_()\[\]{}\\/|#*~]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    };
-
     for (const book of combined) {
       if (!book || !book.title) continue;
-      const titleKey = normalizeKey(book.title);
-      if (!titleKey) continue;
-      const authorKey = normalizeKey(book.author);
-      const vol = book.isMultiVolume ? `_cilt${book.volumeNumber || 1}` : '';
-      const key = `${titleKey}___${authorKey}${vol}`;
+      const key = bookMergeKey(book);
 
       if (!seen.has(key)) {
         seen.set(key, { ...book });
@@ -1198,29 +1193,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const deduplicateBooks = (): number => {
     let removedCount = 0;
 
-    const normalizeKey = (str: string) => {
-      return (str || '')
-        .toLowerCase()
-        .replace(/[ıİ]/g, 'i')
-        .replace(/[ğĞ]/g, 'g')
-        .replace(/[üÜ]/g, 'u')
-        .replace(/[şŞ]/g, 's')
-        .replace(/[öÖ]/g, 'o')
-        .replace(/[çÇ]/g, 'c')
-        .replace(/['"’‘`´.,:;!?\-_()\[\]{}\\/|#*~]/g, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-    };
-
     setUserBooks(prev => {
       const seen = new Map<string, UserBook>();
 
       for (const book of prev) {
-        const titleKey = normalizeKey(book.title);
-        if (!titleKey) continue;
-        const authorKey = normalizeKey(book.author);
-        const vol = book.isMultiVolume ? `_cilt${book.volumeNumber || 1}` : '';
-        const key = `${titleKey}___${authorKey}${vol}`;
+        const key = bookMergeKey(book);
 
         if (!seen.has(key)) {
           seen.set(key, book);
@@ -1288,6 +1265,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     if (!book) return;
     const deletedIds = readDeletedBookIds();
     deletedIds.add(bookId);
+    catalogTwinIds(book).forEach(id => deletedIds.add(id));
     try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
     const removedAt = new Date().toISOString();
     setRemovedBooks(prev => [{ ...book, removedAt }, ...prev.filter(item => item.id !== bookId)]);
@@ -1322,10 +1300,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       userNotes: [existing.userNotes, book.userNotes].filter(Boolean).filter((value, index, all) => all.indexOf(value) === index).join('\n') || undefined,
       tags: Array.from(new Set([...(existing.tags || []), ...(book.tags || [])])),
       updatedAt: new Date().toISOString()
-    } : removedRecord;
+    } : { ...removedRecord, status: shelfStatus(removedRecord) };
 
     const deletedIds = readDeletedBookIds();
     deletedIds.delete(bookId);
+    catalogTwinIds(book).forEach(id => deletedIds.delete(id));
     if (existing) deletedIds.delete(existing.id);
     try { localStorage.setItem(deletedBookStorageKey, JSON.stringify([...deletedIds])); } catch {}
 

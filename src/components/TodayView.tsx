@@ -4,13 +4,14 @@ import {
   ChevronRight, Plus, Play, Edit3, CheckCircle2, Layers, Compass, RefreshCw, Star, Sparkles,
   Quote, Copy, Check, X
 } from 'lucide-react';
+import { findSameBook } from '../lib/bookIdentity';
+import { previewBook } from '../lib/previewBook';
 import { useApp } from '../context/AppContext';
 import { ReadingSession, UserBook } from '../types';
 import { BookCoverImage } from './BookCoverImage';
 import { SmartBookRecommendations } from './SmartBookRecommendations';
 import { getWisdomDateLabel } from '../data/dailyWisdomData';
 import { useDailyWisdom } from '../data/useDailyWisdom';
-import { normalizeLibrarySearch } from '../lib/librarySearch';
 import { isBookMissingCover } from '../lib/coverFetcher';
 import { isTemporaryBookCover } from '../lib/temporaryBookCovers';
 
@@ -267,10 +268,8 @@ export const TodayView: React.FC = () => {
     setAuthorIndex(prev => (prev + 1) % FEATURED_AUTHORS.length);
   };
 
-  const findLibraryMatch = (title: string) => {
-    const normalizedTitle = normalizeLibrarySearch(title);
-    return userBooks.find(b => normalizeLibrarySearch(b.title) === normalizedTitle);
-  };
+  const findLibraryMatch = (book: { title: string; isMultiVolume?: boolean; volumeNumber?: number }, author: string) =>
+    findSameBook(userBooks, { ...book, author });
 
   const resolveRecommendedCover = (recommendedCover: string, existing?: UserBook) => {
     if (existing && !isBookMissingCover(existing) && !isTemporaryBookCover(existing.coverUrl)) {
@@ -279,16 +278,15 @@ export const TodayView: React.FC = () => {
     return recommendedCover;
   };
 
-  const handleOpenRecommendedBook = (book: { title: string; category: string; coverUrl: string; description: string; totalPages: number; isMultiVolume?: boolean; volumeNumber?: number }, _authorName: string) => {
+  const handleOpenRecommendedBook = (book: { title: string; category: string; coverUrl: string; description: string; totalPages: number; isMultiVolume?: boolean; volumeNumber?: number }, authorName: string) => {
     // Opening a recommendation is a preview action; only the explicit add button
     // may create a library record.
-    const existing = findLibraryMatch(book.title);
-    if (existing) setSelectedBookForDetail(existing);
+    setSelectedBookForDetail(findLibraryMatch(book, authorName) ?? previewBook({ ...book, author: authorName }));
   };
 
   const handleToggleRecommendedBook = (book: { title: string; category: string; coverUrl: string; description: string; totalPages: number; isMultiVolume?: boolean; volumeNumber?: number }, authorName: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const existing = findLibraryMatch(book.title);
+    const existing = findLibraryMatch(book, authorName);
 
     if (existing) {
       // Remove from library
@@ -305,7 +303,7 @@ export const TodayView: React.FC = () => {
         currentPage: 0,
         coverUrl: book.coverUrl,
         description: book.description,
-        status: 'reading',
+        status: 'want_to_read',
         isMultiVolume: book.isMultiVolume,
         volumeNumber: book.volumeNumber || 1
       });
@@ -725,7 +723,7 @@ export const TodayView: React.FC = () => {
         {/* 4 Popular Books Grid */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 items-stretch">
           {activeFeaturedAuthor.topBooks.map((book, idx) => {
-            const matchedBook = findLibraryMatch(book.title);
+            const matchedBook = findLibraryMatch(book, activeFeaturedAuthor.name);
             const isAdded = Boolean(matchedBook);
             const displayCoverUrl = resolveRecommendedCover(book.coverUrl, matchedBook);
             return (

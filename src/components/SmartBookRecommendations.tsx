@@ -3,6 +3,8 @@ import React, { useState, useEffect } from 'react';
 import { 
   Sparkles, BookOpen, RefreshCw, Plus, Check, ChevronRight, Compass, Flame, Lightbulb, BookmarkCheck, Trash2
 } from 'lucide-react';
+import { findSameBook } from '../lib/bookIdentity';
+import { previewBook } from '../lib/previewBook';
 import { useApp } from '../context/AppContext';
 import { auth } from '../lib/firebase';
 import { BookCoverImage } from './BookCoverImage';
@@ -126,27 +128,19 @@ export const SmartBookRecommendations: React.FC = () => {
   }, []);
 
   const handleOpenBookDetail = (rec: SmartRecommendation) => {
-    const existing = userBooks.find(b => b.title.toLowerCase().trim() === rec.title.toLowerCase().trim());
-    const coverUrl = existing?.coverUrl || DEFAULT_BOOK_COVERS[rec.category] || DEFAULT_BOOK_COVERS['Edebiyat'];
-
-    const savedBook = addBookToLibrary({
+    setSelectedBookForDetail(findSameBook(userBooks, rec) ?? previewBook({
       title: rec.title,
       author: rec.author,
       category: rec.category,
-      publisher: 'Klasik Yayınları',
       totalPages: rec.totalPages || 250,
-      currentPage: existing ? existing.currentPage : 0,
-      coverUrl,
-      description: rec.reason,
-      status: existing ? existing.status : 'reading'
-    });
-
-    setSelectedBookForDetail(savedBook);
+      coverUrl: DEFAULT_BOOK_COVERS[rec.category] || DEFAULT_BOOK_COVERS['Edebiyat'],
+      description: rec.reason
+    }));
   };
 
   const handleToggleBookInLibrary = (rec: SmartRecommendation, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const existing = userBooks.find(b => b.title.toLowerCase().trim() === rec.title.toLowerCase().trim());
+    const existing = findSameBook(userBooks, rec);
 
     if (existing) {
       // User requirement: Clicking "Kütüphanemde" removes the book from library
@@ -164,7 +158,7 @@ export const SmartBookRecommendations: React.FC = () => {
         currentPage: 0,
         coverUrl,
         description: rec.reason,
-        status: 'reading'
+        status: 'want_to_read'
       });
     }
   };
@@ -238,7 +232,7 @@ export const SmartBookRecommendations: React.FC = () => {
       {/* Recommendations Cards Grid - Exact Library Shelf Style */}
       <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-3.5 sm:gap-5 items-stretch">
         {recommendations.map((rec, idx) => {
-          const existing = userBooks.find(b => b.title.toLowerCase().trim() === rec.title.toLowerCase().trim());
+          const existing = findSameBook(userBooks, rec);
           const isAdded = !!existing;
           const coverUrl = existing?.coverUrl || DEFAULT_BOOK_COVERS[rec.category] || DEFAULT_BOOK_COVERS['Edebiyat'];
 
