@@ -3,6 +3,8 @@ import {
   Compass, Search, Filter, BookPlus, UserCheck, Feather, GraduationCap, 
   ChevronRight, ChevronDown, Check, Sparkles, BookOpen, User, Copy, Quote, Heart, ArrowRight, Library, Volume2, Calendar, Award, CheckCircle2, Play, Download, X, RefreshCw, Plus, Trash2 
 } from 'lucide-react';
+import { findSameBook } from '../lib/bookIdentity';
+import { previewBook } from '../lib/previewBook';
 import { useApp } from '../context/AppContext';
 import { CatalogBook, Poet, Poem, UserBook } from '../types';
 import { 
@@ -139,35 +141,15 @@ export const ExploreView: React.FC = () => {
   };
 
   const handleOpenBookDetail = (catBook: CatalogBook | CurriculumWeeklyBook) => {
-    const existing = userBooks.find(b => b.title.toLowerCase().trim() === catBook.title.toLowerCase().trim());
-    if (existing) {
-      setSelectedBookForDetail(existing);
-    } else {
-      const catSubCat = 'subCategory' in catBook ? catBook.subCategory : '';
-      const bookToAdd: UserBook = {
-        id: `ub-${Date.now()}`,
-        title: catBook.title,
-        author: catBook.author,
-        category: catBook.category,
-        subCategory: catSubCat || '',
-        publisher: 'Klasik Yayınları',
-        totalPages: catBook.totalPages || 280,
-        currentPage: 0,
-        coverUrl: catBook.coverUrl,
-        description: catBook.description,
-        status: 'reading',
-        isMultiVolume: catBook.isMultiVolume,
-        volumeNumber: (catBook as CurriculumWeeklyBook).volumeNumber || 1,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-      addBookToLibrary(bookToAdd);
-      setSelectedBookForDetail(bookToAdd);
-    }
+    setSelectedBookForDetail(findSameBook(userBooks, catBook) ?? previewBook({
+      ...catBook,
+      subCategory: 'subCategory' in catBook ? catBook.subCategory : '',
+      totalPages: catBook.totalPages || 280
+    }));
   };
 
   const handleToggleCurriculumBook = (catBook: CatalogBook | CurriculumWeeklyBook) => {
-    const existing = userBooks.find(b => b.title.toLowerCase() === catBook.title.toLowerCase());
+    const existing = findSameBook(userBooks, catBook);
     
     addBookToLibrary({
       title: catBook.title,
@@ -178,7 +160,7 @@ export const ExploreView: React.FC = () => {
       currentPage: existing ? existing.currentPage : 0,
       coverUrl: catBook.coverUrl,
       description: catBook.description,
-      status: existing ? existing.status : 'reading',
+      status: existing ? existing.status : 'want_to_read',
       isMultiVolume: catBook.isMultiVolume,
       volumeNumber: (catBook as CurriculumWeeklyBook).volumeNumber || 1
     });
@@ -189,7 +171,7 @@ export const ExploreView: React.FC = () => {
 
   const handleToggleCatalogBookInLibrary = (catBook: CatalogBook | CurriculumWeeklyBook, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    const existing = userBooks.find(b => b.title.toLowerCase().trim() === catBook.title.toLowerCase().trim());
+    const existing = findSameBook(userBooks, catBook);
 
     if (existing) {
       // Toggle remove from library
@@ -208,7 +190,7 @@ export const ExploreView: React.FC = () => {
         currentPage: 0,
         coverUrl: catBook.coverUrl,
         description: catBook.description,
-        status: 'reading',
+        status: 'want_to_read',
         isMultiVolume: catBook.isMultiVolume,
         volumeNumber: (catBook as CurriculumWeeklyBook).volumeNumber || 1
       });
@@ -444,7 +426,7 @@ export const ExploreView: React.FC = () => {
                                         currentPage: 0,
                                         coverUrl: wb.coverUrl,
                                         description: wb.description,
-                                        status: 'reading',
+                                        status: 'want_to_read',
                                         isMultiVolume: wb.isMultiVolume,
                                         volumeNumber: wb.volumeNumber || 1
                                       });
