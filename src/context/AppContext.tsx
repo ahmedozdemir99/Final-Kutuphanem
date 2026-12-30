@@ -892,7 +892,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const saveBookToFirestore = async (book: UserBook) => {
-    // Firestore writes are now deferred to throttled background sync
+    // Keep active reading progress available to companion apps in a small,
+    // per-book collection. The full library remains in users/{uid} snapshot.
+    const uid = auth.currentUser?.uid;
+    if (!uid || auth.currentUser?.isAnonymous) return;
+    const safeBook = { ...book, userId: uid };
+    delete (safeBook as any).fileData;
+    delete (safeBook as any).fileStorageUrl;
+    delete (safeBook as any).localMediaIds;
+    await safeFirestoreSet(doc(db, 'userBooks', book.id), safeBook);
   };
 
   const updateBookCover = async (bookId: string, newCoverUrl: string, source: string = 'user', confidence: number = 100, missingOnly: boolean | 'temporary-or-missing' | 'waiting' = false) => {
@@ -2120,6 +2128,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         clearInterval(progressTicker);
         progressTicker = null;
       }
+
+      // Backfill currently-reading books into the shared per-book collection.
+      // This also covers books whose progress predates the companion-app bridge.
+      const activeReadingBooks = userBooksRef.current.filter((book) =>
+        book.status === 'reading' &&
+        Number.isFinite(book.currentPage) &&
+        Number.isFinite(book.totalPages) &&
+        book.currentPage >= 0 &&
+        book.currentPage < book.totalPages
+      );
+      await Promise.all(activeReadingBooks.map(async (book) => {
+        const safeBook: any = { ...book, userId: uid };
+        delete safeBook.fileData;
+        delete safeBook.fileStorageUrl;
+        delete safeBook.localMediaIds;
+        await setDoc(doc(db, 'userBooks', book.id), cleanForFirestore(safeBook));
+      }));
 
       const completedIso = new Date().toISOString();
       try {
