@@ -1068,31 +1068,25 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       localStorage.setItem(`dk_last_page_${bookId}`, String(validPage));
     } catch {}
 
-    const targetBook = userBooks.find(b => b.id === bookId);
-    let pagesDiff = 0;
-    let updatedBookToSave: UserBook | null = null;
+    const targetBook = userBooksRef.current.find(b => b.id === bookId);
+    if (!targetBook) return;
 
-    setUserBooks(prev => {
-      return prev.map(b => {
-        if (b.id === bookId) {
-          pagesDiff = Math.max(0, validPage - b.currentPage);
-          const finalTotal = Math.max(b.totalPages || 1, validPage);
-          const updatedStatus = validPage >= finalTotal ? 'completed' : b.status === 'want_to_read' ? 'reading' : b.status;
+    const pagesDiff = Math.max(0, validPage - (targetBook.currentPage || 0));
+    const finalTotal = Math.max(targetBook.totalPages || 1, validPage);
+    const updatedStatus = validPage >= finalTotal ? 'completed' : targetBook.status === 'want_to_read' ? 'reading' : targetBook.status;
 
-          const updatedBook: UserBook = {
-            ...b,
-            currentPage: validPage,
-            totalPages: finalTotal,
-            status: updatedStatus,
-            endDate: updatedStatus === 'completed' && !b.endDate ? todayStr : b.endDate,
-            updatedAt: now
-          };
-          updatedBookToSave = updatedBook;
-          return updatedBook;
-        }
-        return b;
-      });
-    });
+    const updatedBookToSave: UserBook = {
+      ...targetBook,
+      currentPage: validPage,
+      totalPages: finalTotal,
+      status: updatedStatus,
+      endDate: updatedStatus === 'completed' && !targetBook.endDate ? todayStr : targetBook.endDate,
+      updatedAt: now
+    };
+
+    const nextBooks = userBooksRef.current.map(b => b.id === bookId ? updatedBookToSave : b);
+    userBooksRef.current = nextBooks;
+    setUserBooks(prev => prev.map(b => b.id === bookId ? updatedBookToSave : b));
 
     // Also keep activeBookForReader state synchronized
     setActiveBookForReaderState(current => {
@@ -1100,16 +1094,15 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         return {
           ...current,
           currentPage: validPage,
-          totalPages: Math.max(current.totalPages || 1, validPage)
+          totalPages: finalTotal,
+          status: updatedStatus
         };
       }
       return current;
     });
 
-    if (updatedBookToSave) {
-      saveBookToFirestore(updatedBookToSave);
-    }
-    if (pagesDiff > 0 && targetBook) {
+    saveBookToFirestore(updatedBookToSave);
+    if (pagesDiff > 0) {
       logReadingSession(bookId, pagesDiff);
     }
   };

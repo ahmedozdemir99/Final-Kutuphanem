@@ -310,8 +310,30 @@ export const TodayView: React.FC = () => {
     }
   };
 
-  // Currently reading books
-  const activeBooks = userBooks.filter(b => b.status === 'reading');
+  // Currently reading books (sorted by most recently updated, then progress)
+  const activeBooks = [...userBooks]
+    .filter(b => b.status === 'reading')
+    .sort((a, b) => {
+      const timeDiff = new Date(b.updatedAt || 0).getTime() - new Date(a.updatedAt || 0).getTime();
+      if (timeDiff !== 0) return timeDiff;
+      const progA = (a.currentPage || 0) / Math.max(1, a.totalPages || 1);
+      const progB = (b.currentPage || 0) / Math.max(1, b.totalPages || 1);
+      return progB - progA;
+    });
+
+  const activeSummary = activeBooks.reduce(
+    (acc, book) => {
+      const safeTotal = Math.max(1, book.totalPages || 1);
+      const safeCurrent = Math.min(safeTotal, Math.max(0, book.currentPage || 0));
+      acc.current += safeCurrent;
+      acc.total += safeTotal;
+      return acc;
+    },
+    { current: 0, total: 0 }
+  );
+  const overallActiveProgress = activeSummary.total > 0
+    ? Math.min(100, Math.max(0, Math.round((activeSummary.current / activeSummary.total) * 100)))
+    : 0;
 
   // Calculate Today's Reading Stats from sessions
   const todaySessions = readingSessions.filter(s => s.date === todayStr);
@@ -362,13 +384,14 @@ export const TodayView: React.FC = () => {
 
   const handleOpenPageUpdateModal = (book: UserBook) => {
     setSelectedBookForUpdate(book);
-    setInputPage(book.currentPage);
+    setInputPage(Math.max(1, book.currentPage || 1));
   };
 
   const handleSavePageUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     if (selectedBookForUpdate) {
-      updateBookProgress(selectedBookForUpdate.id, inputPage);
+      const safePage = Math.max(1, Math.floor(inputPage || 1));
+      updateBookProgress(selectedBookForUpdate.id, safePage);
       setSelectedBookForUpdate(null);
     }
   };
@@ -414,8 +437,11 @@ export const TodayView: React.FC = () => {
             <h1 className="font-serif-title text-4xl font-bold tracking-tight text-[#512632] sm:text-5xl dark:text-[#DBE5F3]">
               Hoş Geldiniz, {userProfile.displayName}
             </h1>
-
-
+            <p className="mt-2 text-xs sm:text-sm font-medium text-[#36536D] dark:text-[#C8D8E8] tabular-nums">
+              {activeBooks.length > 0
+                ? `Şu an ${activeBooks.length} kitap okuyorsunuz · Toplam ilerleme %${overallActiveProgress} · Günlük hedef %${totalPercentage}`
+                : `Günlük hedef ilerlemesi %${totalPercentage} · Başlamak için kütüphanenizden bir eser seçin`}
+            </p>
           </div>
 
           <div className="dk-action-row grid grid-cols-2 gap-2 w-full md:w-auto shrink-0">
@@ -441,6 +467,199 @@ export const TodayView: React.FC = () => {
             </button>
           </div>
         </div>
+      </div>
+
+      {/* Active Reading & Daily Target Dashboard */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        {/* Main Compact & Elegant Target Progress */}
+        <div data-color="blue" className="dk-color-panel dk-daily-target order-2 lg:order-1 lg:col-span-1 rounded-[1.4rem] p-4 sm:p-5 border flex flex-col justify-between space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="font-serif-title font-bold text-base flex items-center gap-2">
+              <Target className="w-4 h-4 text-[#1C5B83] dark:text-[#B9D9F2]" />
+              <span>Günlük Hedef ({targetTotal} Sayfa)</span>
+            </h3>
+            <span className="text-sm font-bold tabular-nums text-[#1C5B83] dark:text-[#B9D9F2]">
+              %{totalPercentage}
+            </span>
+          </div>
+
+          {/* Compact Linear Progress Bar */}
+          <div className="space-y-2">
+            <div className="flex justify-between items-baseline text-xs font-semibold">
+              <span className="text-[#36536D] dark:text-[#C8D8E8]">Bugünkü İlerleme</span>
+              <span className="text-[#742C3C] dark:text-[#BAD0EC] font-bold text-sm tabular-nums">
+                {totalPagesToday} <span className="text-xs font-normal text-[#78635A] dark:text-[#9EACBE]">/ {targetTotal} syf</span>
+              </span>
+            </div>
+            <div className="w-full bg-[#D1E2F3] dark:bg-[#2F3540] h-2.5 rounded-full overflow-hidden">
+              <div 
+                className="bg-gradient-to-r from-[#76243B] via-[#9E3855] to-[#2878A8] h-full rounded-full transition-all duration-500 ease-out"
+                style={{ width: `${totalPercentage}%`, minWidth: totalPagesToday > 0 ? '6px' : undefined }}
+              />
+            </div>
+          </div>
+
+          {/* Clean Hairline Sub Breakdown */}
+          <div className="grid grid-cols-2 divide-x divide-[#B9CADB] dark:divide-[#38536C] pt-3 border-t border-[#B9CADB] dark:border-[#38536C] text-[11px]">
+            <div className="pr-3 space-y-1">
+              <span className="text-[#78635A] dark:text-[#9EACBE] block truncate">Tek Ciltli Eser</span>
+              <div className="flex justify-between items-baseline font-bold text-[#173A59] dark:text-[#F0F6FC] tabular-nums">
+                <span>{singleVolumePagesToday} syf</span>
+                <span className="text-[#742C3C] dark:text-[#BAD0EC]">%{singlePercentage}</span>
+              </div>
+            </div>
+
+            <div className="pl-3 space-y-1">
+              <span className="text-[#78635A] dark:text-[#9EACBE] block truncate">Çok Ciltli Eser</span>
+              <div className="flex justify-between items-baseline font-bold text-[#1C2029] dark:text-[#E4EBF6] tabular-nums">
+                <span>{multiVolumePagesToday} syf</span>
+                <span className="text-[#4D7BB6] dark:text-[#BAD0EC]">%{multiPercentage}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Currently Reading Books Carousel / Grid */}
+        <section
+          aria-labelledby="currently-reading-title"
+          data-color="blue"
+          className="dk-color-panel order-1 lg:order-2 lg:col-span-2 rounded-[1.4rem] p-4 sm:p-6 border flex flex-col justify-between gap-4"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="min-w-0">
+              <h3 id="currently-reading-title" className="font-serif-title font-bold text-lg flex items-center gap-2">
+                <BookOpen className="w-5 h-5 text-[#1B4D76] dark:text-[#9AC8EE] shrink-0" />
+                <span className="tabular-nums">Şu An Okuduklarım ({activeBooks.length})</span>
+              </h3>
+              {activeBooks.length > 0 && (
+                <p className="mt-0.5 text-xs font-medium text-[#36536D] dark:text-[#C8D8E8] tabular-nums">
+                  Toplam: {activeSummary.current} / {activeSummary.total} sayfa · Ortalama ilerleme %{overallActiveProgress}
+                </p>
+              )}
+            </div>
+            <button 
+              type="button"
+              onClick={() => setActiveTab('library')}
+              className="text-xs font-semibold text-[#1B4D76] dark:text-[#9AC8EE] hover:underline flex items-center gap-1 shrink-0"
+            >
+              <span>Kütüphaneme Git</span>
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          {activeBooks.length === 0 ? (
+            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#78635A] dark:text-[#9EACBE]">
+              <BookOpen className="w-12 h-12 stroke-1 opacity-40 mb-2" />
+              <p className="text-sm">Şu an aktif okuduğunuz kitap bulunmuyor.</p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('library')}
+                className="mt-3 px-4 py-2 rounded-xl bg-[#742C3C] text-white text-xs font-semibold hover:bg-[#5E2330] transition-colors"
+              >
+                Kütüphaneden Kitap Seç
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              {activeBooks.map(book => {
+                const safeTotal = Math.max(1, book.totalPages || 1);
+                const safeCurrent = Math.max(0, book.currentPage || 0);
+                const bookProgress = Math.min(100, Math.max(0, Math.round((safeCurrent / safeTotal) * 100)));
+                const remainingPages = Math.max(0, safeTotal - safeCurrent);
+                return (
+                  <div 
+                    key={book.id}
+                    onClick={() => setSelectedBookForDetail(book)}
+                    className="p-3.5 rounded-2xl bg-[#E7EEF6]/70 dark:bg-[#1F232C] border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 flex gap-3.5 items-start sm:items-center group hover:border-[#6C8BB2]/50 dark:hover:border-[#8CA8CC]/50 transition-colors cursor-pointer"
+                    title="Kitap detayları, okuma durumu ve seçenekler için tıklayın"
+                  >
+                    {/* Book Cover with Fallback */}
+                    <div className="w-16 h-24 sm:w-[70px] sm:h-[104px] rounded-lg overflow-hidden shrink-0 book-shadow relative">
+                      <BookCoverImage 
+                        src={book.coverUrl} 
+                        alt={book.title} 
+                        title={book.title}
+                        author={book.author}
+                        category={book.category}
+                        isMultiVolume={book.isMultiVolume}
+                        volumeNumber={book.volumeNumber}
+                      />
+                    </div>
+
+                    {/* Info */}
+                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-2.5">
+                      <div className="space-y-1.5 min-w-0">
+                        <div className="min-w-0">
+                          <h4 className="font-serif-title font-bold text-sm text-[#1C2029] dark:text-[#E4EBF6] truncate">
+                            {book.title}
+                          </h4>
+                          <p className="text-xs text-[#78635A] dark:text-[#9EACBE] truncate">{book.author}</p>
+                        </div>
+                        
+                        <div className="flex justify-between items-baseline gap-2 text-xs font-semibold tabular-nums">
+                          <span className="text-[#173A59] dark:text-[#E5E8ED]">
+                            {safeCurrent} / {safeTotal} syf
+                          </span>
+                          <span className="text-[#742C3C] dark:text-[#F2B5C1] font-bold">
+                            %{bookProgress}
+                          </span>
+                        </div>
+
+                        <div
+                          role="progressbar"
+                          aria-label={`${book.title} okuma ilerlemesi`}
+                          aria-valuenow={bookProgress}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          className="w-full bg-[#D1E2F3] dark:bg-[#2F3540] h-2.5 rounded-full overflow-hidden"
+                        >
+                          <div 
+                            className="bg-gradient-to-r from-[#76243B] via-[#9E3855] to-[#2878A8] h-full rounded-full transition-all duration-500 ease-out" 
+                            style={{ width: `${bookProgress}%`, minWidth: safeCurrent > 0 ? '6px' : undefined }}
+                          />
+                        </div>
+
+                        <p className="text-[11px] text-[#586474] dark:text-[#B0BCCC] tabular-nums">
+                          {safeCurrent === 0
+                            ? `Henüz başlanmadı · Kalan: ${remainingPages} syf`
+                            : remainingPages === 0
+                            ? 'Son sayfaya ulaştınız'
+                            : `Kalan: ${remainingPages} syf`}
+                        </p>
+                      </div>
+
+                      <div className="dk-action-row grid grid-cols-2 items-stretch gap-2 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setActiveBookForReader(book);
+                          }} data-action-color="red"
+                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 text-center leading-tight"
+                        >
+                          <Play className="w-3 h-3 shrink-0 fill-current" />
+                          <span>Oku</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenPageUpdateModal(book);
+                          }} data-action-color="blue"
+                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 text-center leading-tight"
+                        >
+                          <Edit3 className="w-3 h-3 shrink-0" />
+                          <span>Sayfa</span>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
       </div>
 
       {/* Daily Wisdom Card */}
@@ -518,160 +737,6 @@ export const TodayView: React.FC = () => {
           </button>
         </div>
       </section>
-
-      {/* 40-Page Target Dashboard */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        {/* Main Compact & Elegant Target Progress */}
-        <div data-color="blue" className="dk-color-panel dk-daily-target lg:col-span-1 rounded-[1.4rem p-4 sm:p-5 border flex flex-col justify-between space-y-4">
-          <div className="flex items-center justify-between gap-2">
-            <h3 className="font-serif-title font-bold text-base flex items-center gap-2">
-              <Target className="w-4 h-4 text-[#1C5B83] dark:text-[#B9D9F2]" />
-              <span>Günlük Hedef ({targetTotal} Sayfa)</span>
-            </h3>
-            <span className="text-sm font-bold tabular-nums text-[#1C5B83] dark:text-[#B9D9F2]">
-              %{totalPercentage}
-            </span>
-          </div>
-
-          {/* Compact Linear Progress Bar */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-baseline text-xs font-semibold">
-              <span className="text-[#36536D] dark:text-[#C8D8E8]">Bugünkü İlerleme</span>
-              <span className="text-[#742C3C] dark:text-[#BAD0EC] font-bold text-sm tabular-nums">
-                {totalPagesToday} <span className="text-xs font-normal text-[#78635A] dark:text-[#9EACBE]">/ {targetTotal} syf</span>
-              </span>
-            </div>
-            <div className="w-full bg-[#DCEAF6] dark:bg-[#29435C] h-2.5 rounded-full overflow-hidden">
-              <div 
-                className="bg-gradient-to-r from-[#76243B] via-[#9E3855] to-[#2878A8] h-full rounded-full transition-all duration-500 ease-out"
-                style={{ width: `${totalPercentage}%` }}
-              />
-            </div>
-          </div>
-
-          {/* Clean Hairline Sub Breakdown */}
-          <div className="grid grid-cols-2 divide-x divide-[#B9CADB] dark:divide-[#38536C] pt-3 border-t border-[#B9CADB] dark:border-[#38536C] text-[11px]">
-            <div className="pr-3 space-y-1">
-              <span className="text-[#78635A] dark:text-[#9EACBE] block truncate">Tek Ciltli Eser</span>
-              <div className="flex justify-between items-baseline font-bold text-[#173A59] dark:text-[#F0F6FC] tabular-nums">
-                <span>{singleVolumePagesToday} syf</span>
-                <span className="text-[#742C3C] dark:text-[#BAD0EC]">%{singlePercentage}</span>
-              </div>
-            </div>
-
-            <div className="pl-3 space-y-1">
-              <span className="text-[#78635A] dark:text-[#9EACBE] block truncate">Çok Ciltli Eser</span>
-              <div className="flex justify-between items-baseline font-bold text-[#1C2029] dark:text-[#E4EBF6] tabular-nums">
-                <span>{multiVolumePagesToday} syf</span>
-                <span className="text-[#4D7BB6] dark:text-[#BAD0EC]">%{multiPercentage}</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Currently Reading Books Carousel / Grid */}
-        <div data-color="blue" className="dk-color-panel lg:col-span-2 rounded-[1.4rem] p-4 sm:p-6 border flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-serif-title font-bold text-lg flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-[#1B4D76] dark:text-[#9AC8EE]" />
-              <span className="tabular-nums">Şu An Okuduklarım ({activeBooks.length})</span>
-            </h3>
-            <button 
-              onClick={() => setActiveTab('library')}
-              className="text-xs font-semibold text-[#1B4D76] dark:text-[#9AC8EE] hover:underline flex items-center gap-1"
-            >
-              <span>Kütüphaneme Git</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-
-          {activeBooks.length === 0 ? (
-            <div className="flex-1 flex flex-col items-center justify-center p-8 text-center text-[#78635A] dark:text-[#9EACBE]">
-              <BookOpen className="w-12 h-12 stroke-1 opacity-40 mb-2" />
-              <p className="text-sm">Şu an aktif okuduğunuz kitap bulunmuyor.</p>
-              <button
-                onClick={() => setActiveTab('library')}
-                className="mt-3 px-4 py-2 rounded-xl bg-[#742C3C] text-white text-xs font-semibold hover:bg-[#5E2330] transition-colors"
-              >
-                Kütüphaneden Kitap Seç
-              </button>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-              {activeBooks.map(book => {
-                const bookProgress = Math.round((book.currentPage / Math.max(1, book.totalPages)) * 100);
-                return (
-                  <div 
-                    key={book.id}
-                    onClick={() => setSelectedBookForDetail(book)}
-                    className="p-3.5 rounded-2xl bg-[#E7EEF6]/70 dark:bg-[#1F232C] border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20 flex gap-3.5 items-center group hover:border-[#6C8BB2]/50 dark:hover:border-[#8CA8CC]/50 transition-colors cursor-pointer"
-                    title="Kitap detayları, okuma durumu ve seçenekler için tıklayın"
-                  >
-                    {/* Book Cover with Fallback */}
-                    <div className="w-16 h-24 rounded-lg overflow-hidden shrink-0 book-shadow relative">
-                      <BookCoverImage 
-                        src={book.coverUrl} 
-                        alt={book.title} 
-                        title={book.title}
-                        author={book.author}
-                        category={book.category}
-                        isMultiVolume={book.isMultiVolume}
-                        volumeNumber={book.volumeNumber}
-                      />
-                    </div>
-
-                    {/* Info */}
-                    <div className="flex-1 min-w-0 flex flex-col justify-between gap-2">
-                      <div className="space-y-1.5 min-w-0">
-                        <h4 className="font-serif-title font-bold text-sm text-[#1C2029] dark:text-[#E4EBF6] truncate">
-                          {book.title}
-                        </h4>
-                        <p className="text-xs text-[#78635A] dark:text-[#9EACBE] truncate">{book.author}</p>
-                        
-                        <div className="flex justify-between items-center text-[11px] font-semibold text-[#5E4A45] dark:text-[#BFCBDC] tabular-nums">
-                          <span>{book.currentPage} / {book.totalPages} syf</span>
-                          <span>%{bookProgress}</span>
-                        </div>
-
-                        <div className="w-full bg-[#DCE6F0] dark:bg-[#2C3A48] h-1.5 rounded-full overflow-hidden">
-                          <div 
-                            className="bg-gradient-to-r from-[#1D4E76] to-[#3B7CB3] dark:from-[#5CA2DE] dark:to-[#B5CDED] h-full rounded-full" 
-                            style={{ width: `${bookProgress}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      <div className="dk-action-row grid grid-cols-2 items-stretch gap-2 pt-0.5">
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setActiveBookForReader(book);
-                          }} data-action-color="red"
-                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 text-center leading-tight"
-                        >
-                          <Play className="w-3 h-3 shrink-0 fill-current" />
-                          <span>Oku</span>
-                        </button>
-
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleOpenPageUpdateModal(book);
-                          }} data-action-color="blue"
-                          className="min-h-10 min-w-0 px-2 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center justify-center gap-1 text-center leading-tight"
-                        >
-                          <Edit3 className="w-3 h-3 shrink-0" />
-                          <span>Sayfa</span>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      </div>
 
       {/* SMART AI BOOK RECOMMENDATIONS */}
       <SmartBookRecommendations />
@@ -906,11 +971,11 @@ export const TodayView: React.FC = () => {
 
             <form onSubmit={handleSavePageUpdate} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium mb-1">Kalınan Sayfa (Toplam: {selectedBookForUpdate.totalPages})</label>
+                <label className="block text-xs font-medium mb-1">Kalınan Sayfa (Toplam: {Math.max(1, selectedBookForUpdate.totalPages || 1)})</label>
                 <input 
                   type="number"
                   min={1}
-                  max={selectedBookForUpdate.totalPages}
+                  max={Math.max(1, selectedBookForUpdate.totalPages || 1)}
                   value={inputPage}
                   onChange={e => setInputPage(parseInt(e.target.value, 10) || 0)}
                   className="w-full px-3 py-2 rounded-xl bg-[#E7EEF6] dark:bg-[#1F232C] border border-[#6C8BB2]/30 dark:border-[#8CA8CC]/30 text-center font-bold text-lg tabular-nums focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
