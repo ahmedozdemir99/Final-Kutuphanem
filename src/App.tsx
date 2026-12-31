@@ -13,7 +13,6 @@ import { ChatView } from './components/ChatView';
 import { ProfileView } from './components/ProfileView';
 import { ReaderModal } from './components/ReaderModal';
 import { GlobalAddModals } from './components/GlobalAddModals';
-import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { BookDetailModal } from './components/BookDetailModal';
 import { StandaloneWidgetView } from './components/StandaloneWidgetView';
@@ -226,7 +225,6 @@ function MainAppContent() {
 
           {/* Right Header Action Controls */}
           <div className="dk-header-actions flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <PWAInstallButton />
 
             <button
               type="button"
