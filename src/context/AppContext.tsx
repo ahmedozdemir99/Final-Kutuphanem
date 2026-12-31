@@ -18,6 +18,7 @@ import { canDecodeLocalCover, coverPriority, mergeMediaIds, portableFileUrl, rea
 import { validateBackupJSON, ValidationResult } from '../lib/jsonValidator';
 import { AVAILABLE_BADGES } from '../data/badgeData';
 import { compressImageDataUrl } from '../utils/imageUtils';
+import { useKalici } from '../useKalici';
 
 interface AppContextType {
   activeTab: MainTab;
@@ -203,7 +204,7 @@ export const mergePermanentBooksWithExisting = (existingBooks: UserBook[]): User
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [activeTab, setActiveTab] = useState<MainTab>(() => {
+  const [activeTab, setActiveTab] = useKalici<MainTab>('tab', () => {
     if (typeof window !== 'undefined') {
       const tabParam = new URLSearchParams(window.location.search).get('tab');
       if (tabParam && ['today', 'library', 'explore', 'archive', 'stats', 'chat', 'profile'].includes(tabParam)) {
@@ -211,9 +212,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
     return 'today';
-  });
+  }, { allowed: ['today', 'library', 'explore', 'archive', 'stats', 'chat', 'profile'], urlParams: ['tab'] });
 
-  const [exploreSubTab, setExploreSubTab] = useState<'curriculum' | 'quran' | 'catalog' | 'poets'>(() => {
+  const [exploreSubTab, setExploreSubTab] = useKalici<'curriculum' | 'quran' | 'catalog' | 'poets'>('explore', () => {
     if (typeof window !== 'undefined') {
       const subParam = new URLSearchParams(window.location.search).get('sub');
       if (subParam && ['curriculum', 'quran', 'catalog', 'poets'].includes(subParam)) {
@@ -221,7 +222,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     }
     return 'curriculum';
-  });
+  }, { urlParams: ['sub'] });
 
   const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
   const [cloudSyncStatus, setCloudSyncStatus] = useState<'synced' | 'syncing' | 'offline' | 'error'>('offline');

@@ -5,6 +5,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { quotationColor } from '../lib/quotationColor';
+import { useKalici } from '../useKalici';
 export const ArchiveView: React.FC = () => {
   const { 
     userBooks, 
@@ -20,7 +21,7 @@ export const ArchiveView: React.FC = () => {
     deleteVocabularyItem 
   } = useApp();
 
-  const [archiveSubTab, setArchiveSubTab] = useState<'reviews' | 'quotes' | 'vocabulary'>('quotes');
+  const [archiveSubTab, setArchiveSubTab] = useKalici<'reviews' | 'quotes' | 'vocabulary'>('archive', 'quotes');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   // Modals
