@@ -824,20 +824,20 @@ html {
 }
 
 /* Cool, clean paper surfaces in light mode; preserve colored status/Quran panels. */
-.dk-editorial [class*="bg-[#F4F7FB]"],
-.dk-editorial [class*="bg-[#FBFCFE]"],
-.dk-editorial [class*="bg-[#FBFCFE]"],
-.dk-editorial [class*="bg-[#E7EEF6]"],
-.dk-editorial [class*="bg-[#F3F6FA]"],
-.dk-editorial [class*="bg-[#F7F8FB]"] {
+:where(html:not(.dark)) .dk-editorial [class*="bg-[#F4F7FB]"],
+:where(html:not(.dark)) .dk-editorial [class*="bg-[#FBFCFE]"],
+:where(html:not(.dark)) .dk-editorial [class*="bg-[#FBFCFE]"],
+:where(html:not(.dark)) .dk-editorial [class*="bg-[#E7EEF6]"],
+:where(html:not(.dark)) .dk-editorial [class*="bg-[#F3F6FA]"],
+:where(html:not(.dark)) .dk-editorial [class*="bg-[#F7F8FB]"] {
   background-color: #F7FAFD !important;
 }
-.dk-editorial [class*="border-[#84A0C4]"],
-.dk-editorial [class*="border-[#8CA8CC]"] {
+:where(html:not(.dark)) .dk-editorial [class*="border-[#84A0C4]"],
+:where(html:not(.dark)) .dk-editorial [class*="border-[#8CA8CC]"] {
   border-color: #B9CADB !important;
 }
-.dk-editorial [class*="text-[#416491]"],
-.dk-editorial [class*="text-[#496180]"] {
+:where(html:not(.dark)) .dk-editorial [class*="text-[#416491]"],
+:where(html:not(.dark)) .dk-editorial [class*="text-[#496180]"] {
   color: #1C5B83 !important;
 }
 
@@ -876,30 +876,30 @@ html {
 }
 
 /* Light theme: replace legacy cream/brown surfaces with clean cool paper. */
-#root .dk-editorial [class*="bg-[#F4F7FB]"],
-#root .dk-editorial [class*="bg-[#FBFCFE]"],
-#root .dk-editorial [class*="bg-[#FBFCFE]"],
-#root .dk-editorial [class*="bg-[#E7EEF6]"],
-#root .dk-editorial [class*="bg-[#F3F6FA]"],
-#root .dk-editorial [class*="bg-[#F7F8FB]"],
-#root .dk-editorial [class*="bg-[#E2EAF5]"],
-#root .dk-editorial [class*="bg-[#E1E9F5]"],
-#root .dk-editorial [class*="bg-[#D9E2EE]"],
-#root .dk-editorial [class*="bg-[#D8E3F2]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F4F7FB]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#FBFCFE]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#FBFCFE]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#E7EEF6]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F3F6FA]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F7F8FB]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#E2EAF5]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#E1E9F5]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#D9E2EE]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#D8E3F2]"] {
   background-color: #F7FAFD !important;
 }
-#root .dk-editorial [class*="border-[#6C8BB2]"],
-#root .dk-editorial [class*="border-[#84A0C4]"],
-#root .dk-editorial [class*="border-[#8CA8CC]"],
-#root .dk-editorial [class*="border-[#AAC2E2]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#6C8BB2]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#84A0C4]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#8CA8CC]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#AAC2E2]"] {
   border-color: #B9CADB !important;
 }
-#root .dk-editorial [class*="text-[#416491]"],
-#root .dk-editorial [class*="text-[#496180]"],
-#root .dk-editorial [class*="text-[#4D7BB6]"],
-#root .dk-editorial [class*="text-[#4870A4]"],
-#root .dk-editorial [class*="text-[#78635A]"],
-#root .dk-editorial [class*="text-[#586474]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#416491]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#496180]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#4D7BB6]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#4870A4]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#78635A]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#586474]"] {
   color: #1C5B83 !important;
 }
 
@@ -981,11 +981,11 @@ html {
 #root .dk-editorial .dk-robi-hero [class*="text-amber-"] {
   color: #C7E3F8 !important;
 }
-#root .dk-editorial .dk-robi-hero [class*="bg-[#B4CBE9]"] {
+:where(html:not(.dark)) #root .dk-editorial .dk-robi-hero [class*="bg-[#B4CBE9]"] {
   background-color: #D9EAF7 !important;
   color: #173A59 !important;
 }
-#root .dk-editorial [class*="bg-[#F0F4FA]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F0F4FA]"],
 #root .dk-editorial [class*="dark:bg-[#1E222C]"] {
   background-color: #EAF2FA !important;
   color: #1A4B74 !important;
@@ -996,7 +996,7 @@ html {
 }
 
 /* Global add/edit dialogs and form controls. */
-#root .dk-editorial [class*="bg-[#F3F6FA]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F3F6FA]"] {
   background-color: #F7FAFD !important;
 }
 .dark #root .dk-editorial [class*="dark:bg-[#141414]"],
@@ -1004,7 +1004,7 @@ html {
   background-color: #132235 !important;
   color: #F0F6FC;
 }
-#root .dk-editorial [class*="text-[#742C3C]"] { color: #76243B; }
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#742C3C]"] { color: #76243B; }
 .dark #root .dk-editorial [class*="dark:text-[#84A0C4]"] { color: #A9D0F0 !important; }
 
 /* Notifications use the same cool neutral surface; success/error keep their semantic colors. */
@@ -1012,7 +1012,7 @@ html {
   background-color: #172638 !important;
 }
 #root .dk-editorial [class*="dark:text-[#E0E9F5]"] { color: #F0F6FC !important; }
-#root .dk-editorial [class*="text-[#426BA0]"] { color: #1C5B83 !important; }
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#426BA0]"] { color: #1C5B83 !important; }
 .dark #root .dk-editorial [class*="dark:text-[#AFC8E9]"] { color: #A9D0F0 !important; }
 
 /* Reader interface chrome follows the app palette; the actual book/PDF paper stays user-controlled. */
@@ -1023,10 +1023,10 @@ html {
   background-color: #172638 !important;
   color: #F0F6FC;
 }
-#root .dk-editorial [class*="bg-[#FBFCFE]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#FBFCFE]"] {
   background-color: #FFFFFF !important;
 }
-#root .dk-editorial [class*="border-[#742C3C]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#742C3C]"] {
   border-color: #B9CADB;
 }
 .dark #root .dk-editorial [class*="dark:border-[#84A0C4]"],
@@ -1184,14 +1184,14 @@ html {
 
 /* Final screenshot-driven cleanup: no brown UI accents, strong contrast, aligned library tools. */
 /* Remove the last warm brown/cream accents from application chrome and library surfaces. */
-#root .dk-editorial [class*="bg-[#E7EEF6]"],
-#root .dk-editorial [class*="bg-[#E1E9F5]"],
-#root .dk-editorial [class*="bg-[#D9E2EE]"],
-#root .dk-editorial [class*="bg-[#D8E3F2]"],
-#root .dk-editorial [class*="bg-[#F4F7FB]"],
-#root .dk-editorial [class*="bg-[#F3F6FA]"],
-#root .dk-editorial [class*="bg-[#F4F7FB]"],
-#root .dk-editorial [class*="bg-[#D6E1EF]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#E7EEF6]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#E1E9F5]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#D9E2EE]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#D8E3F2]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F4F7FB]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F3F6FA]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F4F7FB]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#D6E1EF]"] {
   background-color: #EAF2FA !important;
 }
 .dark #root .dk-editorial [class*="dark:bg-[#1F232C]"],
@@ -1205,10 +1205,10 @@ html {
   background-color: #172638 !important;
   background-image: none !important;
 }
-#root .dk-editorial [class*="border-[#6C8BB2]"],
-#root .dk-editorial [class*="border-[#84A0C4]"],
-#root .dk-editorial [class*="border-[#8CA8CC]"],
-#root .dk-editorial [class*="border-[#AAC2E2]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#6C8BB2]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#84A0C4]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#8CA8CC]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#AAC2E2]"] {
   border-color: #B9D0E5 !important;
 }
 .dark #root .dk-editorial [class*="dark:border-[#84A0C4]"],
@@ -1216,14 +1216,14 @@ html {
 .dark #root .dk-editorial [class*="dark:border-[#AAC2E2]"] {
   border-color: #38536C !important;
 }
-#root .dk-editorial [class*="text-[#78635A]"],
-#root .dk-editorial [class*="text-[#745E57]"],
-#root .dk-editorial [class*="text-[#5C3D43]"],
-#root .dk-editorial [class*="text-[#29303F]"],
-#root .dk-editorial [class*="text-[#512632]"],
-#root .dk-editorial [class*="text-[#4D7BB6]"],
-#root .dk-editorial [class*="text-[#416491]"],
-#root .dk-editorial [class*="text-[#496180]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#78635A]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#745E57]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#5C3D43]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#29303F]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#512632]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#4D7BB6]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#416491]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#496180]"] {
   color: #1C4E78 !important;
 }
 .dark #root .dk-editorial [class*="dark:text-[#9EACBE]"],
@@ -1310,7 +1310,7 @@ html {
   border-color: #496985;
 }
 /* Recommendation panel: remove warm brown chips and low-contrast copy. */
-#root .dk-editorial .dk-color-panel[data-color="blue"] :is([class*="text-[#2861AB]"],[class*="text-[#4F5C6D]"],[class*="text-[#3B4A5E]"],[class*="text-[#6E99D2]"]) {
+:where(html:not(.dark)) #root .dk-editorial .dk-color-panel[data-color="blue"] :is([class*="text-[#2861AB]"],[class*="text-[#4F5C6D]"],[class*="text-[#3B4A5E]"],[class*="text-[#6E99D2]"]) {
   color: #1C5B83 !important;
 }
 .dark #root .dk-editorial .dk-color-panel[data-color="blue"] :is([class*="dark:text-[#B5CDEE]"],[class*="dark:text-[#B0BCCC]"],[class*="dark:text-[#CAD7E8]"]) {
@@ -1479,38 +1479,38 @@ html {
 .dark #root .dk-editorial .dk-color-hero h2 { color: #F4F5F7 !important; }
 
 /* Day mode: legacy parchment/brown panels become white or pale blue. */
-#root .dk-editorial [class*="bg-[#E7EEF6]"],
-#root .dk-editorial [class*="bg-[#D9E2EE]"],
-#root .dk-editorial [class*="bg-[#F4F7FB]"],
-#root .dk-editorial [class*="bg-[#F3F6FA]"],
-#root .dk-editorial [class*="bg-[#FAFCFD]"],
-#root .dk-editorial [class*="bg-[#FBFCFE]"],
-#root .dk-editorial [class*="bg-[#E1E9F5]"],
-#root .dk-editorial [class*="bg-[#D8E3F2]"],
-#root .dk-editorial [class*="bg-[#D6E1EF]"],
-#root .dk-editorial [class*="bg-[#F4F7FB]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#E7EEF6]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#D9E2EE]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F4F7FB]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F3F6FA]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#FAFCFD]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#FBFCFE]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#E1E9F5]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#D8E3F2]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#D6E1EF]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#F4F7FB]"] {
   background-color: #FFFFFF !important;
   background-image: none;
 }
-#root .dk-editorial [class*="bg-[#EAF2FA]"],
-#root .dk-editorial [class*="bg-[#DCEAF6]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#EAF2FA]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="bg-[#DCEAF6]"] {
   background-color: #EAF2FA !important;
 }
 /* Day mode brown text -> readable navy/blue. */
-#root .dk-editorial [class*="text-[#416491]"],
-#root .dk-editorial [class*="text-[#2861AB]"],
-#root .dk-editorial [class*="text-[#4D7BB6]"],
-#root .dk-editorial [class*="text-[#78635A]"],
-#root .dk-editorial [class*="text-[#735C5F]"],
-#root .dk-editorial [class*="text-[#586474]"],
-#root .dk-editorial [class*="text-[#5E4A45]"],
-#root .dk-editorial [class*="text-[#4F5C6D]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#416491]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#2861AB]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#4D7BB6]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#78635A]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#735C5F]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#586474]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#5E4A45]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="text-[#4F5C6D]"] {
   color: #36536D !important;
 }
-#root .dk-editorial [class*="border-[#6C8BB2]"],
-#root .dk-editorial [class*="border-[#84A0C4]"],
-#root .dk-editorial [class*="border-[#8CA8CC]"],
-#root .dk-editorial [class*="border-[#AAC2E2]"] {
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#6C8BB2]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#84A0C4]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#8CA8CC]"],
+:where(html:not(.dark)) #root .dk-editorial [class*="border-[#AAC2E2]"] {
   border-color: #C4D5E6 !important;
 }
 
@@ -1964,3 +1964,7 @@ html:not(.dark) #root .dk-editorial [data-section="chat"] [class*="bg-[#F3F6FA]"
 #root#root .dk-cover-art :is(h4, p, span) {
   color: #FFFFFF !important;
 }
+
+
+/* Gece modu: koyu karşılığı olmayan soluk gri yazıları okunur yap. */
+.dark #root .dk-editorial .text-slate-500:not([class*="dark:text-"]) { color: #A9BBCE; }
