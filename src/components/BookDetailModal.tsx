@@ -402,7 +402,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                   className="w-full p-2.5 text-xs rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 gap-2">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-500 mb-1">Sayfa No</label>
                   <input
@@ -410,16 +410,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                     placeholder="Örn: 42"
                     value={inlineQuotePage}
                     onChange={e => setInlineQuotePage(e.target.value)}
-                    className="w-full p-2 text-xs rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-500 mb-1">Kişisel Not</label>
-                  <input
-                    type="text"
-                    placeholder="Düşünceniz..."
-                    value={inlineQuoteNote}
-                    onChange={e => setInlineQuoteNote(e.target.value)}
                     className="w-full p-2 text-xs rounded-xl bg-white dark:bg-[#1E1E1E] border border-black/10 dark:border-white/10"
                   />
                 </div>
@@ -453,7 +443,6 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({ book, onClose 
                   </p>
                   <div className="flex items-center justify-between text-[11px] text-[#78635A] dark:text-[#9EACBE] pt-0.5">
                     {q.pageNumber ? <span className="tabular-nums">Sayfa {q.pageNumber}</span> : <span />}
-                    {q.userNote && <span className="dk-quote-heading font-semibold">{q.userNote}</span>}
                   </div>
                 </div>
               ))}

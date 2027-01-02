@@ -454,12 +454,6 @@ export const BookStoryCardModal: React.FC<BookStoryCardModalProps> = ({
       }
 
       // Render Personal Note / Thought if present!
-      if (activeQuoteObj?.userNote) {
-        const noteY = startTextY + Math.min(4, lines.length) * lineStep + 20;
-        ctx.font = 'italic bold 22px Georgia, serif';
-        ctx.fillStyle = quoteBgStyle === 'parchment' ? '#742C3C' : '#8EB4E5';
-        ctx.fillText(`💭 Notum: "${activeQuoteObj.userNote}"`, width / 2, noteY);
-      }
     }
 
     // 9. Footer Watermark

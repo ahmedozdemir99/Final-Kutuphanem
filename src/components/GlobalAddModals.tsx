@@ -342,7 +342,7 @@ export const GlobalAddModals: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <div>
                   <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Sayfa No</label>
                   <input
@@ -351,16 +351,6 @@ export const GlobalAddModals: React.FC = () => {
                     value={newQuote.pageNumber}
                     onChange={e => setNewQuote({ ...newQuote, pageNumber: parseInt(e.target.value, 10) || 1 })}
                     className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-bold"
-                  />
-                </div>
-                <div>
-                  <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Kişisel Not</label>
-                  <input
-                    type="text"
-                    placeholder="Kendi düşünceniz..."
-                    value={newQuote.userNote}
-                    onChange={e => setNewQuote({ ...newQuote, userNote: e.target.value })}
-                    className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10"
                   />
                 </div>
               </div>
@@ -515,17 +505,6 @@ export const GlobalAddModals: React.FC = () => {
                   value={newPoem.stanzas}
                   onChange={e => setNewPoem({ ...newPoem, stanzas: e.target.value })}
                   className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10 font-serif leading-relaxed"
-                />
-              </div>
-
-              <div>
-                <label className="block font-bold text-slate-700 dark:text-slate-300 mb-1">Kişisel Not (Opsiyonel)</label>
-                <input
-                  type="text"
-                  placeholder="Şiirin sizdeki karşılığı..."
-                  value={newPoem.userNote}
-                  onChange={e => setNewPoem({ ...newPoem, userNote: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl bg-[#F3F6FA] dark:bg-[#141414] border border-black/10 dark:border-white/10"
                 />
               </div>
 

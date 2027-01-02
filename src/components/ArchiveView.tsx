@@ -269,11 +269,6 @@ export const ArchiveView: React.FC = () => {
                     "{q.quoteText}"
                   </blockquote>
 
-                  {q.userNote && (
-                    <p className="text-xs text-[#586474] dark:text-[#B0BCCC] bg-[#E7EEF6] dark:bg-[#252935] p-2.5 rounded-xl border border-[#6C8BB2]/20 dark:border-[#8CA8CC]/20">
-                      <strong>Notunuz:</strong> {q.userNote}
-                    </p>
-                  )}
                 </div>
 
                 <div className="flex justify-between items-center pt-3 border-t border-black/5 dark:border-white/5">
@@ -539,23 +534,13 @@ export const ArchiveView: React.FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3">
                 <div>
                   <label className="block font-medium mb-1">Sayfa Numarası</label>
                   <input 
                     type="number"
                     value={newQuote.pageNumber}
                     onChange={e => setNewQuote({ ...newQuote, pageNumber: parseInt(e.target.value, 10) || 1 })}
-                    className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#222631] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C8BB2] dark:border-[#84A0C4]/30 dark:bg-black/20 dark:text-[#E2EAF5]"
-                  />
-                </div>
-                <div>
-                  <label className="block font-medium mb-1">Notunuz</label>
-                  <input 
-                    type="text"
-                    placeholder="İsteğe bağlı not..."
-                    value={newQuote.userNote}
-                    onChange={e => setNewQuote({ ...newQuote, userNote: e.target.value })}
                     className="min-h-11 w-full px-3 py-2 text-base sm:text-sm rounded-lg border border-[#742C3C]/20 bg-white/80 text-[#222631] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6C8BB2] dark:border-[#84A0C4]/30 dark:bg-black/20 dark:text-[#E2EAF5]"
                   />
                 </div>

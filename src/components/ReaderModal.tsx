@@ -1268,17 +1268,6 @@ export const ReaderModal: React.FC<ReaderModalProps> = ({
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-medium mb-1 opacity-70">Kişisel Not veya Düşünceniz</label>
-                <textarea 
-                  rows={3}
-                  value={quoteNote}
-                  onChange={e => setQuoteNote(e.target.value)}
-                  placeholder="Bu alıntıyla ilgili düşüncenizi yazabilirsiniz..."
-                  className="w-full px-3 py-2 rounded-lg bg-black/5 dark:bg-white/5 border border-black/10 focus:outline-none focus:ring-1 focus:ring-[#742C3C]"
-                />
-              </div>
-
               <div className="flex gap-2 pt-2">
                 <button
                   type="button"

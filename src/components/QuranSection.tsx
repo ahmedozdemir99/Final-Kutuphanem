@@ -641,15 +641,6 @@ export const QuranSection: React.FC = () => {
                             <span>Tefsir</span>
                           </button>
 
-                          <button
-                            onClick={() => {
-                              setNoteModalAyah(ayah);
-                              setTempNoteText(hasNote || '');
-                            }}
-                            className={`p-2 rounded-xl transition-colors ${hasNote ? 'bg-amber-500/20 text-amber-600' : 'bg-black/5 dark:bg-white/10'}`}
-                          >
-                            <MessageSquare className="w-3.5 h-3.5" />
-                          </button>
 
                           <button
                             onClick={() => toggleFavoriteAyah({
@@ -1098,42 +1089,6 @@ export const QuranSection: React.FC = () => {
         </div>
       )}
 
-      {/* NOTE MODAL */}
-      {noteModalAyah && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#1E1E1E] w-full max-w-md p-6 rounded-3xl shadow-2xl space-y-4 border border-[#D4AF37]/40">
-            <h3 className="font-serif-title font-bold text-lg text-[#044B35] dark:text-[#D4AF37]">
-              Âyete Özel Not Ekle: {noteModalAyah.surahName} {noteModalAyah.number}. Âyet
-            </h3>
-
-            <textarea
-              rows={4}
-              value={tempNoteText}
-              onChange={e => setTempNoteText(e.target.value)}
-              placeholder="Bu âyet hakkındaki tefekkür ve kişisel notlarınızı yazın..."
-              className="w-full p-3 rounded-xl bg-[#F8F6F0] dark:bg-[#141414] border border-black/10 text-xs"
-            />
-
-            <div className="flex justify-end gap-2">
-              <button
-                onClick={() => setNoteModalAyah(null)}
-                className="px-4 py-2 rounded-xl bg-black/5 text-xs font-semibold"
-              >
-                İptal
-              </button>
-              <button
-                onClick={() => {
-                  saveAyahNote(noteModalAyah.surahNumber, noteModalAyah.number, tempNoteText);
-                  setNoteModalAyah(null);
-                }}
-                className="px-4 py-2 rounded-xl bg-[#044B35] text-white text-xs font-semibold"
-              >
-                Notu Kaydet
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
